@@ -6,7 +6,7 @@ import { findShows } from '@src/tasks/findShows';
  * so a suggestion picked during the pause is searched, not the text typed before it.
  */
 export const findTypedText = async () => {
-  const text = showsStore.getDraft();
+  const text = showsStore.get().draft;
   const result = await findShows(text);
 
   return result;

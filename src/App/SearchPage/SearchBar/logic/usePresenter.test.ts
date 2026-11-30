@@ -1,6 +1,6 @@
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { act, fireEvent } from '@testing-library/react';
-import { draftChanged } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { clearSearch } from './tasks/clearSearch';
@@ -20,7 +20,7 @@ describe('SearchBar usePresenter', () => {
 
   it('shows the text from the store', () => {
     const store = createStore();
-    store.dispatch(draftChanged('lost'));
+    store.dispatch(showsSet({ draft: 'lost' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

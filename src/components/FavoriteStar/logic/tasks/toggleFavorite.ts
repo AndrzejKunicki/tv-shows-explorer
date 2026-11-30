@@ -15,19 +15,23 @@ export const toggleFavorite = async (
   show: Show,
   waitBeforeAdding: () => Promise<void> = async () => {},
 ): Promise<ToggleFavoriteResult> => {
-  const wasFavorite = favoritesStore.isFavorite(show.id);
+  const hasShow = (id: number) => favoritesStore.get().items.some((favorite) => favorite.id === id);
+  const wasFavorite = hasShow(show.id);
 
   try {
     if (wasFavorite) {
       await removeFavorite(show.id);
-      favoritesStore.remove(show.id);
+      const items = favoritesStore.get().items.filter((favorite) => favorite.id !== show.id);
+      favoritesStore.set({ items });
     } else {
       const saved = await addFavorite(show.id);
       await waitBeforeAdding();
-      // The same show may have a star in two rows: the other one could have added it while this one waited
-      const isAddedMeanwhile = favoritesStore.isFavorite(saved.id);
+      // The same show may have a star in two rows: the other one could have added it while this one waited.
+      // The newest favorite comes first, like the server sends them
+      const isAddedMeanwhile = hasShow(saved.id);
       if (!isAddedMeanwhile) {
-        favoritesStore.add(saved);
+        const items = [saved, ...favoritesStore.get().items];
+        favoritesStore.set({ items });
       }
     }
 

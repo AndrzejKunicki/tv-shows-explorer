@@ -24,17 +24,12 @@ const discoverSlice = createSlice({
   name: 'discover',
   initialState,
   reducers: {
-    feedRequested: (state, action: PayloadAction<FeedName>) => {
-      state[action.payload].status = 'loading';
-    },
-    feedLoaded: (state, action: PayloadAction<{ feed: FeedName; shows: Show[] }>) => {
-      state[action.payload.feed] = { shows: action.payload.shows, status: 'succeeded' };
-    },
-    feedFailed: (state, action: PayloadAction<FeedName>) => {
-      state[action.payload].status = 'failed';
+    // The only write: assigns the given feeds as they are
+    discoverSet: (state, action: PayloadAction<Partial<DiscoverState>>) => {
+      Object.assign(state, action.payload);
     },
   },
 });
 
-export const { feedRequested, feedLoaded, feedFailed } = discoverSlice.actions;
+export const { discoverSet } = discoverSlice.actions;
 export const discoverReducer = discoverSlice.reducer;

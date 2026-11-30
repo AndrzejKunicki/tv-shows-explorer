@@ -6,18 +6,31 @@ import { loadResults, type LoadResultsResult } from './loadResults';
 export const findShows = async (rawQuery: string): Promise<LoadResultsResult> => {
   const query = rawQuery.trim();
   if (!query) {
-    // Whatever is in flight belongs to an older search
+    // Whatever is in flight belongs to an older search. The field text and the sort order are the user's and stay
     abortSearch();
-    showsStore.clearSearch();
+    showsStore.set({
+      query: '',
+      selectedGenre: null,
+      page: 1,
+      items: [],
+      pageCount: 0,
+      genres: [],
+      status: 'idle',
+      error: null,
+      loadedParams: null,
+    });
 
     return { error: null };
   }
 
-  const params = showsStore.getSearchParams();
-  const loaded = showsStore.getLoadedParams();
-  const isShowingQuery = params.query === query && showsStore.getStatus() === 'succeeded';
+  const shown = showsStore.get();
+  const loaded = shown.loadedParams;
+  const isShowingQuery = shown.query === query && shown.status === 'succeeded';
   const isLoaded =
-    loaded?.query === query && loaded.genre === params.genre && loaded.sort === params.sort && loaded.page === params.page;
+    loaded?.query === query &&
+    loaded.genre === shown.selectedGenre &&
+    loaded.sort === shown.sortBy &&
+    loaded.page === shown.page;
 
   // E.g. a space typed after the last word: the results of this query, genre, sort order and page are shown
   if (isShowingQuery && isLoaded) {
@@ -27,9 +40,7 @@ export const findShows = async (rawQuery: string): Promise<LoadResultsResult> =>
   // Same query, but the chosen page, genre or sort order did not load (its request was aborted):
   // load them again and keep the choice. A new query starts from the first page of all genres.
   if (!isShowingQuery) {
-    showsStore.startSearch(query);
-    showsStore.setGenre(null);
-    showsStore.setPage(1);
+    showsStore.set({ query, status: 'loading', error: null, selectedGenre: null, page: 1 });
   }
   const result = await loadResults();
 

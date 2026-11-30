@@ -1,32 +1,14 @@
-import { testShows } from '@src/store/shows/testShows';
-import { discoverReducer, feedFailed, feedLoaded, feedRequested, initialState } from './discoverSlice';
+import { discoverReducer, discoverSet, initialState } from './discoverSlice';
+import { withPoster } from './testState';
 
-describe('discover slice', () => {
-  it('starts with idle, empty feeds', () => {
+describe('discoverSlice', () => {
+  it('starts with empty idle feeds', () => {
     expect(discoverReducer(undefined, { type: 'init' })).toEqual(initialState);
   });
 
-  it('gives every feed its own initial object', () => {
-    expect(initialState.topRated).not.toBe(initialState.airingToday);
-    expect(initialState.airingToday).not.toBe(initialState.hiddenGems);
-  });
+  it('writes only the given feeds, as they are', () => {
+    const topRated = { shows: [withPoster(1, 9)], status: 'succeeded' as const };
 
-  it('marks a requested feed as loading', () => {
-    const state = discoverReducer(initialState, feedRequested('topRated'));
-
-    expect(state.topRated.status).toBe('loading');
-    expect(state.airingToday.status).toBe('idle');
-  });
-
-  it('stores the shows of a loaded feed', () => {
-    const state = discoverReducer(initialState, feedLoaded({ feed: 'hiddenGems', shows: testShows }));
-
-    expect(state.hiddenGems).toEqual({ status: 'succeeded', shows: testShows });
-  });
-
-  it('marks a feed as failed', () => {
-    const state = discoverReducer(discoverReducer(initialState, feedRequested('airingToday')), feedFailed('airingToday'));
-
-    expect(state.airingToday).toEqual({ status: 'failed', shows: [] });
+    expect(discoverReducer(initialState, discoverSet({ topRated }))).toEqual({ ...initialState, topRated });
   });
 });

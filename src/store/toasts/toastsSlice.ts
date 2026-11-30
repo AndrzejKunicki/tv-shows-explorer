@@ -1,4 +1,4 @@
-import { createSlice, nanoid, type PayloadAction } from '@reduxjs/toolkit';
+import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 export type ToastTone = 'success' | 'error';
 
@@ -19,17 +19,12 @@ const toastsSlice = createSlice({
   name: 'toasts',
   initialState,
   reducers: {
-    toastShown: {
-      reducer: (state, action: PayloadAction<Toast>) => {
-        state.items.push(action.payload);
-      },
-      prepare: (message: string, tone: ToastTone = 'success') => ({ payload: { id: nanoid(), message, tone } }),
-    },
-    toastHidden: (state, action: PayloadAction<string>) => {
-      state.items = state.items.filter((toast) => toast.id !== action.payload);
+    // The only write: assigns the given fields as they are
+    toastsSet: (state, action: PayloadAction<Partial<ToastsState>>) => {
+      Object.assign(state, action.payload);
     },
   },
 });
 
-export const { toastShown, toastHidden } = toastsSlice.actions;
+export const { toastsSet } = toastsSlice.actions;
 export const toastsReducer = toastsSlice.reducer;

@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { act } from '@testing-library/react';
-import { sortChanged } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { renderHookWithStore } from '@src/store/testStore';
 import { changeSort } from './tasks/changeSort';
 import { SORT_OPTIONS, usePresenter } from './usePresenter';
@@ -25,7 +25,7 @@ describe('SortSelect usePresenter', () => {
     const { result, store } = renderHookWithStore(usePresenter);
 
     act(() => {
-      store.dispatch(sortChanged('rating'));
+      store.dispatch(showsSet({ sortBy: 'rating' }));
     });
 
     expect(result.current.value).toBe('rating');

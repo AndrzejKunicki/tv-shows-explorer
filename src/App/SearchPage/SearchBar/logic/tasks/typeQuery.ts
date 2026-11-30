@@ -12,10 +12,11 @@ export type TypeQueryResult = { hasQueryChanged: boolean };
  */
 export const typeQuery = (text: string): TypeQueryResult => {
   const query = text.trim();
-  const hasQueryChanged = query !== showsStore.getDraft().trim();
-  showsStore.setDraft(text);
+  const { draft, query: shownQuery } = showsStore.get();
+  const hasQueryChanged = query !== draft.trim();
+  showsStore.set({ draft: text });
 
-  const isNewQuery = hasQueryChanged && query !== showsStore.getSearchParams().query;
+  const isNewQuery = hasQueryChanged && query !== shownQuery;
   if (isNewQuery) {
     abortSearch();
   }

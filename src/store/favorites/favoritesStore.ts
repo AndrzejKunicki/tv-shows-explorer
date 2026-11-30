@@ -1,22 +1,14 @@
-import type { Show } from '@src/api/types';
 import { store } from '@src/store/store';
-import { favoriteAdded, favoriteRemoved, favoritesLoaded } from './favoritesSlice';
-import { selectIsFavorite } from './selectors';
+import { favoritesSet, type FavoritesState } from './favoritesSlice';
 
 /**
- * Favorites for tasks: named reads and writes in terms of the domain. It is the only place where
- * tasks meet the Redux API, so switching the state library changes this file, not the tasks.
+ * Favorites for tasks — a database with two operations: `get` returns the data, `set` writes the given fields.
+ * What to write is decided by the tasks. This is the only place where tasks meet the Redux API, so switching
+ * the state library changes this file, not the tasks.
  */
 export const favoritesStore = {
-  isFavorite: (id: number) => selectIsFavorite(store.getState(), id),
-
-  setFavorites: (shows: Show[]) => {
-    store.dispatch(favoritesLoaded(shows));
-  },
-  add: (show: Show) => {
-    store.dispatch(favoriteAdded(show));
-  },
-  remove: (id: number) => {
-    store.dispatch(favoriteRemoved(id));
+  get: () => store.getState().favorites,
+  set: (fields: Partial<FavoritesState>) => {
+    store.dispatch(favoritesSet(fields));
   },
 };

@@ -1,6 +1,4 @@
-import { act } from '@testing-library/react';
-import { useAppDispatch, useAppSelector } from './hooks';
-import { draftChanged } from './shows/showsSlice';
+import { useAppSelector } from './hooks';
 import { renderHookWithStore } from './testStore';
 
 describe('store hooks', () => {
@@ -8,15 +6,5 @@ describe('store hooks', () => {
     const { result } = renderHookWithStore(() => useAppSelector((state) => state.shows.status));
 
     expect(result.current).toBe('idle');
-  });
-
-  it('useAppDispatch dispatches to the store', () => {
-    const { result, store } = renderHookWithStore(useAppDispatch);
-
-    act(() => {
-      result.current(draftChanged('lost'));
-    });
-
-    expect(store.getState().shows.draft).toBe('lost');
   });
 });

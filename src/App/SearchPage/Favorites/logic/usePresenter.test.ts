@@ -1,5 +1,5 @@
 import { act, fireEvent, waitFor } from '@testing-library/react';
-import { favoritesLoaded } from '@src/store/favorites/favoritesSlice';
+import { favoritesSet } from '@src/store/favorites/favoritesSlice';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
@@ -31,7 +31,7 @@ describe('Favorites usePresenter', () => {
 
   it('shows the number of favorites', () => {
     const store = createStore();
-    store.dispatch(favoritesLoaded([makeShow(1, []), makeShow(2, [])]));
+    store.dispatch(favoritesSet({ items: [makeShow(1, []), makeShow(2, [])] }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 
@@ -40,7 +40,7 @@ describe('Favorites usePresenter', () => {
 
   it('uses the singular for one favorite', () => {
     const store = createStore();
-    store.dispatch(favoritesLoaded([makeShow(1, [])]));
+    store.dispatch(favoritesSet({ items: [makeShow(1, [])] }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

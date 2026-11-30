@@ -1,6 +1,6 @@
 import { initialState as discoverInitialState } from './discover/discoverSlice';
 import { initialState as favoritesInitialState } from './favorites/favoritesSlice';
-import { draftChanged, initialState as showsInitialState } from './shows/showsSlice';
+import { initialState as showsInitialState, showsSet } from './shows/showsSlice';
 import { createStore, store } from './store';
 import { initialState as toastsInitialState } from './toasts/toastsSlice';
 
@@ -20,7 +20,7 @@ describe('store', () => {
     const first = createStore();
     const second = createStore();
 
-    first.dispatch(draftChanged('lost'));
+    first.dispatch(showsSet({ draft: 'lost' }));
 
     expect(second.getState().shows.draft).toBe('');
   });

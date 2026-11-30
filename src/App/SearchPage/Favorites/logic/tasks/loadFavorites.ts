@@ -7,7 +7,7 @@ export type LoadFavoritesResult = { error: string | null };
 export const loadFavorites = async (): Promise<LoadFavoritesResult> => {
   try {
     const shows = await fetchFavorites();
-    favoritesStore.setFavorites(shows);
+    favoritesStore.set({ items: shows });
 
     return { error: null };
   } catch (error) {

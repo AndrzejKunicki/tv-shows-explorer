@@ -16,19 +16,10 @@ describe('favoritesStore', () => {
     store = resetAppStore();
   });
 
-  it('stores the favorites loaded from the server', () => {
-    favoritesStore.setFavorites([makeShow(1, [])]);
+  it('writes the favorites and reads them back', () => {
+    favoritesStore.set({ items: [makeShow(1, [])] });
 
     expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])] });
-  });
-
-  it('adds and removes a favorite', () => {
-    favoritesStore.add(makeShow(1, []));
-
-    expect(favoritesStore.isFavorite(1)).toBe(true);
-
-    favoritesStore.remove(1);
-
-    expect(favoritesStore.isFavorite(1)).toBe(false);
+    expect(favoritesStore.get().items).toEqual([makeShow(1, [])]);
   });
 });

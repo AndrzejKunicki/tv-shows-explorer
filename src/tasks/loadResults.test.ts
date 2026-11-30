@@ -1,5 +1,5 @@
 import { searchShows } from '@src/api/showsApi';
-import { genreChanged, pageChanged, searchStarted, sortChanged } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
@@ -19,14 +19,14 @@ describe('loadResults', () => {
   beforeEach(() => {
     searchShowsMock.mockReset();
     store = resetAppStore();
-    store.dispatch(searchStarted('lost'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
   });
 
   it('requests the page for the query, genre, sort order and page in the store', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage());
-    store.dispatch(genreChanged('Drama'));
-    store.dispatch(sortChanged('rating'));
-    store.dispatch(pageChanged(2));
+    store.dispatch(showsSet({ selectedGenre: 'Drama' }));
+    store.dispatch(showsSet({ sortBy: 'rating' }));
+    store.dispatch(showsSet({ page: 2 }));
 
     await loadResults();
 

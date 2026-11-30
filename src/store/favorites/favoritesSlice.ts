@@ -13,17 +13,12 @@ const favoritesSlice = createSlice({
   name: 'favorites',
   initialState,
   reducers: {
-    favoritesLoaded: (state, action: PayloadAction<Show[]>) => {
-      state.items = action.payload;
-    },
-    favoriteAdded: (state, action: PayloadAction<Show>) => {
-      state.items.unshift(action.payload);
-    },
-    favoriteRemoved: (state, action: PayloadAction<number>) => {
-      state.items = state.items.filter((show) => show.id !== action.payload);
+    // The only write: assigns the given fields as they are
+    favoritesSet: (state, action: PayloadAction<Partial<FavoritesState>>) => {
+      Object.assign(state, action.payload);
     },
   },
 });
 
-export const { favoritesLoaded, favoriteAdded, favoriteRemoved } = favoritesSlice.actions;
+export const { favoritesSet } = favoritesSlice.actions;
 export const favoritesReducer = favoritesSlice.reducer;

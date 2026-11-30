@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { SearchPage, SearchParams, Show, SortBy } from '@src/api/types';
+import type { SearchParams, Show, SortBy } from '@src/api/types';
 
 export type { SortBy } from '@src/api/types';
 export type SearchStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -25,12 +25,6 @@ export interface ShowsState {
   loadedParams: SearchParams | null;
 }
 
-/** A results page and the parameters it was requested with. */
-export interface ReceivedResults {
-  results: SearchPage;
-  params: SearchParams;
-}
-
 export const initialState: ShowsState = {
   draft: '',
   sortBy: 'relevance',
@@ -49,48 +43,12 @@ const showsSlice = createSlice({
   name: 'shows',
   initialState,
   reducers: {
-    // Keeps what the user controls: field text and sort order
-    searchCleared: (state) => ({ ...initialState, draft: state.draft, sortBy: state.sortBy }),
-    draftChanged: (state, action: PayloadAction<string>) => {
-      state.draft = action.payload;
-    },
-    sortChanged: (state, action: PayloadAction<SortBy>) => {
-      state.sortBy = action.payload;
-    },
-    genreChanged: (state, action: PayloadAction<string | null>) => {
-      state.selectedGenre = action.payload;
-    },
-    pageChanged: (state, action: PayloadAction<number>) => {
-      state.page = action.payload;
-    },
-    searchStarted: (state, action: PayloadAction<string>) => {
-      state.query = action.payload;
-      state.status = 'loading';
-      state.error = null;
-    },
-    resultsReceived: (state, action: PayloadAction<ReceivedResults>) => {
-      const { query, items, page, pageCount, genres } = action.payload.results;
-      Object.assign(state, { query, items, page, pageCount, genres, status: 'succeeded', error: null });
-      state.loadedParams = action.payload.params;
-    },
-    searchFailed: (state, action: PayloadAction<string>) => {
-      state.items = [];
-      state.pageCount = 0;
-      state.status = 'failed';
-      state.error = action.payload;
-      state.loadedParams = null;
+    // The only write: assigns the given fields as they are
+    showsSet: (state, action: PayloadAction<Partial<ShowsState>>) => {
+      Object.assign(state, action.payload);
     },
   },
 });
 
-export const {
-  searchCleared,
-  draftChanged,
-  sortChanged,
-  genreChanged,
-  pageChanged,
-  searchStarted,
-  resultsReceived,
-  searchFailed,
-} = showsSlice.actions;
+export const { showsSet } = showsSlice.actions;
 export const showsReducer = showsSlice.reducer;
