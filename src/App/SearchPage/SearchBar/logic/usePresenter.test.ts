@@ -15,6 +15,7 @@ vi.mock('./tasks/typeQuery', () => ({ typeQuery: vi.fn() }));
 describe('SearchBar usePresenter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(typeQuery).mockReturnValue({ hasQueryChanged: true });
   });
 
   it('shows the text from the store', () => {
@@ -24,16 +25,6 @@ describe('SearchBar usePresenter', () => {
     const { result } = renderHookWithStore(usePresenter, store);
 
     expect(result.current.value).toBe('lost');
-  });
-
-  it('passes the typed text to the typeQuery task', () => {
-    const { result } = renderHookWithStore(usePresenter);
-
-    act(() => {
-      result.current.handleChange({ target: { value: 'lost' } } as ChangeEvent<HTMLInputElement>);
-    });
-
-    expect(typeQuery).toHaveBeenCalledWith('lost');
   });
 
   it('clears the search on Escape only', () => {
@@ -52,15 +43,10 @@ describe('SearchBar usePresenter', () => {
     const type = (handleChange: (event: ChangeEvent<HTMLInputElement>) => void, value: string) =>
       act(() => handleChange({ target: { value } } as ChangeEvent<HTMLInputElement>));
 
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
 
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('searches once, after the text has not changed for the debounce time', () => {
+    it('passes the text to typeQuery and searches once, after it has not changed for the debounce time', () => {
       const { result } = renderHookWithStore(usePresenter);
 
       type(result.current.handleChange, 'lo');
@@ -68,8 +54,21 @@ describe('SearchBar usePresenter', () => {
       type(result.current.handleChange, 'lost');
       vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
 
+      expect(typeQuery).toHaveBeenLastCalledWith('lost');
       expect(findTypedText).not.toHaveBeenCalled();
 
+      vi.advanceTimersByTime(1);
+
+      expect(findTypedText).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not restart the wait when only a space was typed at the end', () => {
+      const { result } = renderHookWithStore(usePresenter);
+
+      type(result.current.handleChange, 'lost');
+      vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
+      vi.mocked(typeQuery).mockReturnValue({ hasQueryChanged: false });
+      type(result.current.handleChange, 'lost ');
       vi.advanceTimersByTime(1);
 
       expect(findTypedText).toHaveBeenCalledTimes(1);

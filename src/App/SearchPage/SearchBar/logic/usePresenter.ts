@@ -37,10 +37,13 @@ export const usePresenter = () => {
     return () => document.removeEventListener('keydown', handleGlobalKey);
   }, []);
 
+  // A space typed at the end does not change the query, so the waiting search keeps its time
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    typeQuery(event.target.value);
-    cancelDebounce();
-    debounceTimer.current = setTimeout(findTypedText, SEARCH_DEBOUNCE_MS);
+    const { hasQueryChanged } = typeQuery(event.target.value);
+    if (hasQueryChanged) {
+      cancelDebounce();
+      debounceTimer.current = setTimeout(findTypedText, SEARCH_DEBOUNCE_MS);
+    }
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
