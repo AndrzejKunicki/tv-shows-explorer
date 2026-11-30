@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createDataSlice } from '@src/store/createDataSlice';
 
 export type ToastTone = 'success' | 'error';
 
@@ -15,16 +15,4 @@ export interface ToastsState {
 
 export const initialState: ToastsState = { items: [] };
 
-const toastsSlice = createSlice({
-  name: 'toasts',
-  initialState,
-  reducers: {
-    // The only write: assigns the given fields as they are
-    toastsSet: (state, action: PayloadAction<Partial<ToastsState>>) => {
-      Object.assign(state, action.payload);
-    },
-  },
-});
-
-export const { toastsSet } = toastsSlice.actions;
-export const toastsReducer = toastsSlice.reducer;
+export const { reducer: toastsReducer, set: toastsSet } = createDataSlice('toasts', initialState);

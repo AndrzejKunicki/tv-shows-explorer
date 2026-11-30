@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createDataSlice } from '@src/store/createDataSlice';
 import type { SearchParams, Show, SortBy } from '@src/api/types';
 
 export type { SortBy } from '@src/api/types';
@@ -39,16 +39,4 @@ export const initialState: ShowsState = {
   loadedParams: null,
 };
 
-const showsSlice = createSlice({
-  name: 'shows',
-  initialState,
-  reducers: {
-    // The only write: assigns the given fields as they are
-    showsSet: (state, action: PayloadAction<Partial<ShowsState>>) => {
-      Object.assign(state, action.payload);
-    },
-  },
-});
-
-export const { showsSet } = showsSlice.actions;
-export const showsReducer = showsSlice.reducer;
+export const { reducer: showsReducer, set: showsSet } = createDataSlice('shows', initialState);
