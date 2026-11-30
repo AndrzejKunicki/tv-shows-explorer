@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { selectFavoriteCount } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
-import { loadFavorites } from '@src/tasks/loadFavorites';
+import { loadFavorites } from './tasks/loadFavorites';
 
 export const usePresenter = () => {
   const count = useAppSelector(selectFavoriteCount);

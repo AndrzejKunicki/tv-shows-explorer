@@ -3,7 +3,7 @@ import type { Show } from '@src/api/types';
 import { selectIsFavorite } from '@src/store/favorites/selectors';
 import { useAppDispatch, useAppSelector } from '@src/store/hooks';
 import { toastShown } from '@src/store/toasts/toastsSlice';
-import { toggleFavorite, type ToggleFavoriteResult } from '@src/tasks/toggleFavorite';
+import { toggleFavorite, type ToggleFavoriteResult } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 
 const toToastMessage = (name: string, result: ToggleFavoriteResult) => {
