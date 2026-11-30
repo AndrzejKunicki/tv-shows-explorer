@@ -1,10 +1,10 @@
 import { FavoriteItem } from './FavoriteItem/FavoriteItem';
 import styles from './FavoritesPanel.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type FavoritesLoadStatus, usePresenter } from './logic/usePresenter';
 
 /** Side panel with the list of favorite shows. */
-export const FavoritesPanel = ({ onClose }: { onClose: () => void }) => {
-  const { shows, message, closeRef } = usePresenter();
+export const FavoritesPanel = ({ loadStatus, onClose }: { loadStatus: FavoritesLoadStatus; onClose: () => void }) => {
+  const { shows, message, closeRef } = usePresenter(loadStatus);
 
   return (
     <>

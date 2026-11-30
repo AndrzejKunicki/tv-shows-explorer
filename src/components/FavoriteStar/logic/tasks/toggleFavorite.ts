@@ -24,7 +24,11 @@ export const toggleFavorite = async (
     } else {
       const saved = await addFavorite(show.id);
       await waitBeforeAdding();
-      favoritesStore.add(saved);
+      // The same show may have a star in two rows: the other one could have added it while this one waited
+      const isAddedMeanwhile = favoritesStore.isFavorite(saved.id);
+      if (!isAddedMeanwhile) {
+        favoritesStore.add(saved);
+      }
     }
 
     return { error: null, isFavorite: !wasFavorite };

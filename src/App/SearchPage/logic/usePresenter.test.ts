@@ -1,13 +1,13 @@
 import type { Show } from '@src/api/types';
 import { resultsReceived, searchFailed, searchStarted } from '@src/store/shows/showsSlice';
-import { makeSearchPage, makeShow } from '@src/store/shows/testShows';
+import { makeReceived, makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { usePresenter } from './usePresenter';
 
 const withResults = (items: Show[]) => {
   const store = createStore();
-  store.dispatch(resultsReceived(makeSearchPage({ query: 'lost', items })));
+  store.dispatch(resultsReceived(makeReceived({ query: 'lost', items })));
 
   return renderHookWithStore(usePresenter, store).result.current;
 };

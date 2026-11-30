@@ -13,15 +13,23 @@ export const findShows = async (rawQuery: string): Promise<LoadResultsResult> =>
     return { error: null };
   }
 
-  // E.g. a space typed after the last word: same query, so keep the results, genre and page as they are
-  if (showsStore.hasResultsFor(query)) {
+  const params = showsStore.getSearchParams();
+  const loaded = showsStore.getLoadedParams();
+  const isShowingQuery = params.query === query && showsStore.getStatus() === 'succeeded';
+  const isLoaded =
+    loaded?.query === query && loaded.genre === params.genre && loaded.sort === params.sort && loaded.page === params.page;
+
+  // E.g. a space typed after the last word: the results of this query, genre, sort order and page are shown
+  if (isShowingQuery && isLoaded) {
     return { error: null };
   }
 
   // Same query, but the chosen page, genre or sort order did not load (its request was aborted):
   // load them again and keep the choice. A new query starts from the first page of all genres.
-  if (!showsStore.isShowingResultsOf(query)) {
+  if (!isShowingQuery) {
     showsStore.startSearch(query);
+    showsStore.setGenre(null);
+    showsStore.setPage(1);
   }
   const result = await loadResults();
 

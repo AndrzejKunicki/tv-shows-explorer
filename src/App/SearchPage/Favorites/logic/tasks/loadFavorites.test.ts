@@ -26,28 +26,15 @@ describe('loadFavorites', () => {
     const result = await loadFavorites();
 
     expect(result).toEqual({ error: null });
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'succeeded' });
+    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])] });
   });
 
-  it('loads only once, even when called twice (StrictMode effects)', async () => {
-    fetchFavoritesMock.mockResolvedValue([]);
+  it('returns the error and leaves the favorites as they are', async () => {
+    fetchFavoritesMock.mockRejectedValue(new Error('offline'));
 
-    await Promise.all([loadFavorites(), loadFavorites()]);
-    await loadFavorites();
+    const result = await loadFavorites();
 
-    expect(fetchFavoritesMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('returns the error, and loads again on the next call', async () => {
-    fetchFavoritesMock.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([makeShow(2, [])]);
-
-    const failed = await loadFavorites();
-
-    expect(failed).toEqual({ error: 'offline' });
-    expect(store.getState().favorites.status).toBe('failed');
-
-    await loadFavorites();
-
-    expect(store.getState().favorites.items).toEqual([makeShow(2, [])]);
+    expect(result).toEqual({ error: 'offline' });
+    expect(store.getState().favorites.items).toEqual([]);
   });
 });

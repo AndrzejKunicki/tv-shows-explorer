@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
-import { selectReelRows } from '@src/store/discover/reelSelectors';
+import { useEffect, useMemo, useState } from 'react';
+import { selectTopRated } from '@src/store/discover/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { selectStatus } from '@src/store/shows/selectors';
 import { loadTopRated } from '@src/tasks/loadTopRated';
+import { toReelRows } from './toReelRows';
 
 export const usePresenter = () => {
-  const rows = useAppSelector(selectReelRows);
+  const topRated = useAppSelector(selectTopRated);
+  // The rows feed animated tracks, so they are rebuilt only when the shows change
+  const rows = useMemo(() => toReelRows(topRated), [topRated]);
   const searchStatus = useAppSelector(selectStatus);
   // Tracked by URL: every poster appears twice in its track and both copies should appear together
   const [loadedUrls, setLoadedUrls] = useState<ReadonlySet<string>>(() => new Set());

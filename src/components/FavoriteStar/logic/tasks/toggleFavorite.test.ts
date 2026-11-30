@@ -64,6 +64,16 @@ describe('toggleFavorite', () => {
     expect(waitBeforeAdding).not.toHaveBeenCalled();
   });
 
+  it('does not add the show twice when another star added it meanwhile', async () => {
+    store.isFavorite.mockReturnValueOnce(false).mockReturnValueOnce(true);
+    vi.mocked(addFavorite).mockResolvedValue(show);
+
+    const result = await toggleFavorite(show);
+
+    expect(result).toEqual({ error: null, isFavorite: true });
+    expect(store.add).not.toHaveBeenCalled();
+  });
+
   it('changes nothing locally when the server fails', async () => {
     store.isFavorite.mockReturnValue(false);
     vi.mocked(addFavorite).mockRejectedValue(new Error('API error: 502'));

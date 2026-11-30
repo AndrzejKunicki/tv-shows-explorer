@@ -1,5 +1,5 @@
 import { resultsReceived } from '@src/store/shows/showsSlice';
-import { makeSearchPage, testShows } from '@src/store/shows/testShows';
+import { makeReceived, testShows } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { usePresenter } from './usePresenter';
@@ -13,7 +13,7 @@ describe('ShowList usePresenter', () => {
 
   it('returns the shows of the page sent by the server', () => {
     const store = createStore();
-    store.dispatch(resultsReceived(makeSearchPage({ items: testShows.slice(0, 3) })));
+    store.dispatch(resultsReceived(makeReceived({ items: testShows.slice(0, 3) })));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

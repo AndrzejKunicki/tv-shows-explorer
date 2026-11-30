@@ -1,4 +1,5 @@
 import type { SearchPage, Show } from '@src/api/types';
+import type { ReceivedResults } from './showsSlice';
 
 export const makeShow = (id: number, genres: string[]): Show => ({
   id,
@@ -33,3 +34,11 @@ export const makeSearchPage = (overrides: Partial<SearchPage> = {}): SearchPage 
   genres: [],
   ...overrides,
 });
+
+/** The payload of `resultsReceived`: a results page and the parameters it was requested with. */
+export const makeReceived = (overrides: Partial<SearchPage> = {}): ReceivedResults => {
+  const results = makeSearchPage(overrides);
+  const params = { query: results.query, genre: null, sort: 'relevance' as const, page: results.page };
+
+  return { results, params };
+};

@@ -1,11 +1,11 @@
 import { act } from '@testing-library/react';
 import { feedLoaded } from '@src/store/discover/discoverSlice';
-import { REEL_ROWS } from '@src/store/discover/reelSelectors';
 import { withPoster } from '@src/store/discover/testState';
 import { searchStarted } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadTopRated } from '@src/tasks/loadTopRated';
+import { REEL_ROWS } from './toReelRows';
 import { usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));

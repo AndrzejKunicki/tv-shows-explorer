@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import { resultsReceived } from '@src/store/shows/showsSlice';
-import { makeSearchPage } from '@src/store/shows/testShows';
+import { makeReceived } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { goToNextPage } from './tasks/goToNextPage';
@@ -12,7 +12,7 @@ vi.mock('./tasks/goToPreviousPage', () => ({ goToPreviousPage: vi.fn() }));
 
 const renderOnPage = (page: number, pageCount: number) => {
   const store = createStore();
-  store.dispatch(resultsReceived(makeSearchPage({ page, pageCount })));
+  store.dispatch(resultsReceived(makeReceived({ page, pageCount })));
 
   return renderHookWithStore(usePresenter, store);
 };

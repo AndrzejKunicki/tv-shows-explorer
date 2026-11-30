@@ -10,8 +10,10 @@ export type LoadResultsResult = { error: string | null };
  */
 export const loadResults = async (): Promise<LoadResultsResult> => {
   try {
-    const page = await searchShows(showsStore.getSearchParams());
-    showsStore.receiveResults(page);
+    const params = showsStore.getSearchParams();
+    const results = await searchShows(params);
+    // The server may correct the page (e.g. past the last one), so the loaded page is the one it sent
+    showsStore.receiveResults(results, { ...params, page: results.page });
 
     return { error: null };
   } catch (error) {

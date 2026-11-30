@@ -1,5 +1,5 @@
 import { searchShows } from '@src/api/showsApi';
-import { genreSelected, pageChanged, searchStarted, sortChanged } from '@src/store/shows/showsSlice';
+import { genreChanged, pageChanged, searchStarted, sortChanged } from '@src/store/shows/showsSlice';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
@@ -24,7 +24,7 @@ describe('loadResults', () => {
 
   it('requests the page for the query, genre, sort order and page in the store', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage());
-    store.dispatch(genreSelected('Drama'));
+    store.dispatch(genreChanged('Drama'));
     store.dispatch(sortChanged('rating'));
     store.dispatch(pageChanged(2));
 
@@ -46,6 +46,7 @@ describe('loadResults', () => {
       page: 2,
       pageCount: 3,
       genres: ['Crime'],
+      loadedParams: { query: 'lost', genre: null, sort: 'relevance', page: 2 },
     });
   });
 

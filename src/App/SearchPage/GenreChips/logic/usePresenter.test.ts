@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
-import { genreSelected, resultsReceived } from '@src/store/shows/showsSlice';
-import { makeSearchPage } from '@src/store/shows/testShows';
+import { genreChanged, resultsReceived } from '@src/store/shows/showsSlice';
+import { makeReceived } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { showAllGenres } from './tasks/showAllGenres';
@@ -12,7 +12,7 @@ vi.mock('./tasks/toggleGenre', () => ({ toggleGenre: vi.fn() }));
 
 const renderWithResults = () => {
   const store = createStore();
-  store.dispatch(resultsReceived(makeSearchPage({ genres: ['Comedy', 'Crime', 'Drama'] })));
+  store.dispatch(resultsReceived(makeReceived({ genres: ['Comedy', 'Crime', 'Drama'] })));
 
   return renderHookWithStore(usePresenter, store);
 };
@@ -29,7 +29,7 @@ describe('GenreChips usePresenter', () => {
     const { result, store } = renderWithResults();
 
     act(() => {
-      store.dispatch(genreSelected('Drama'));
+      store.dispatch(genreChanged('Drama'));
     });
 
     expect(result.current.selectedGenre).toBe('Drama');

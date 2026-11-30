@@ -1,13 +1,16 @@
 import { useEffect } from 'react';
-import { selectAiringToday, selectFanFavorites, selectHiddenGems } from '@src/store/discover/selectors';
+import { selectAiringToday, selectHiddenGems, selectTopRated } from '@src/store/discover/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { loadTopRated } from '@src/tasks/loadTopRated';
 import { loadHiddenGems } from './tasks/loadHiddenGems';
 
+/** How many shows fit into a discovery row (the server decides which shows and in what order). */
+export const DISCOVER_ROW_SIZE = 20;
+
 export const usePresenter = () => {
   const airingToday = useAppSelector(selectAiringToday);
-  const fanFavorites = useAppSelector(selectFanFavorites);
+  const topRated = useAppSelector(selectTopRated);
   const hiddenGems = useAppSelector(selectHiddenGems);
 
   useEffect(() => {
@@ -15,6 +18,8 @@ export const usePresenter = () => {
     loadTopRated();
     loadHiddenGems();
   }, []);
+
+  const fanFavorites = topRated.slice(0, DISCOVER_ROW_SIZE);
 
   // A row without data (still loading or failed) is not shown
   const rows = [

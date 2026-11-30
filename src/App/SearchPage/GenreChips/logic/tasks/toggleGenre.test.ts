@@ -4,7 +4,7 @@ import { toggleGenre } from './toggleGenre';
 
 vi.mock('@src/tasks/loadResults', () => ({ loadResults: vi.fn().mockResolvedValue({ error: null }) }));
 vi.mock('@src/store/shows/showsStore', () => ({
-  showsStore: { getSelectedGenre: vi.fn(), selectGenre: vi.fn(), resetGenre: vi.fn() },
+  showsStore: { getSelectedGenre: vi.fn(), setGenre: vi.fn(), setPage: vi.fn() },
 }));
 const store = vi.mocked(showsStore);
 
@@ -13,14 +13,14 @@ describe('toggleGenre', () => {
     vi.clearAllMocks();
   });
 
-  it('selects a genre and loads its results', async () => {
+  it('selects a genre and loads the first page of its results', async () => {
     store.getSelectedGenre.mockReturnValue(null);
 
     const result = await toggleGenre('Drama');
 
     expect(result).toEqual({ error: null });
-    expect(store.selectGenre).toHaveBeenCalledWith('Drama');
-    expect(store.resetGenre).not.toHaveBeenCalled();
+    expect(store.setGenre).toHaveBeenCalledWith('Drama');
+    expect(store.setPage).toHaveBeenCalledWith(1);
     expect(loadResults).toHaveBeenCalledTimes(1);
   });
 
@@ -29,7 +29,7 @@ describe('toggleGenre', () => {
 
     await toggleGenre('Comedy');
 
-    expect(store.selectGenre).toHaveBeenCalledWith('Comedy');
+    expect(store.setGenre).toHaveBeenCalledWith('Comedy');
   });
 
   it('shows all genres again when the selected genre is clicked', async () => {
@@ -37,8 +37,8 @@ describe('toggleGenre', () => {
 
     await toggleGenre('Drama');
 
-    expect(store.resetGenre).toHaveBeenCalledTimes(1);
-    expect(store.selectGenre).not.toHaveBeenCalled();
+    expect(store.setGenre).toHaveBeenCalledWith(null);
+    expect(store.setPage).toHaveBeenCalledWith(1);
     expect(loadResults).toHaveBeenCalledTimes(1);
   });
 });

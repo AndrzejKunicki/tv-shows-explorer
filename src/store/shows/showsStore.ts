@@ -11,8 +11,7 @@ import {
 } from './selectors';
 import {
   draftChanged,
-  genreReset,
-  genreSelected,
+  genreChanged,
   pageChanged,
   resultsReceived,
   searchCleared,
@@ -32,25 +31,10 @@ export const showsStore = {
   getPageCount: () => selectPageCount(store.getState()),
   getSelectedGenre: () => selectSelectedGenre(store.getState()),
   getSortBy: () => selectSortBy(store.getState()),
-  /** Whether results of this query are shown, maybe of another page, genre or sort order than the current one. */
-  isShowingResultsOf: (query: string) => {
-    const state = store.getState();
-    const isShowing = selectQuery(state) === query && selectStatus(state) === 'succeeded';
-
-    return isShowing;
-  },
-  /** Whether the shown results are exactly those of this query with the current genre, sort order and page. */
-  hasResultsFor: (query: string) => {
-    const { loadedParams } = store.getState().shows;
-    const current = showsStore.getSearchParams();
-    const hasResults =
-      showsStore.isShowingResultsOf(query) &&
-      loadedParams?.genre === current.genre &&
-      loadedParams.sort === current.sort &&
-      loadedParams.page === current.page;
-
-    return hasResults;
-  },
+  getQuery: () => selectQuery(store.getState()),
+  getStatus: () => selectStatus(store.getState()),
+  /** What the shown results were loaded for; differs from `getSearchParams()` while they are not loaded yet. */
+  getLoadedParams: () => store.getState().shows.loadedParams,
   /** What the current results page is made of: query, genre, sort order and page. */
   getSearchParams: (): SearchParams => {
     const state = store.getState();
@@ -73,11 +57,8 @@ export const showsStore = {
   setSort: (sort: SortBy) => {
     store.dispatch(sortChanged(sort));
   },
-  selectGenre: (genre: string) => {
-    store.dispatch(genreSelected(genre));
-  },
-  resetGenre: () => {
-    store.dispatch(genreReset());
+  setGenre: (genre: string | null) => {
+    store.dispatch(genreChanged(genre));
   },
   clearSearch: () => {
     store.dispatch(searchCleared());
@@ -85,8 +66,8 @@ export const showsStore = {
   startSearch: (query: string) => {
     store.dispatch(searchStarted(query));
   },
-  receiveResults: (page: SearchPage) => {
-    store.dispatch(resultsReceived(page));
+  receiveResults: (results: SearchPage, params: SearchParams) => {
+    store.dispatch(resultsReceived({ results, params }));
   },
   failSearch: (message: string) => {
     store.dispatch(searchFailed(message));

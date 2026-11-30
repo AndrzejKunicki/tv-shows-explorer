@@ -25,6 +25,12 @@ export interface ShowsState {
   loadedParams: SearchParams | null;
 }
 
+/** A results page and the parameters it was requested with. */
+export interface ReceivedResults {
+  results: SearchPage;
+  params: SearchParams;
+}
+
 export const initialState: ShowsState = {
   draft: '',
   sortBy: 'relevance',
@@ -50,15 +56,9 @@ const showsSlice = createSlice({
     },
     sortChanged: (state, action: PayloadAction<SortBy>) => {
       state.sortBy = action.payload;
-      state.page = 1;
     },
-    genreSelected: (state, action: PayloadAction<string>) => {
+    genreChanged: (state, action: PayloadAction<string | null>) => {
       state.selectedGenre = action.payload;
-      state.page = 1;
-    },
-    genreReset: (state) => {
-      state.selectedGenre = null;
-      state.page = 1;
     },
     pageChanged: (state, action: PayloadAction<number>) => {
       state.page = action.payload;
@@ -67,13 +67,11 @@ const showsSlice = createSlice({
       state.query = action.payload;
       state.status = 'loading';
       state.error = null;
-      state.selectedGenre = null;
-      state.page = 1;
     },
-    resultsReceived: (state, action: PayloadAction<SearchPage>) => {
-      const { query, items, page, pageCount, genres } = action.payload;
+    resultsReceived: (state, action: PayloadAction<ReceivedResults>) => {
+      const { query, items, page, pageCount, genres } = action.payload.results;
       Object.assign(state, { query, items, page, pageCount, genres, status: 'succeeded', error: null });
-      state.loadedParams = { query, genre: state.selectedGenre, sort: state.sortBy, page };
+      state.loadedParams = action.payload.params;
     },
     searchFailed: (state, action: PayloadAction<string>) => {
       state.items = [];
@@ -89,8 +87,7 @@ export const {
   searchCleared,
   draftChanged,
   sortChanged,
-  genreSelected,
-  genreReset,
+  genreChanged,
   pageChanged,
   searchStarted,
   resultsReceived,

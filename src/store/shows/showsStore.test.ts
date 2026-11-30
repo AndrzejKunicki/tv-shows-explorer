@@ -3,6 +3,8 @@ import { resetAppStore } from '@src/store/testAppStore';
 import { showsStore } from './showsStore';
 import { makeSearchPage, testShows } from './testShows';
 
+const params = { query: 'lost', genre: null, sort: 'relevance' as const, page: 2 };
+
 vi.mock('@src/store/store', async (importOriginal) => {
   const { mockStoreModule } = await import('@src/store/testAppStore');
 
@@ -16,16 +18,19 @@ describe('showsStore', () => {
     store = resetAppStore();
   });
 
-  it('runs a search: started, then the results page received', () => {
+  it('runs a search: started, then the results page received with its parameters', () => {
     showsStore.startSearch('lost');
 
     expect(store.getState().shows).toMatchObject({ status: 'loading', query: 'lost' });
+    expect(showsStore.getQuery()).toBe('lost');
+    expect(showsStore.getStatus()).toBe('loading');
 
-    showsStore.receiveResults(makeSearchPage({ items: testShows, page: 2, pageCount: 3 }));
+    showsStore.receiveResults(makeSearchPage({ query: 'lost', items: testShows, page: 2, pageCount: 3 }), params);
 
     expect(store.getState().shows).toMatchObject({ status: 'succeeded', items: testShows });
     expect(showsStore.getPage()).toBe(2);
     expect(showsStore.getPageCount()).toBe(3);
+    expect(showsStore.getLoadedParams()).toEqual(params);
   });
 
   it('stores a failed search', () => {
@@ -36,15 +41,16 @@ describe('showsStore', () => {
   });
 
   it('clears the search', () => {
-    showsStore.receiveResults(makeSearchPage({ items: testShows }));
+    showsStore.receiveResults(makeSearchPage({ items: testShows }), params);
     showsStore.clearSearch();
 
     expect(store.getState().shows).toMatchObject({ status: 'idle', query: '', items: [] });
+    expect(showsStore.getLoadedParams()).toBeNull();
   });
 
   it('returns the search parameters of the results page', () => {
     showsStore.startSearch('lost');
-    showsStore.selectGenre('Drama');
+    showsStore.setGenre('Drama');
     showsStore.setSort('rating');
     showsStore.setPage(2);
 
@@ -52,32 +58,12 @@ describe('showsStore', () => {
     expect(showsStore.getSortBy()).toBe('rating');
   });
 
-  it('tells whether the results of the query are shown', () => {
-    showsStore.startSearch('lost');
-
-    expect(showsStore.hasResultsFor('lost')).toBe(false);
-
-    showsStore.receiveResults(makeSearchPage({ query: 'lost' }));
-
-    expect(showsStore.hasResultsFor('lost')).toBe(true);
-    expect(showsStore.hasResultsFor('lost girl')).toBe(false);
-  });
-
-  it('tells apart results of the query shown for another page (its request was aborted)', () => {
-    showsStore.startSearch('lost');
-    showsStore.receiveResults(makeSearchPage({ query: 'lost', pageCount: 3 }));
-    showsStore.setPage(2);
-
-    expect(showsStore.isShowingResultsOf('lost')).toBe(true);
-    expect(showsStore.hasResultsFor('lost')).toBe(false);
-  });
-
-  it('selects and resets the genre', () => {
-    showsStore.selectGenre('Drama');
+  it('sets and removes the genre', () => {
+    showsStore.setGenre('Drama');
 
     expect(showsStore.getSelectedGenre()).toBe('Drama');
 
-    showsStore.resetGenre();
+    showsStore.setGenre(null);
 
     expect(showsStore.getSelectedGenre()).toBeNull();
   });

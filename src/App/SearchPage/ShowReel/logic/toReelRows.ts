@@ -1,5 +1,4 @@
-import { createSelector } from '@reduxjs/toolkit';
-import type { RootState } from '@src/store/store';
+import type { Show } from '@src/api/types';
 
 export const REEL_ROWS = 4;
 export const REEL_POSTERS_PER_ROW = 10;
@@ -17,10 +16,8 @@ export interface ReelRow {
   posters: ReelPoster[];
 }
 
-const selectReelShows = (state: RootState) => state.discover.topRated.shows;
-
 /** The top rated shows (with posters, chosen by the server), laid out in rows for the background wall. */
-export const selectReelRows = createSelector([selectReelShows], (shows): ReelRow[] => {
+export const toReelRows = (shows: Show[]): ReelRow[] => {
   const posters = shows
     .slice(0, REEL_ROWS * REEL_POSTERS_PER_ROW)
     .map((show) => ({ id: show.id, imageUrl: show.image?.medium ?? '' }));
@@ -39,4 +36,4 @@ export const selectReelRows = createSelector([selectReelShows], (shows): ReelRow
   });
 
   return rows;
-});
+};

@@ -1,12 +1,15 @@
 import { useEffect } from 'react';
-import { selectPopularToday } from '@src/store/discover/selectors';
+import { selectAiringToday } from '@src/store/discover/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { selectStatus } from '@src/store/shows/selectors';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { pickSuggestion } from './tasks/pickSuggestion';
 
+/** How many one-click searches "Popular on TV today" offers. */
+export const POPULAR_TODAY_COUNT = 5;
+
 export const usePresenter = () => {
-  const names = useAppSelector(selectPopularToday);
+  const airingToday = useAppSelector(selectAiringToday);
   const status = useAppSelector(selectStatus);
 
   useEffect(() => {
@@ -17,6 +20,8 @@ export const usePresenter = () => {
   const handleSelect = (name: string) => {
     pickSuggestion(name);
   };
+  // The most popular shows come first (the server orders them)
+  const names = airingToday.slice(0, POPULAR_TODAY_COUNT).map((show) => show.name);
   const isVisible = status === 'idle' && names.length > 0;
 
   return { names, isVisible, handleSelect };

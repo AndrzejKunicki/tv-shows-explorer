@@ -6,7 +6,7 @@ import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { pickSuggestion } from './tasks/pickSuggestion';
-import { usePresenter } from './usePresenter';
+import { POPULAR_TODAY_COUNT, usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadAiringToday', () => ({ loadAiringToday: vi.fn() }));
 vi.mock('./tasks/pickSuggestion', () => ({ pickSuggestion: vi.fn() }));
@@ -36,6 +36,16 @@ describe('PopularToday usePresenter', () => {
 
     expect(result.current.names).toEqual(['Show 1', 'Show 2']);
     expect(result.current.isVisible).toBe(true);
+  });
+
+  it('offers at most a few names, the most popular first', () => {
+    const store = createStore();
+    const shows = Array.from({ length: POPULAR_TODAY_COUNT + 3 }, (_, index) => withPoster(index + 1, 8));
+    store.dispatch(feedLoaded({ feed: 'airingToday', shows }));
+
+    const { result } = renderHookWithStore(usePresenter, store);
+
+    expect(result.current.names).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5']);
   });
 
   it('is hidden once a search has started', () => {

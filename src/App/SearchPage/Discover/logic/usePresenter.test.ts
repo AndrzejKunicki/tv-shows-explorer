@@ -5,7 +5,7 @@ import { renderHookWithStore } from '@src/store/testStore';
 import { loadTopRated } from '@src/tasks/loadTopRated';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { loadHiddenGems } from './tasks/loadHiddenGems';
-import { usePresenter } from './usePresenter';
+import { DISCOVER_ROW_SIZE, usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));
 vi.mock('@src/tasks/loadAiringToday', () => ({ loadAiringToday: vi.fn() }));
@@ -38,6 +38,16 @@ describe('Discover usePresenter', () => {
 
     expect(ids).toEqual(['fan-favorites', 'hidden-gems']);
     expect(result.current.hasRows).toBe(true);
+  });
+
+  it('fills the "Fan favorites" row with the top of the top rated list', () => {
+    const store = createStore();
+    const topRated = Array.from({ length: DISCOVER_ROW_SIZE * 2 }, (_, index) => withPoster(index + 1, 9));
+    store.dispatch(feedLoaded({ feed: 'topRated', shows: topRated }));
+
+    const { result } = renderHookWithStore(usePresenter, store);
+
+    expect(result.current.rows[0].shows).toEqual(topRated.slice(0, DISCOVER_ROW_SIZE));
   });
 
   it('shows the airing today row with its shows', () => {
