@@ -16,29 +16,10 @@ describe('favoritesStore', () => {
     store = resetAppStore();
   });
 
-  it('loads the favorites: loading, then the list', () => {
-    favoritesStore.startLoading();
+  it('writes the favorites and reads them back', () => {
+    favoritesStore.set({ items: [makeShow(1, [])] });
 
-    expect(favoritesStore.getStatus()).toBe('loading');
-
-    favoritesStore.setFavorites([makeShow(1, [])]);
-
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'succeeded' });
-  });
-
-  it('marks a failed load', () => {
-    favoritesStore.failLoading();
-
-    expect(favoritesStore.getStatus()).toBe('failed');
-  });
-
-  it('adds and removes a favorite', () => {
-    favoritesStore.add(makeShow(1, []));
-
-    expect(favoritesStore.isFavorite(1)).toBe(true);
-
-    favoritesStore.remove(1);
-
-    expect(favoritesStore.isFavorite(1)).toBe(false);
+    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])] });
+    expect(favoritesStore.get().items).toEqual([makeShow(1, [])]);
   });
 });

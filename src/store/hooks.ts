@@ -1,5 +1,5 @@
-import { useDispatch, useSelector } from 'react-redux';
-import type { AppDispatch, RootState } from './store';
+import { useSelector } from 'react-redux';
+import type { RootState } from './store';
 
-export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
+/** Presenters only read the store; writes go through tasks and the domain facades. */
 export const useAppSelector = useSelector.withTypes<RootState>();

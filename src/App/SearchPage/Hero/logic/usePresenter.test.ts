@@ -1,4 +1,4 @@
-import { searchStarted } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { usePresenter } from './usePresenter';
@@ -12,7 +12,7 @@ describe('Hero usePresenter', () => {
 
   it('is compact once a search has started', () => {
     const store = createStore();
-    store.dispatch(searchStarted('lost'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { useAppDispatch } from '@src/store/hooks';
-import { toastHidden, type Toast } from '@src/store/toasts/toastsSlice';
+import type { Toast } from '@src/store/toasts/toastsSlice';
+import { hideToast } from './tasks/hideToast';
 
 /** How long a toast stays on screen. */
 export const TOAST_DURATION_MS = 3000;
@@ -9,16 +9,14 @@ export const TOAST_DURATION_MS = 3000;
 export const ICON_PATHS = { success: 'm5 12.5 4.5 4.5L19 7.5', error: 'M12 7v6m0 4h.01' };
 
 export const usePresenter = ({ toast }: { toast: Toast }) => {
-  const dispatch = useAppDispatch();
-
   // A timer is an external source: it hides the toast on its own, the cleanup stops it if closed earlier
   useEffect(() => {
-    const timer = setTimeout(() => dispatch(toastHidden(toast.id)), TOAST_DURATION_MS);
+    const timer = setTimeout(() => hideToast(toast.id), TOAST_DURATION_MS);
 
     return () => clearTimeout(timer);
-  }, [dispatch, toast.id]);
+  }, [toast.id]);
 
-  const handleClose = () => dispatch(toastHidden(toast.id));
+  const handleClose = () => hideToast(toast.id);
 
   const iconPath = ICON_PATHS[toast.tone];
 

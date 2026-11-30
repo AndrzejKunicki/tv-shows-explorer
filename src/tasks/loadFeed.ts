@@ -7,24 +7,25 @@ export type LoadFeedResult = { error: string | null };
 /**
  * Loads a discover feed once per session, and again only after a failure (the next visit of the start page
  * retries it). This also prevents double requests from StrictMode effects.
+ * A failed feed keeps the shows it had, so a row that was shown stays.
  */
 export const loadFeed = async (feed: FeedName, load: () => Promise<Show[]>): Promise<LoadFeedResult> => {
-  const status = discoverStore.getFeedStatus(feed);
+  const { shows, status } = discoverStore.get()[feed];
   const shouldLoad = status === 'idle' || status === 'failed';
   if (!shouldLoad) {
     return { error: null };
   }
 
-  discoverStore.startFeed(feed);
+  discoverStore.set({ [feed]: { shows, status: 'loading' } });
 
   try {
-    const shows = await load();
-    discoverStore.setFeed(feed, shows);
+    const loaded = await load();
+    discoverStore.set({ [feed]: { shows: loaded, status: 'succeeded' } });
 
     return { error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    discoverStore.failFeed(feed);
+    discoverStore.set({ [feed]: { shows, status: 'failed' } });
 
     return { error: message };
   }

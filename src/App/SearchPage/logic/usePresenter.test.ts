@@ -1,13 +1,13 @@
 import type { Show } from '@src/api/types';
-import { resultsReceived, searchFailed, searchStarted } from '@src/store/shows/showsSlice';
-import { makeSearchPage, makeShow } from '@src/store/shows/testShows';
+import { showsSet } from '@src/store/shows/showsSlice';
+import { makeResults, makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { usePresenter } from './usePresenter';
 
 const withResults = (items: Show[]) => {
   const store = createStore();
-  store.dispatch(resultsReceived(makeSearchPage({ query: 'lost', items })));
+  store.dispatch(showsSet(makeResults({ query: 'lost', items })));
 
   return renderHookWithStore(usePresenter, store).result.current;
 };
@@ -21,7 +21,7 @@ describe('SearchPage usePresenter', () => {
 
   it('shows a loading message during a search', () => {
     const store = createStore();
-    store.dispatch(searchStarted('lost'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 
@@ -30,8 +30,8 @@ describe('SearchPage usePresenter', () => {
 
   it('shows the error when the search failed', () => {
     const store = createStore();
-    store.dispatch(searchStarted('lost'));
-    store.dispatch(searchFailed('Network down'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
+    store.dispatch(showsSet({ status: 'failed', error: 'Network down' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

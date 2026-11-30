@@ -1,12 +1,12 @@
+import { initialState, type ShowsState } from '@src/store/shows/showsSlice';
 import { showsStore } from '@src/store/shows/showsStore';
 import { loadResults } from '@src/tasks/loadResults';
 import { goToPreviousPage } from './goToPreviousPage';
 
 vi.mock('@src/tasks/loadResults', () => ({ loadResults: vi.fn().mockResolvedValue({ error: null }) }));
-vi.mock('@src/store/shows/showsStore', () => ({
-  showsStore: { getPage: vi.fn(), setPage: vi.fn() },
-}));
+vi.mock('@src/store/shows/showsStore', () => ({ showsStore: { get: vi.fn(), set: vi.fn() } }));
 const store = vi.mocked(showsStore);
+const state = (fields: Partial<ShowsState>): ShowsState => ({ ...initialState, ...fields });
 
 describe('goToPreviousPage', () => {
   beforeEach(() => {
@@ -14,21 +14,21 @@ describe('goToPreviousPage', () => {
   });
 
   it('switches to the previous page and loads it', async () => {
-    store.getPage.mockReturnValue(2);
+    store.get.mockReturnValue(state({ page: 2, pageCount: 2 }));
 
     const result = await goToPreviousPage();
 
     expect(result).toEqual({ error: null });
-    expect(store.setPage).toHaveBeenCalledWith(1);
+    expect(store.set).toHaveBeenCalledWith({ page: 1 });
     expect(loadResults).toHaveBeenCalledTimes(1);
   });
 
   it('does not go before the first page', async () => {
-    store.getPage.mockReturnValue(1);
+    store.get.mockReturnValue(state({ page: 1, pageCount: 2 }));
 
     await goToPreviousPage();
 
-    expect(store.setPage).not.toHaveBeenCalled();
+    expect(store.set).not.toHaveBeenCalled();
     expect(loadResults).not.toHaveBeenCalled();
   });
 });

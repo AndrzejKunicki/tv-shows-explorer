@@ -1,25 +1,13 @@
-import { initialState, toastHidden, toastShown, toastsReducer } from './toastsSlice';
+import { initialState, toastsReducer, toastsSet } from './toastsSlice';
 
 describe('toastsSlice', () => {
-  it('starts without toasts', () => {
+  it('starts empty', () => {
     expect(toastsReducer(undefined, { type: 'init' })).toEqual(initialState);
   });
 
-  it('adds toasts with their own ids, success by default', () => {
-    let state = toastsReducer(initialState, toastShown('Added'));
-    state = toastsReducer(state, toastShown('Failed', 'error'));
+  it('writes the given list as it is', () => {
+    const items = [{ id: 't1', message: 'Saved', tone: 'success' as const }];
 
-    expect(state.items).toMatchObject([
-      { message: 'Added', tone: 'success' },
-      { message: 'Failed', tone: 'error' },
-    ]);
-    expect(state.items[0].id).not.toBe(state.items[1].id);
-  });
-
-  it('hides a toast by id', () => {
-    const shown = toastsReducer(initialState, toastShown('Added'));
-    const [toast] = shown.items;
-
-    expect(toastsReducer(shown, toastHidden(toast.id)).items).toEqual([]);
+    expect(toastsReducer(initialState, toastsSet({ items }))).toEqual({ items });
   });
 });

@@ -4,7 +4,7 @@ import { loadResults } from '@src/tasks/loadResults';
 
 /** Changes the sort order and loads the first page sorted that way. */
 export const changeSort = async (sort: SortBy) => {
-  showsStore.setSort(sort);
+  showsStore.set({ sortBy: sort, page: 1 });
   const result = await loadResults();
 
   return result;

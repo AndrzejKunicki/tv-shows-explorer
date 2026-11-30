@@ -1,11 +1,11 @@
-import { feedLoaded } from '@src/store/discover/discoverSlice';
+import { discoverSet } from '@src/store/discover/discoverSlice';
 import { withPoster } from '@src/store/discover/testState';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadTopRated } from '@src/tasks/loadTopRated';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { loadHiddenGems } from './tasks/loadHiddenGems';
-import { usePresenter } from './usePresenter';
+import { DISCOVER_ROW_SIZE, usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));
 vi.mock('@src/tasks/loadAiringToday', () => ({ loadAiringToday: vi.fn() }));
@@ -30,8 +30,8 @@ describe('Discover usePresenter', () => {
 
   it('returns only rows that have shows, in a fixed order', () => {
     const store = createStore();
-    store.dispatch(feedLoaded({ feed: 'topRated', shows: [withPoster(2, 9)] }));
-    store.dispatch(feedLoaded({ feed: 'hiddenGems', shows: gems }));
+    store.dispatch(discoverSet({ topRated: { shows: [withPoster(2, 9)], status: 'succeeded' } }));
+    store.dispatch(discoverSet({ hiddenGems: { shows: gems, status: 'succeeded' } }));
 
     const { result } = renderHookWithStore(usePresenter, store);
     const ids = result.current.rows.map((row) => row.id);
@@ -40,9 +40,19 @@ describe('Discover usePresenter', () => {
     expect(result.current.hasRows).toBe(true);
   });
 
+  it('fills the "Fan favorites" row with the top of the top rated list', () => {
+    const store = createStore();
+    const topRated = Array.from({ length: DISCOVER_ROW_SIZE * 2 }, (_, index) => withPoster(index + 1, 9));
+    store.dispatch(discoverSet({ topRated: { shows: topRated, status: 'succeeded' } }));
+
+    const { result } = renderHookWithStore(usePresenter, store);
+
+    expect(result.current.rows[0].shows).toEqual(topRated.slice(0, DISCOVER_ROW_SIZE));
+  });
+
   it('shows the airing today row with its shows', () => {
     const store = createStore();
-    store.dispatch(feedLoaded({ feed: 'airingToday', shows: [withPoster(1, null)] }));
+    store.dispatch(discoverSet({ airingToday: { shows: [withPoster(1, null)], status: 'succeeded' } }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

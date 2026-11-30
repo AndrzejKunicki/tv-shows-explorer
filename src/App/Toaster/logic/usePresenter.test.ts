@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import { renderHookWithStore } from '@src/store/testStore';
-import { toastShown } from '@src/store/toasts/toastsSlice';
+import { toastsSet } from '@src/store/toasts/toastsSlice';
 import { usePresenter } from './usePresenter';
 
 describe('Toaster usePresenter', () => {
@@ -10,7 +10,7 @@ describe('Toaster usePresenter', () => {
     expect(result.current.toasts).toEqual([]);
 
     act(() => {
-      store.dispatch(toastShown('Saved'));
+      store.dispatch(toastsSet({ items: [{ id: 't1', message: 'Saved', tone: 'success' }] }));
     });
 
     expect(result.current.toasts).toMatchObject([{ message: 'Saved', tone: 'success' }]);

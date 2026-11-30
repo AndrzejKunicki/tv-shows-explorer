@@ -12,7 +12,7 @@ const usePresenterMock = vi.mocked(usePresenter);
 describe('FavoritesPanel', () => {
   it('lists the favorite shows in a dialog', () => {
     usePresenterMock.mockReturnValue({ shows: [makeShow(1, []), makeShow(2, [])], message: null, closeRef: { current: null } });
-    render(<FavoritesPanel onClose={vi.fn()} />);
+    render(<FavoritesPanel loadStatus="loaded" onClose={vi.fn()} />);
 
     const dialog = screen.getByRole('dialog', { name: 'Favorites' });
 
@@ -23,7 +23,7 @@ describe('FavoritesPanel', () => {
 
   it('shows the message', () => {
     usePresenterMock.mockReturnValue({ shows: [], message: 'No favorites yet.', closeRef: { current: null } });
-    render(<FavoritesPanel onClose={vi.fn()} />);
+    render(<FavoritesPanel loadStatus="loaded" onClose={vi.fn()} />);
 
     expect(screen.getByText('No favorites yet.')).toBeTruthy();
   });
@@ -31,7 +31,7 @@ describe('FavoritesPanel', () => {
   it('closes with the close button and by clicking outside', () => {
     usePresenterMock.mockReturnValue({ shows: [], message: null, closeRef: { current: null } });
     const onClose = vi.fn();
-    const { container } = render(<FavoritesPanel onClose={onClose} />);
+    const { container } = render(<FavoritesPanel loadStatus="loaded" onClose={onClose} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Close favorites' }));
     fireEvent.click(container.firstElementChild as Element);

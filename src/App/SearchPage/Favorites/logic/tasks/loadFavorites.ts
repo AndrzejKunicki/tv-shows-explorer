@@ -3,24 +3,15 @@ import { favoritesStore } from '@src/store/favorites/favoritesStore';
 
 export type LoadFavoritesResult = { error: string | null };
 
-/** Loads the favorites from the server once, and again only after a failure. */
+/** Loads the favorites from the server into the store; loading and error are shown by the caller. */
 export const loadFavorites = async (): Promise<LoadFavoritesResult> => {
-  const status = favoritesStore.getStatus();
-  const shouldLoad = status === 'idle' || status === 'failed';
-  if (!shouldLoad) {
-    return { error: null };
-  }
-
-  favoritesStore.startLoading();
-
   try {
     const shows = await fetchFavorites();
-    favoritesStore.setFavorites(shows);
+    favoritesStore.set({ items: shows });
 
     return { error: null };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
-    favoritesStore.failLoading();
 
     return { error: message };
   }

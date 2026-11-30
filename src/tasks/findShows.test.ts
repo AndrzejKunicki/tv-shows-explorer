@@ -1,5 +1,5 @@
 import { abortSearch, searchShows } from '@src/api/showsApi';
-import { genreSelected, pageChanged, sortChanged } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
@@ -24,9 +24,9 @@ describe('findShows', () => {
 
   it('searches the first page of all genres, keeping the sort order', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'Banana', items: testShows.slice(0, 3) }));
-    store.dispatch(sortChanged('rating'));
-    store.dispatch(genreSelected('Drama'));
-    store.dispatch(pageChanged(3));
+    store.dispatch(showsSet({ sortBy: 'rating' }));
+    store.dispatch(showsSet({ selectedGenre: 'Drama' }));
+    store.dispatch(showsSet({ page: 3 }));
 
     const result = await findShows('  Banana ');
 
@@ -47,8 +47,8 @@ describe('findShows', () => {
   it('loads the chosen page again when its request was aborted, keeping the page and genre', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'lost', pageCount: 3 }));
     await findShows('lost');
-    store.dispatch(genreSelected('Drama'));
-    store.dispatch(pageChanged(2));
+    store.dispatch(showsSet({ selectedGenre: 'Drama' }));
+    store.dispatch(showsSet({ page: 2 }));
 
     await findShows('lost ');
 

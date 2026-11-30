@@ -1,12 +1,14 @@
 import { act } from '@testing-library/react';
-import { favoriteAdded } from '@src/store/favorites/favoritesSlice';
+import { favoritesSet } from '@src/store/favorites/favoritesSlice';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
+import { showToast } from './tasks/showToast';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { usePresenter } from './usePresenter';
 
+vi.mock('./tasks/showToast', () => ({ showToast: vi.fn() }));
 vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
 vi.mock('./flyToFavorites', () => ({ flyToFavorites: vi.fn().mockResolvedValue(undefined) }));
 const toggleFavoriteMock = vi.mocked(toggleFavorite);
@@ -24,6 +26,7 @@ const addConfirmed = () =>
 describe('FavoriteStar usePresenter', () => {
   beforeEach(() => {
     toggleFavoriteMock.mockReset();
+    vi.mocked(showToast).mockReset();
     vi.mocked(flyToFavorites).mockReset().mockResolvedValue(undefined);
   });
 
@@ -35,7 +38,7 @@ describe('FavoriteStar usePresenter', () => {
     expect(result.current).toMatchObject({ isFavorite: false, label: 'Add Lost to favorites' });
 
     act(() => {
-      store.dispatch(favoriteAdded(show));
+      store.dispatch(favoritesSet({ items: [show] }));
     });
 
     expect(result.current).toMatchObject({ isFavorite: true, label: 'Remove Lost from favorites' });
@@ -44,11 +47,11 @@ describe('FavoriteStar usePresenter', () => {
   it('gives the task the flight of this star, and shows the toast only after it', async () => {
     addConfirmed();
     let toastsWhileFlying = -1;
-    const { result, store } = renderHookWithStore(() => usePresenter({ show }));
+    const { result } = renderHookWithStore(() => usePresenter({ show }));
     const button = document.createElement('button');
     result.current.buttonRef.current = button;
     vi.mocked(flyToFavorites).mockImplementationOnce(async () => {
-      toastsWhileFlying = store.getState().toasts.items.length;
+      toastsWhileFlying = vi.mocked(showToast).mock.calls.length;
     });
 
     await act(() => result.current.handleClick());
@@ -56,27 +59,25 @@ describe('FavoriteStar usePresenter', () => {
     expect(toggleFavoriteMock).toHaveBeenCalledWith(show, expect.any(Function));
     expect(flyToFavorites).toHaveBeenCalledWith(button);
     expect(toastsWhileFlying).toBe(0);
-    expect(store.getState().toasts.items).toMatchObject([{ message: '"Lost" added to favorites', tone: 'success' }]);
+    expect(showToast).toHaveBeenCalledWith('"Lost" added to favorites', 'success');
   });
 
   it('shows a removal toast', async () => {
     toggleFavoriteMock.mockResolvedValue({ error: null, isFavorite: false });
-    const { result, store } = renderHookWithStore(() => usePresenter({ show }));
+    const { result } = renderHookWithStore(() => usePresenter({ show }));
 
     await act(() => result.current.handleClick());
 
-    expect(store.getState().toasts.items[0].message).toBe('"Lost" removed from favorites');
+    expect(showToast).toHaveBeenCalledWith('"Lost" removed from favorites', 'success');
   });
 
   it('shows an error toast when the server fails', async () => {
     toggleFavoriteMock.mockResolvedValue({ error: 'API error: 502', isFavorite: false });
-    const { result, store } = renderHookWithStore(() => usePresenter({ show }));
+    const { result } = renderHookWithStore(() => usePresenter({ show }));
 
     await act(() => result.current.handleClick());
 
-    expect(store.getState().toasts.items).toMatchObject([
-      { message: 'Could not update favorites: API error: 502', tone: 'error' },
-    ]);
+    expect(showToast).toHaveBeenCalledWith('Could not update favorites: API error: 502', 'error');
   });
 
   it('ignores clicks while the server answers and during the flight', async () => {

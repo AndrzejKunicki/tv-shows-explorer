@@ -3,13 +3,13 @@ import { loadResults } from '@src/tasks/loadResults';
 
 /** Loads the previous page of the results, unless the first one is already shown. */
 export const goToPreviousPage = async () => {
-  const page = showsStore.getPage();
+  const { page } = showsStore.get();
   const canGoPrev = page > 1;
   if (!canGoPrev) {
     return { error: null };
   }
 
-  showsStore.setPage(page - 1);
+  showsStore.set({ page: page - 1 });
   const result = await loadResults();
 
   return result;

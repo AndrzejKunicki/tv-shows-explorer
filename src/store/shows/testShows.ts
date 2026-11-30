@@ -1,4 +1,5 @@
 import type { SearchPage, Show } from '@src/api/types';
+import type { ShowsState } from './showsSlice';
 
 export const makeShow = (id: number, genres: string[]): Show => ({
   id,
@@ -33,3 +34,11 @@ export const makeSearchPage = (overrides: Partial<SearchPage> = {}): SearchPage 
   genres: [],
   ...overrides,
 });
+
+/** Shows state fields of a loaded results page, as `loadResults` writes them. */
+export const makeResults = (overrides: Partial<SearchPage> = {}): Partial<ShowsState> => {
+  const { query, items, page, pageCount, genres } = makeSearchPage(overrides);
+  const loadedParams = { query, genre: null, sort: 'relevance' as const, page };
+
+  return { query, items, page, pageCount, genres, status: 'succeeded', error: null, loadedParams };
+};

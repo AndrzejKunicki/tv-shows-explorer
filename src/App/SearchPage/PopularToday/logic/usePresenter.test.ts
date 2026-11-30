@@ -1,19 +1,19 @@
 import { act } from '@testing-library/react';
-import { feedLoaded } from '@src/store/discover/discoverSlice';
+import { discoverSet } from '@src/store/discover/discoverSlice';
 import { withPoster } from '@src/store/discover/testState';
-import { searchStarted } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { pickSuggestion } from './tasks/pickSuggestion';
-import { usePresenter } from './usePresenter';
+import { POPULAR_TODAY_COUNT, usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadAiringToday', () => ({ loadAiringToday: vi.fn() }));
 vi.mock('./tasks/pickSuggestion', () => ({ pickSuggestion: vi.fn() }));
 
 const storeWithSchedule = () => {
   const store = createStore();
-  store.dispatch(feedLoaded({ feed: 'airingToday', shows: [withPoster(1, 8, 99), withPoster(2, 7, 80)] }));
+  store.dispatch(discoverSet({ airingToday: { shows: [withPoster(1, 8, 99), withPoster(2, 7, 80)], status: 'succeeded' } }));
 
   return store;
 };
@@ -38,9 +38,19 @@ describe('PopularToday usePresenter', () => {
     expect(result.current.isVisible).toBe(true);
   });
 
+  it('offers at most a few names, the most popular first', () => {
+    const store = createStore();
+    const shows = Array.from({ length: POPULAR_TODAY_COUNT + 3 }, (_, index) => withPoster(index + 1, 8));
+    store.dispatch(discoverSet({ airingToday: { shows: shows, status: 'succeeded' } }));
+
+    const { result } = renderHookWithStore(usePresenter, store);
+
+    expect(result.current.names).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5']);
+  });
+
   it('is hidden once a search has started', () => {
     const store = storeWithSchedule();
-    store.dispatch(searchStarted('lost'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

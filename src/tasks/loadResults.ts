@@ -9,9 +9,22 @@ export type LoadResultsResult = { error: string | null };
  * sorts and paginates. A newer search request aborts this one (see `searchShows`).
  */
 export const loadResults = async (): Promise<LoadResultsResult> => {
+  const { query, selectedGenre, sortBy, page } = showsStore.get();
+  const params = { query, genre: selectedGenre, sort: sortBy, page };
+
   try {
-    const page = await searchShows(showsStore.getSearchParams());
-    showsStore.receiveResults(page);
+    const results = await searchShows(params);
+    // The server may correct the page (e.g. past the last one), so the loaded page is the one it sent
+    showsStore.set({
+      query: results.query,
+      items: results.items,
+      page: results.page,
+      pageCount: results.pageCount,
+      genres: results.genres,
+      status: 'succeeded',
+      error: null,
+      loadedParams: { ...params, page: results.page },
+    });
 
     return { error: null };
   } catch (error) {
@@ -21,7 +34,7 @@ export const loadResults = async (): Promise<LoadResultsResult> => {
     }
 
     const message = error instanceof Error ? error.message : 'Unknown error';
-    showsStore.failSearch(message);
+    showsStore.set({ items: [], pageCount: 0, status: 'failed', error: message, loadedParams: null });
 
     return { error: message };
   }

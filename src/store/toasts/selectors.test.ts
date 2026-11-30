@@ -1,11 +1,11 @@
 import { createStore } from '@src/store/store';
 import { selectToasts } from './selectors';
-import { toastShown } from './toastsSlice';
+import { toastsSet } from './toastsSlice';
 
 describe('toasts selectors', () => {
   it('return the toasts', () => {
     const store = createStore();
-    store.dispatch(toastShown('Added'));
+    store.dispatch(toastsSet({ items: [{ id: 't1', message: 'Added', tone: 'success' }] }));
 
     expect(selectToasts(store.getState())).toMatchObject([{ message: 'Added' }]);
   });

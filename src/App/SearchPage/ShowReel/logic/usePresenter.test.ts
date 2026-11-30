@@ -1,11 +1,11 @@
 import { act } from '@testing-library/react';
-import { feedLoaded } from '@src/store/discover/discoverSlice';
-import { REEL_ROWS } from '@src/store/discover/reelSelectors';
+import { discoverSet } from '@src/store/discover/discoverSlice';
 import { withPoster } from '@src/store/discover/testState';
-import { searchStarted } from '@src/store/shows/showsSlice';
+import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadTopRated } from '@src/tasks/loadTopRated';
+import { REEL_ROWS } from './toReelRows';
 import { usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));
@@ -13,7 +13,7 @@ vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));
 const storeWithIndex = () => {
   const store = createStore();
   const shows = Array.from({ length: REEL_ROWS * 2 }, (_, index) => withPoster(index + 1, 9 - index / 10));
-  store.dispatch(feedLoaded({ feed: 'topRated', shows: shows }));
+  store.dispatch(discoverSet({ topRated: { shows: shows, status: 'succeeded' } }));
 
   return store;
 };
@@ -52,7 +52,7 @@ describe('ShowReel usePresenter', () => {
 
   it('hides the wall once a search has started', () => {
     const store = storeWithIndex();
-    store.dispatch(searchStarted('lost'));
+    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
     const { result } = renderHookWithStore(usePresenter, store);
 

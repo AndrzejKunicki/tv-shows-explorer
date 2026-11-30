@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import type { Show } from '@src/api/types';
 import { selectIsFavorite } from '@src/store/favorites/selectors';
-import { useAppDispatch, useAppSelector } from '@src/store/hooks';
-import { toastShown } from '@src/store/toasts/toastsSlice';
+import { useAppSelector } from '@src/store/hooks';
+import { showToast } from './tasks/showToast';
 import { toggleFavorite, type ToggleFavoriteResult } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 
@@ -15,7 +15,6 @@ const toToastMessage = (name: string, result: ToggleFavoriteResult) => {
 };
 
 export const usePresenter = ({ show }: { show: Show }) => {
-  const dispatch = useAppDispatch();
   const isFavorite = useAppSelector((state) => selectIsFavorite(state, show.id));
   // Ignores more clicks until the toast is shown (request + flight). Not `disabled`: it would lose keyboard focus
   const [isPending, setIsPending] = useState(false);
@@ -40,7 +39,7 @@ export const usePresenter = ({ show }: { show: Show }) => {
       // A confirmed add flies the star to the counter first; the count and the toast change once it has arrived
       const result = await toggleFavorite(show, flyStar);
       const message = toToastMessage(show.name, result);
-      dispatch(toastShown(message, result.error ? 'error' : 'success'));
+      showToast(message, result.error ? 'error' : 'success');
     } finally {
       setIsPending(false);
     }

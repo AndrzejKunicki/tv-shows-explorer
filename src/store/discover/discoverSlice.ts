@@ -1,4 +1,4 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { createDataSlice } from '@src/store/createDataSlice';
 import type { Show } from '@src/api/types';
 
 export type FeedStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -20,21 +20,4 @@ export const initialState: DiscoverState = {
   hiddenGems: createEmptyFeed(),
 };
 
-const discoverSlice = createSlice({
-  name: 'discover',
-  initialState,
-  reducers: {
-    feedRequested: (state, action: PayloadAction<FeedName>) => {
-      state[action.payload].status = 'loading';
-    },
-    feedLoaded: (state, action: PayloadAction<{ feed: FeedName; shows: Show[] }>) => {
-      state[action.payload.feed] = { shows: action.payload.shows, status: 'succeeded' };
-    },
-    feedFailed: (state, action: PayloadAction<FeedName>) => {
-      state[action.payload].status = 'failed';
-    },
-  },
-});
-
-export const { feedRequested, feedLoaded, feedFailed } = discoverSlice.actions;
-export const discoverReducer = discoverSlice.reducer;
+export const { reducer: discoverReducer, set: discoverSet } = createDataSlice('discover', initialState);

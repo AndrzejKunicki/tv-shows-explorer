@@ -1,5 +1,5 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { SearchPage, SearchParams, Show, SortBy } from '@src/api/types';
+import { createDataSlice } from '@src/store/createDataSlice';
+import type { SearchParams, Show, SortBy } from '@src/api/types';
 
 export type { SortBy } from '@src/api/types';
 export type SearchStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -39,61 +39,4 @@ export const initialState: ShowsState = {
   loadedParams: null,
 };
 
-const showsSlice = createSlice({
-  name: 'shows',
-  initialState,
-  reducers: {
-    // Keeps what the user controls: field text and sort order
-    searchCleared: (state) => ({ ...initialState, draft: state.draft, sortBy: state.sortBy }),
-    draftChanged: (state, action: PayloadAction<string>) => {
-      state.draft = action.payload;
-    },
-    sortChanged: (state, action: PayloadAction<SortBy>) => {
-      state.sortBy = action.payload;
-      state.page = 1;
-    },
-    genreSelected: (state, action: PayloadAction<string>) => {
-      state.selectedGenre = action.payload;
-      state.page = 1;
-    },
-    genreReset: (state) => {
-      state.selectedGenre = null;
-      state.page = 1;
-    },
-    pageChanged: (state, action: PayloadAction<number>) => {
-      state.page = action.payload;
-    },
-    searchStarted: (state, action: PayloadAction<string>) => {
-      state.query = action.payload;
-      state.status = 'loading';
-      state.error = null;
-      state.selectedGenre = null;
-      state.page = 1;
-    },
-    resultsReceived: (state, action: PayloadAction<SearchPage>) => {
-      const { query, items, page, pageCount, genres } = action.payload;
-      Object.assign(state, { query, items, page, pageCount, genres, status: 'succeeded', error: null });
-      state.loadedParams = { query, genre: state.selectedGenre, sort: state.sortBy, page };
-    },
-    searchFailed: (state, action: PayloadAction<string>) => {
-      state.items = [];
-      state.pageCount = 0;
-      state.status = 'failed';
-      state.error = action.payload;
-      state.loadedParams = null;
-    },
-  },
-});
-
-export const {
-  searchCleared,
-  draftChanged,
-  sortChanged,
-  genreSelected,
-  genreReset,
-  pageChanged,
-  searchStarted,
-  resultsReceived,
-  searchFailed,
-} = showsSlice.actions;
-export const showsReducer = showsSlice.reducer;
+export const { reducer: showsReducer, set: showsSet } = createDataSlice('shows', initialState);

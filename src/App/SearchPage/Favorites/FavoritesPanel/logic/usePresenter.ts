@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
-import type { FavoritesStatus } from '@src/store/favorites/favoritesSlice';
-import { selectFavorites, selectFavoritesStatus } from '@src/store/favorites/selectors';
+import { selectFavorites } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
 
-const getMessage = (status: FavoritesStatus, count: number) => {
+/** How loading the favorites went; the parent `Favorites` loads them and keeps this state. */
+export type FavoritesLoadStatus = 'loading' | 'loaded' | 'failed';
+
+const getMessage = (status: FavoritesLoadStatus, count: number) => {
   if (status === 'loading' && count === 0) {
     return 'Loading favorites…';
   }
@@ -17,9 +19,8 @@ const getMessage = (status: FavoritesStatus, count: number) => {
   return null;
 };
 
-export const usePresenter = () => {
+export const usePresenter = (loadStatus: FavoritesLoadStatus) => {
   const shows = useAppSelector(selectFavorites);
-  const status = useAppSelector(selectFavoritesStatus);
   const closeRef = useRef<HTMLButtonElement>(null);
 
   // Keyboard focus moves into the panel when it opens
@@ -27,7 +28,7 @@ export const usePresenter = () => {
     closeRef.current?.focus();
   }, []);
 
-  const message = getMessage(status, shows.length);
+  const message = getMessage(loadStatus, shows.length);
 
   return { shows, message, closeRef };
 };

@@ -82,8 +82,9 @@ ComponentName/
 - **У задачи нет состояния между вызовами** — ни таймеров, ни `AbortController` в переменных модуля.
   Пауза перед поиском (debounce) — реакция интерфейса на ввод, её таймер живёт в presenter и исчезает вместе
   с компонентом. Отмена устаревшего запроса — свойство канала связи, её делает `src/api/` (§4).
-- **Со store задача работает напрямую через фасад домена** (`showsStore`, `discoverStore`, `favoritesStore`):
-  вызывает его именованные операции — `showsStore.getPage()`, `favoritesStore.add(show)`. Задача — контроллер:
+- **Со store задача работает напрямую через фасад домена** (`showsStore`, `discoverStore`, `favoritesStore`,
+  `toastsStore`): у фасада две операции — `get()` и `set(fields)`. Задача сама решает, что записать:
+  `showsStore.set({ selectedGenre, page: 1 })`. Задача — контроллер:
   ей доступен любой домен. `redux-thunk`, `createAsyncThunk`, `redux-saga` не используем: они мешают `await`
   и возврату результата.
 - **С сервером задача говорит через `src/api/`** (`searchShows`, `addFavorite`), а не через `fetch`.
@@ -97,16 +98,21 @@ ComponentName/
 // Задача: API + фасад store, результат вызывающему. Store меняется только после ответа сервера.
 // waitBeforeAdding — обычная функция от presenter (анимация); задача про React и DOM ничего не знает.
 export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => {}) => {
-  const wasFavorite = favoritesStore.isFavorite(show.id);
+  const hasShow = (id: number) => favoritesStore.get().items.some((favorite) => favorite.id === id);
+  const wasFavorite = hasShow(show.id);
 
   try {
     if (wasFavorite) {
       await removeFavorite(show.id);
-      favoritesStore.remove(show.id);
+      const items = favoritesStore.get().items.filter((favorite) => favorite.id !== show.id);
+      favoritesStore.set({ items });
     } else {
       const saved = await addFavorite(show.id);
       await waitBeforeAdding();
-      favoritesStore.add(saved);
+      // Та же звёздочка может быть в двух рядах: пока ждали, другая уже могла добавить сериал
+      if (!hasShow(saved.id)) {
+        favoritesStore.set({ items: [saved, ...favoritesStore.get().items] });
+      }
     }
 
     return { error: null, isFavorite: !wasFavorite };
@@ -121,7 +127,7 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
 const handleClick = async () => {
   setIsPending(true);
   const result = await toggleFavorite(show, () => flyToFavorites(buttonRef.current));
-  dispatch(toastShown(toToastMessage(show.name, result), result.error ? 'error' : 'success'));
+  showToast(toToastMessage(show.name, result), result.error ? 'error' : 'success');
   setIsPending(false);
 };
 ```
@@ -149,12 +155,12 @@ useEffect(() => {
 
 // ✅ Явно (Pagination/logic/tasks/goToNextPage.ts): проверка границы, запись, загрузка.
 export const goToNextPage = async () => {
-  const page = showsStore.getPage();
-  if (page >= showsStore.getPageCount()) {
+  const { page, pageCount } = showsStore.get();
+  if (page >= pageCount) {
     return { error: null };
   }
 
-  showsStore.setPage(page + 1);
+  showsStore.set({ page: page + 1 });
   const result = await loadResults();
 
   return result;
@@ -165,10 +171,11 @@ export const goToNextPage = async () => {
 
 - **Чтение** store из presenter — через `useAppSelector`: он подписывает компонент на store, и view
   перерисовывается при изменении. `store.getState()` — разовый снимок без подписки, для отображения не подходит.
-- **Запись** из presenter — только примитивная: один `dispatch` без условий и шагов, на который не реагирует
-  ни один эффект (например, показать toast). Как только запись обрастает логикой (проверки, несколько шагов,
-  вызов API) — выносим её в задачу.
+- **Записи** из presenter нет: presenter вызывает задачу, а задача пишет через фасад. Даже показать toast —
+  задача (`showToast`): новый id и добавление в конец списка — это логика, а не запись.
 - **Loading и error** одного действия, нужные только этому компоненту, держим в presenter (`useState`).
+  Например, загрузку избранного показывают кнопка `Favorites` и её панель: статус в presenter `Favorites`,
+  панель получает его пропсом.
   В store кладём то, что нужно нескольким компонентам.
 
 ## 4. Код, который не является компонентом
@@ -188,17 +195,25 @@ export const goToNextPage = async () => {
 
 - Store глобальный и лежит в `src/store/`:
   - `store.ts` — конфигурация и типы `RootState`, `AppDispatch`,
-  - `hooks.ts` — типизированные `useAppDispatch` и `useAppSelector`,
+  - `hooks.ts` — типизированный `useAppSelector` (presenter только читает),
   - `<domain>/` (`shows`, `discover`, `favorites`, `toasts`) — slice, `selectors.ts` и фасад для задач
     `<domain>Store.ts`.
-- Store — это база данных: состояние и именованные операции записи/чтения в терминах предметной области.
-  Сценариев (последовательность шагов, вызовы API, проверки) в store нет — они в задачах.
-- **Фасад** `<domain>Store.ts` — единственное место, где задачи встречаются с API Redux (`getState`, `dispatch`,
-  экшены, селекторы). При смене библиотеки переписывается фасад, а задачи остаются прежними.
+- Store — это база данных: только данные, без логики. Сценариев, вычислений и правил в store нет — они в задачах.
+- **Одна запись на домен:** у slice один reducer `<domain>Set`, который присваивает переданные поля как есть
+  (`Object.assign`). Все домены устроены одинаково, поэтому slice создаёт `createDataSlice(name, initialState)`,
+  а фасад — `createFacade(select, set)` из `src/store/`; в файлах домена остаются тип состояния и `initialState`. Ни условий, ни каскадов, ни `filter`/`map`, ни генерации id: что записать, решает задача.
+  Удалить из списка — задача читает список, фильтрует и записывает новый (`hideToast`, `toggleFavorite`).
+- **Фасад** `<domain>Store.ts` — `get()` (данные домена) и `set(fields)`. Это единственное место, где задачи
+  встречаются с API Redux (`getState`, `dispatch`, экшены). При смене библиотеки переписывается фасад,
+  а задачи остаются прежними. Сравнения для решений («нужно ли загружать») — в задаче (`findShows`).
+- **Селекторы** — только для presenter (подписка через `useAppSelector`): возвращают поле или простой ответ
+  по данным (`length`, есть ли запись с id).
   Других абстракций над store заранее не вводим.
 - С store работают presenter (через типизированные хуки) и задачи (через фасад). View никогда не импортирует store.
-- Производные данные, которые клиент считает сам, — только то, что относится к отображению (сколько сериалов
-  помещается в ряд, раскладка стены постеров), — в селекторах (`createSelector`), а не в компонентах.
+- Подготовка данных для отображения (сколько сериалов помещается в ряд, раскладка стены постеров) — не в store,
+  а у компонента, который их показывает: presenter читает из store исходный список и вызывает чистую функцию
+  из своего `logic/` (`ShowReel/logic/toReelRows.ts`). Store хранит один исходный список, каждый компонент
+  берёт из него своё. Тяжёлое вычисление для анимации — в `useMemo`.
 - Локальное состояние UI, которое не нужно другим компонентам (значение инпута, loading/error одного
   действия, открыт ли список), остаётся в presenter (`useState`).
 - Уведомления (toast) — общее состояние UI в `src/store/toasts/`: показать его может любой presenter,
@@ -220,7 +235,8 @@ export const goToNextPage = async () => {
 - View тестируем с замоканным `usePresenter` (`vi.mock('./logic/usePresenter')`) и замоканными дочерними
   компонентами, presenter — через `renderHookWithStore` из `@src/store/testStore` с замоканными задачами.
 - Задачи тестируем как обычные функции, без React. API мокаем (`vi.mock('@src/api/showsApi')`).
-  - Обычно мокаем фасад (`vi.mock('@src/store/shows/showsStore')`) и проверяем вызовы его операций —
+  - Обычно мокаем фасад (`vi.mock('@src/store/shows/showsStore')`): `get` возвращает нужное состояние,
+    проверяем, что задача передала в `set`, —
     такой тест не зависит от библиотеки store.
   - Когда важно реальное поведение данных (гонки запросов), используем настоящий store: мокаем модуль store
     фабрикой `mockStoreModule` из `@src/store/testAppStore`, в `beforeEach` берём свежий store через
