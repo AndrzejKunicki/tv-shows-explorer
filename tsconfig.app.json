@@ -26,6 +26,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
-  /* Tests are type-checked by tsconfig.test.json, which adds the global Vitest API */
-  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+  /* Tests and test helpers (test*.ts) are type-checked by tsconfig.test.json, which adds the global Vitest API */
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/test*.ts", "src/**/test*.tsx"]
 }

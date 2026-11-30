@@ -77,5 +77,6 @@ describe('showsStore', () => {
     showsStore.setDraft('Lost');
 
     expect(store.getState().shows.draft).toBe('Lost');
+    expect(showsStore.getDraft()).toBe('Lost');
   });
 });

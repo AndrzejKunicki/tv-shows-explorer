@@ -23,20 +23,20 @@
     ],
     "no-restricted-globals": [
       "error",
-      { "name": "describe", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "it", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "test", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "expect", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "vi", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "beforeEach", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "afterEach", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "beforeAll", "message": "The Vitest API is available only in *.test.ts(x) files" },
-      { "name": "afterAll", "message": "The Vitest API is available only in *.test.ts(x) files" }
+      { "name": "describe", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "it", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "test", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "expect", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "vi", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "beforeEach", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "afterEach", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "beforeAll", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
+      { "name": "afterAll", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" }
     ]
   },
   "overrides": [
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx"],
+      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test*.ts", "**/test*.tsx"],
       "rules": {
         "no-restricted-globals": "off"
       }

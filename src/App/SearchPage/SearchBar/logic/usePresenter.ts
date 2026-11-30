@@ -1,12 +1,15 @@
 import { useEffect, useRef, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
 import { useAppSelector } from '@src/store/hooks';
 import { selectDraft } from '@src/store/shows/selectors';
-import { cancelSearch } from '@src/tasks/searchRequest';
 import { clearSearch } from './tasks/clearSearch';
+import { findTypedText } from './tasks/findTypedText';
 import { typeQuery } from './tasks/typeQuery';
 
 /** Pressing this key anywhere on the page (outside a text field) focuses the search field. */
 export const FOCUS_KEY = '/';
+
+/** How long the text must stay unchanged before it is searched. */
+export const SEARCH_DEBOUNCE_MS = 300;
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
@@ -16,8 +19,11 @@ export const usePresenter = () => {
   const value = useAppSelector(selectDraft);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Leaving the page stops the search that waits for the debounce or is in flight
-  useEffect(() => cancelSearch, []);
+  // Debounce: waiting for a pause in typing is a reaction of the UI, so the timer lives here and dies with it
+  const debounceTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const cancelDebounce = () => clearTimeout(debounceTimer.current);
+
+  useEffect(() => cancelDebounce, []);
 
   useEffect(() => {
     const handleGlobalKey = (event: globalThis.KeyboardEvent) => {
@@ -31,10 +37,15 @@ export const usePresenter = () => {
     return () => document.removeEventListener('keydown', handleGlobalKey);
   }, []);
 
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => typeQuery(event.target.value);
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    typeQuery(event.target.value);
+    cancelDebounce();
+    debounceTimer.current = setTimeout(findTypedText, SEARCH_DEBOUNCE_MS);
+  };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Escape') {
+      cancelDebounce();
       clearSearch();
     }
   };

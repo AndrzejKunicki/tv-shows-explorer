@@ -1,6 +1,7 @@
 import type { SearchPage, SearchParams, SortBy } from '@src/api/types';
 import { store } from '@src/store/store';
 import {
+  selectDraft,
   selectPage,
   selectPageCount,
   selectQuery,
@@ -25,6 +26,8 @@ import {
  * tasks meet the Redux API, so switching the state library changes this file, not the tasks.
  */
 export const showsStore = {
+  /** The text in the search field, which may not be searched yet (debounce). */
+  getDraft: () => selectDraft(store.getState()),
   getPage: () => selectPage(store.getState()),
   getPageCount: () => selectPageCount(store.getState()),
   getSelectedGenre: () => selectSelectedGenre(store.getState()),

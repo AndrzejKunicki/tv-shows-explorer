@@ -3,13 +3,13 @@ import { act, fireEvent } from '@testing-library/react';
 import { draftChanged } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
-import { cancelSearch } from '@src/tasks/searchRequest';
 import { clearSearch } from './tasks/clearSearch';
+import { findTypedText } from './tasks/findTypedText';
 import { typeQuery } from './tasks/typeQuery';
-import { FOCUS_KEY, usePresenter } from './usePresenter';
+import { FOCUS_KEY, SEARCH_DEBOUNCE_MS, usePresenter } from './usePresenter';
 
-vi.mock('@src/tasks/searchRequest', () => ({ cancelSearch: vi.fn() }));
 vi.mock('./tasks/clearSearch', () => ({ clearSearch: vi.fn() }));
+vi.mock('./tasks/findTypedText', () => ({ findTypedText: vi.fn() }));
 vi.mock('./tasks/typeQuery', () => ({ typeQuery: vi.fn() }));
 
 describe('SearchBar usePresenter', () => {
@@ -48,14 +48,44 @@ describe('SearchBar usePresenter', () => {
     expect(clearSearch).toHaveBeenCalledTimes(1);
   });
 
-  it('cancels the search on unmount', () => {
-    const { unmount } = renderHookWithStore(usePresenter);
+  describe('debounce', () => {
+    const type = (handleChange: (event: ChangeEvent<HTMLInputElement>) => void, value: string) =>
+      act(() => handleChange({ target: { value } } as ChangeEvent<HTMLInputElement>));
 
-    expect(cancelSearch).not.toHaveBeenCalled();
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
 
-    unmount();
+    afterEach(() => {
+      vi.useRealTimers();
+    });
 
-    expect(cancelSearch).toHaveBeenCalledTimes(1);
+    it('searches once, after the text has not changed for the debounce time', () => {
+      const { result } = renderHookWithStore(usePresenter);
+
+      type(result.current.handleChange, 'lo');
+      vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
+      type(result.current.handleChange, 'lost');
+      vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
+
+      expect(findTypedText).not.toHaveBeenCalled();
+
+      vi.advanceTimersByTime(1);
+
+      expect(findTypedText).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not search after Escape or unmount', () => {
+      const { result, unmount } = renderHookWithStore(usePresenter);
+
+      type(result.current.handleChange, 'lost');
+      act(() => result.current.handleKeyDown({ key: 'Escape' } as KeyboardEvent<HTMLInputElement>));
+      type(result.current.handleChange, 'lost');
+      unmount();
+      vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
+
+      expect(findTypedText).not.toHaveBeenCalled();
+    });
   });
 
   it('prevents the form from reloading the page', () => {

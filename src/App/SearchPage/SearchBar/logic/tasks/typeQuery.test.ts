@@ -1,15 +1,15 @@
+import { abortSearch } from '@src/api/showsApi';
 import { showsStore } from '@src/store/shows/showsStore';
-import { findShowsDebounced } from './findShowsDebounced';
 import { typeQuery } from './typeQuery';
 
+vi.mock('@src/api/showsApi', () => ({ abortSearch: vi.fn() }));
 vi.mock('@src/store/shows/showsStore', () => ({ showsStore: { setDraft: vi.fn() } }));
-vi.mock('./findShowsDebounced', () => ({ findShowsDebounced: vi.fn() }));
 
 describe('typeQuery', () => {
-  it('stores the typed text and searches for it after the debounce', () => {
+  it('stores the typed text and aborts the outdated search request', () => {
     typeQuery('lost');
 
     expect(showsStore.setDraft).toHaveBeenCalledWith('lost');
-    expect(findShowsDebounced).toHaveBeenCalledWith('lost');
+    expect(abortSearch).toHaveBeenCalledTimes(1);
   });
 });

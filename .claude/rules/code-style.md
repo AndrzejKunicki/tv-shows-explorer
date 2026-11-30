@@ -111,6 +111,6 @@ import { useAppDispatch } from '../../../store/hooks';
 ## 6. API Vitest — только в тестах **(lint: `no-restricted-globals`, tsc: отдельные tsconfig)**
 
 - `describe`, `it`, `test`, `expect`, `vi`, `beforeEach`, `afterEach`, `beforeAll`, `afterAll` глобальные,
-  но доступны только в `*.test.ts(x)`: их типы подключены в `tsconfig.test.json` и `server/tsconfig.test.json`,
-  а `tsconfig.app.json` и `server/tsconfig.app.json` тесты исключают. Корневые `tsconfig.json` (клиент и `server/`)
+  но доступны только в `*.test.ts(x)` и тестовых хелперах `test*.ts(x)`: их типы подключены в `tsconfig.test.json` и `server/tsconfig.test.json`,
+  а `tsconfig.app.json` и `server/tsconfig.app.json` тесты и хелперы исключают. Корневые `tsconfig.json` (клиент и `server/`)
   содержат только ссылки на эти конфиги — так редактор подбирает нужный конфиг для каждого файла. Вне тестов это ошибка и `tsc`, и линтера.

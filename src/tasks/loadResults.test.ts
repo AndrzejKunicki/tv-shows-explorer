@@ -4,8 +4,6 @@ import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
 import { loadResults } from './loadResults';
-import { cancelSearch } from './searchRequest';
-import { deferredRequest, settle } from './testSearchRequests';
 
 vi.mock('@src/api/showsApi', () => ({ searchShows: vi.fn() }));
 vi.mock('@src/store/store', async (importOriginal) => {
@@ -19,7 +17,6 @@ describe('loadResults', () => {
   let store: AppStore;
 
   beforeEach(() => {
-    cancelSearch();
     searchShowsMock.mockReset();
     store = resetAppStore();
     store.dispatch(searchStarted('lost'));
@@ -33,10 +30,7 @@ describe('loadResults', () => {
 
     await loadResults();
 
-    expect(searchShowsMock).toHaveBeenCalledWith(
-      { query: 'lost', genre: 'Drama', sort: 'rating', page: 2 },
-      expect.any(AbortSignal),
-    );
+    expect(searchShowsMock).toHaveBeenCalledWith({ query: 'lost', genre: 'Drama', sort: 'rating', page: 2 });
   });
 
   it('stores the page sent by the server', async () => {
@@ -64,17 +58,12 @@ describe('loadResults', () => {
     expect(store.getState().shows).toMatchObject({ status: 'failed', error: 'TVmaze API error: 503', items: [] });
   });
 
-  it('aborts the previous request, so its late response never replaces newer results', async () => {
-    const old = deferredRequest(searchShowsMock);
-    searchShowsMock.mockResolvedValueOnce(makeSearchPage({ page: 3 }));
+  it('ignores an aborted request: a newer search already owns the results', async () => {
+    searchShowsMock.mockRejectedValue(new DOMException('Aborted', 'AbortError'));
 
-    const oldLoad = loadResults();
-    await loadResults();
-    old.resolve(makeSearchPage({ page: 2 }));
-    await settle();
+    const result = await loadResults();
 
-    expect(await oldLoad).toEqual({ error: null });
-    expect(old.signal?.aborted).toBe(true);
-    expect(store.getState().shows.page).toBe(3);
+    expect(result).toEqual({ error: null });
+    expect(store.getState().shows).toMatchObject({ status: 'loading', error: null });
   });
 });

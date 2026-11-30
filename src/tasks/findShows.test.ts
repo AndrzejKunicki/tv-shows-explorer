@@ -1,13 +1,11 @@
-import { searchShows } from '@src/api/showsApi';
+import { abortSearch, searchShows } from '@src/api/showsApi';
 import { genreSelected, pageChanged, sortChanged } from '@src/store/shows/showsSlice';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
 import { findShows } from './findShows';
-import { cancelSearch } from './searchRequest';
-import { deferredRequest } from './testSearchRequests';
 
-vi.mock('@src/api/showsApi', () => ({ searchShows: vi.fn() }));
+vi.mock('@src/api/showsApi', () => ({ abortSearch: vi.fn(), searchShows: vi.fn() }));
 vi.mock('@src/store/store', async (importOriginal) => {
   const { mockStoreModule } = await import('@src/store/testAppStore');
 
@@ -19,7 +17,7 @@ describe('findShows', () => {
   let store: AppStore;
 
   beforeEach(() => {
-    cancelSearch();
+    vi.mocked(abortSearch).mockClear();
     searchShowsMock.mockReset();
     store = resetAppStore();
   });
@@ -60,7 +58,7 @@ describe('findShows', () => {
   });
 
   it('is loading while the request is in flight', () => {
-    deferredRequest(searchShowsMock);
+    searchShowsMock.mockReturnValue(new Promise(() => {}));
 
     findShows('lost');
 
@@ -77,13 +75,10 @@ describe('findShows', () => {
   });
 
   it('clears the results for an empty query without a request, aborting the one in flight', async () => {
-    const lost = deferredRequest(searchShowsMock);
-
-    findShows('lost');
     await findShows('   ');
 
-    expect(lost.signal?.aborted).toBe(true);
-    expect(searchShowsMock).toHaveBeenCalledTimes(1);
+    expect(abortSearch).toHaveBeenCalledTimes(1);
+    expect(searchShowsMock).not.toHaveBeenCalled();
     expect(store.getState().shows).toMatchObject({ status: 'idle', query: '', items: [] });
   });
 });
