@@ -3,10 +3,10 @@ import { favoritesLoaded } from '@src/store/favorites/favoritesSlice';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
-import { loadFavorites } from '@src/tasks/loadFavorites';
+import { loadFavorites } from './tasks/loadFavorites';
 import { usePresenter } from './usePresenter';
 
-vi.mock('@src/tasks/loadFavorites', () => ({ loadFavorites: vi.fn() }));
+vi.mock('./tasks/loadFavorites', () => ({ loadFavorites: vi.fn() }));
 
 describe('Favorites usePresenter', () => {
   it('loads the favorites on mount', () => {

@@ -2,10 +2,10 @@ import { searchShows } from '@src/api/showsApi';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
-import { findShows } from './findShows';
+import { findShows } from '@src/tasks/findShows';
+import { cancelSearch } from '@src/tasks/searchRequest';
+import { deferredRequest } from '@src/tasks/testSearchRequests';
 import { findShowsDebounced, SEARCH_DEBOUNCE_MS } from './findShowsDebounced';
-import { cancelSearch } from './searchRequest';
-import { deferredRequest } from './testSearchRequests';
 
 vi.mock('@src/api/showsApi', () => ({ searchShows: vi.fn() }));
 vi.mock('@src/store/store', async (importOriginal) => {

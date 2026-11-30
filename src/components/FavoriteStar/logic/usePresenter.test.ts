@@ -3,11 +3,11 @@ import { favoriteAdded } from '@src/store/favorites/favoritesSlice';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
-import { toggleFavorite } from '@src/tasks/toggleFavorite';
+import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { usePresenter } from './usePresenter';
 
-vi.mock('@src/tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
+vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
 vi.mock('./flyToFavorites', () => ({ flyToFavorites: vi.fn().mockResolvedValue(undefined) }));
 const toggleFavoriteMock = vi.mocked(toggleFavorite);
 

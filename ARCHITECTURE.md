@@ -71,6 +71,9 @@ ComponentName/
   имя файла совпадает с именем функции. Не влезает в 120 строк — задача становится папкой.
 - **Расположение:** `ComponentName/logic/tasks/`. Задача, которую вызывают несколько компонентов, —
   в общем `src/tasks/` (например, `findShows` вызывают `SearchBar` и `PopularToday`).
+  Место решает число вызывающих компонентов, а не домен: `toggleFavorite` вызывает только `FavoriteStar`,
+  поэтому она лежит в `src/components/FavoriteStar/logic/tasks/`, хотя избранное — общие данные.
+  Появился второй вызывающий — переносим задачу в `src/tasks/`.
 - **Одна задача — одна функция снаружи.** Внутри её можно разбить на мелкие функции, а самостоятельный кусок,
   нужный в разных сценариях, — вынести в отдельную задачу и вызвать как обычную функцию
   (`goToNextPage` → `loadResults`).
@@ -84,7 +87,7 @@ ComponentName/
 - **Задача возвращает результат** (`{ error }`, новое состояние). Presenter дожидается её через `await`
   и по результату решает, что показать: ошибку, toast, новое состояние кнопки.
 
-Пример — `src/tasks/toggleFavorite.ts` и presenter, который её вызывает
+Пример — `src/components/FavoriteStar/logic/tasks/toggleFavorite.ts` и presenter, который её вызывает
 (`src/components/FavoriteStar/logic/usePresenter.ts`):
 
 ```ts
