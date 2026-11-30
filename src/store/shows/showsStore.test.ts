@@ -63,6 +63,15 @@ describe('showsStore', () => {
     expect(showsStore.hasResultsFor('lost girl')).toBe(false);
   });
 
+  it('tells apart results of the query shown for another page (its request was aborted)', () => {
+    showsStore.startSearch('lost');
+    showsStore.receiveResults(makeSearchPage({ query: 'lost', pageCount: 3 }));
+    showsStore.setPage(2);
+
+    expect(showsStore.isShowingResultsOf('lost')).toBe(true);
+    expect(showsStore.hasResultsFor('lost')).toBe(false);
+  });
+
   it('selects and resets the genre', () => {
     showsStore.selectGenre('Drama');
 

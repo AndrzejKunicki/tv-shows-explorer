@@ -38,13 +38,22 @@ describe('findShows', () => {
   it('does nothing when the results of the same query are shown (a space typed at the end)', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'banana', pageCount: 3 }));
     await findShows('banana');
-    store.dispatch(genreSelected('Drama'));
-    store.dispatch(pageChanged(2));
 
     await findShows('banana ');
 
     expect(searchShowsMock).toHaveBeenCalledTimes(1);
-    expect(store.getState().shows).toMatchObject({ selectedGenre: 'Drama', page: 2 });
+  });
+
+  it('loads the chosen page again when its request was aborted, keeping the page and genre', async () => {
+    searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'lost', pageCount: 3 }));
+    await findShows('lost');
+    store.dispatch(genreSelected('Drama'));
+    store.dispatch(pageChanged(2));
+
+    await findShows('lost ');
+
+    expect(searchShowsMock).toHaveBeenCalledTimes(2);
+    expect(searchShowsMock.mock.calls[1][0]).toEqual({ query: 'lost', genre: 'Drama', sort: 'relevance', page: 2 });
   });
 
   it('searches the same query again after a failure', async () => {

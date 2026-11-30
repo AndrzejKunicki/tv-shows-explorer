@@ -4,11 +4,10 @@ import { loadResults, type LoadResultsResult } from './loadResults';
 
 /** Searches shows for the query (first page, all genres, current sort order); an empty query clears the search. */
 export const findShows = async (rawQuery: string): Promise<LoadResultsResult> => {
-  // Whatever is in flight belongs to an older search
-  abortSearch();
-
   const query = rawQuery.trim();
   if (!query) {
+    // Whatever is in flight belongs to an older search
+    abortSearch();
     showsStore.clearSearch();
 
     return { error: null };
@@ -19,7 +18,11 @@ export const findShows = async (rawQuery: string): Promise<LoadResultsResult> =>
     return { error: null };
   }
 
-  showsStore.startSearch(query);
+  // Same query, but the chosen page, genre or sort order did not load (its request was aborted):
+  // load them again and keep the choice. A new query starts from the first page of all genres.
+  if (!showsStore.isShowingResultsOf(query)) {
+    showsStore.startSearch(query);
+  }
   const result = await loadResults();
 
   return result;
