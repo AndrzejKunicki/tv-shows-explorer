@@ -1,4 +1,4 @@
-import { request } from './request';
+import { isAbortError, request } from './request';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -41,5 +41,10 @@ describe('request', () => {
     fetchMock.mockResolvedValue(new Response('Bad gateway', { status: 502 }));
 
     await expect(request('/api/favorites')).rejects.toThrow('API error: 502');
+  });
+
+  it('tells an aborted request from a failure', () => {
+    expect(isAbortError(new DOMException('Aborted', 'AbortError'))).toBe(true);
+    expect(isAbortError(new Error('API error: 502'))).toBe(false);
   });
 });

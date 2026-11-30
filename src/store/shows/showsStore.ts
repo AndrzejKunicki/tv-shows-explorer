@@ -1,6 +1,7 @@
 import type { SearchPage, SearchParams, SortBy } from '@src/api/types';
 import { store } from '@src/store/store';
 import {
+  selectDraft,
   selectPage,
   selectPageCount,
   selectQuery,
@@ -25,14 +26,28 @@ import {
  * tasks meet the Redux API, so switching the state library changes this file, not the tasks.
  */
 export const showsStore = {
+  /** The text in the search field, which may not be searched yet (debounce). */
+  getDraft: () => selectDraft(store.getState()),
   getPage: () => selectPage(store.getState()),
   getPageCount: () => selectPageCount(store.getState()),
   getSelectedGenre: () => selectSelectedGenre(store.getState()),
   getSortBy: () => selectSortBy(store.getState()),
-  /** Whether the results of exactly this query are already shown. */
-  hasResultsFor: (query: string) => {
+  /** Whether results of this query are shown, maybe of another page, genre or sort order than the current one. */
+  isShowingResultsOf: (query: string) => {
     const state = store.getState();
-    const hasResults = selectQuery(state) === query && selectStatus(state) === 'succeeded';
+    const isShowing = selectQuery(state) === query && selectStatus(state) === 'succeeded';
+
+    return isShowing;
+  },
+  /** Whether the shown results are exactly those of this query with the current genre, sort order and page. */
+  hasResultsFor: (query: string) => {
+    const { loadedParams } = store.getState().shows;
+    const current = showsStore.getSearchParams();
+    const hasResults =
+      showsStore.isShowingResultsOf(query) &&
+      loadedParams?.genre === current.genre &&
+      loadedParams.sort === current.sort &&
+      loadedParams.page === current.page;
 
     return hasResults;
   },

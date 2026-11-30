@@ -1,14 +1,33 @@
 import { request } from './request';
 import type { SearchPage, SearchParams, Show } from './types';
 
-/** One page of search results, filtered by genre and sorted on the server. */
-export const searchShows = async (params: SearchParams, signal?: AbortSignal): Promise<SearchPage> => {
+/**
+ * The search request in flight. There is one search on the page, so only one search request runs at a time:
+ * a new one aborts the previous one, and an outdated response can never overwrite newer results.
+ * Tasks know nothing about it: an aborted request rejects with an AbortError (see `isAbortError`).
+ */
+let searchController: AbortController | null = null;
+
+/** Aborts the search request in flight, if any, without starting a new one (e.g. the field was cleared). */
+export const abortSearch = () => {
+  searchController?.abort();
+  searchController = null;
+};
+
+/** One page of search results, filtered by genre and sorted on the server; aborts the previous search request. */
+export const searchShows = async (params: SearchParams): Promise<SearchPage> => {
+  abortSearch();
+  const controller = new AbortController();
+  searchController = controller;
+
   const query = new URLSearchParams({ q: params.query, sort: params.sort, page: String(params.page) });
   if (params.genre) {
     query.set('genre', params.genre);
   }
 
-  const page = await request<SearchPage>(`/api/shows/search?${query}`, { signal });
+  const page = await request<SearchPage>(`/api/shows/search?${query}`, { signal: controller.signal });
+  // The response may have arrived right before a newer search started
+  controller.signal.throwIfAborted();
 
   return page;
 };

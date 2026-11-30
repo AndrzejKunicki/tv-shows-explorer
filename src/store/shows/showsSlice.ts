@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { SearchPage, Show, SortBy } from '@src/api/types';
+import type { SearchPage, SearchParams, Show, SortBy } from '@src/api/types';
 
 export type { SortBy } from '@src/api/types';
 export type SearchStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -18,6 +18,11 @@ export interface ShowsState {
   genres: string[];
   status: SearchStatus;
   error: string | null;
+  /**
+   * What the shown `items` were loaded for. It differs from the current query, genre, sort order and page
+   * while their request is in flight, or when it was aborted.
+   */
+  loadedParams: SearchParams | null;
 }
 
 export const initialState: ShowsState = {
@@ -31,6 +36,7 @@ export const initialState: ShowsState = {
   genres: [],
   status: 'idle',
   error: null,
+  loadedParams: null,
 };
 
 const showsSlice = createSlice({
@@ -67,12 +73,14 @@ const showsSlice = createSlice({
     resultsReceived: (state, action: PayloadAction<SearchPage>) => {
       const { query, items, page, pageCount, genres } = action.payload;
       Object.assign(state, { query, items, page, pageCount, genres, status: 'succeeded', error: null });
+      state.loadedParams = { query, genre: state.selectedGenre, sort: state.sortBy, page };
     },
     searchFailed: (state, action: PayloadAction<string>) => {
       state.items = [];
       state.pageCount = 0;
       state.status = 'failed';
       state.error = action.payload;
+      state.loadedParams = null;
     },
   },
 });

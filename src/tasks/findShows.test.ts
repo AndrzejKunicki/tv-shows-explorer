@@ -1,13 +1,11 @@
-import { searchShows } from '@src/api/showsApi';
+import { abortSearch, searchShows } from '@src/api/showsApi';
 import { genreSelected, pageChanged, sortChanged } from '@src/store/shows/showsSlice';
 import { makeSearchPage, testShows } from '@src/store/shows/testShows';
 import type { AppStore } from '@src/store/store';
 import { resetAppStore } from '@src/store/testAppStore';
 import { findShows } from './findShows';
-import { cancelSearch } from './searchRequest';
-import { deferredRequest } from './testSearchRequests';
 
-vi.mock('@src/api/showsApi', () => ({ searchShows: vi.fn() }));
+vi.mock('@src/api/showsApi', () => ({ abortSearch: vi.fn(), searchShows: vi.fn() }));
 vi.mock('@src/store/store', async (importOriginal) => {
   const { mockStoreModule } = await import('@src/store/testAppStore');
 
@@ -19,7 +17,7 @@ describe('findShows', () => {
   let store: AppStore;
 
   beforeEach(() => {
-    cancelSearch();
+    vi.mocked(abortSearch).mockClear();
     searchShowsMock.mockReset();
     store = resetAppStore();
   });
@@ -40,13 +38,22 @@ describe('findShows', () => {
   it('does nothing when the results of the same query are shown (a space typed at the end)', async () => {
     searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'banana', pageCount: 3 }));
     await findShows('banana');
-    store.dispatch(genreSelected('Drama'));
-    store.dispatch(pageChanged(2));
 
     await findShows('banana ');
 
     expect(searchShowsMock).toHaveBeenCalledTimes(1);
-    expect(store.getState().shows).toMatchObject({ selectedGenre: 'Drama', page: 2 });
+  });
+
+  it('loads the chosen page again when its request was aborted, keeping the page and genre', async () => {
+    searchShowsMock.mockResolvedValue(makeSearchPage({ query: 'lost', pageCount: 3 }));
+    await findShows('lost');
+    store.dispatch(genreSelected('Drama'));
+    store.dispatch(pageChanged(2));
+
+    await findShows('lost ');
+
+    expect(searchShowsMock).toHaveBeenCalledTimes(2);
+    expect(searchShowsMock.mock.calls[1][0]).toEqual({ query: 'lost', genre: 'Drama', sort: 'relevance', page: 2 });
   });
 
   it('searches the same query again after a failure', async () => {
@@ -60,7 +67,7 @@ describe('findShows', () => {
   });
 
   it('is loading while the request is in flight', () => {
-    deferredRequest(searchShowsMock);
+    searchShowsMock.mockReturnValue(new Promise(() => {}));
 
     findShows('lost');
 
@@ -77,13 +84,10 @@ describe('findShows', () => {
   });
 
   it('clears the results for an empty query without a request, aborting the one in flight', async () => {
-    const lost = deferredRequest(searchShowsMock);
-
-    findShows('lost');
     await findShows('   ');
 
-    expect(lost.signal?.aborted).toBe(true);
-    expect(searchShowsMock).toHaveBeenCalledTimes(1);
+    expect(abortSearch).toHaveBeenCalledTimes(1);
+    expect(searchShowsMock).not.toHaveBeenCalled();
     expect(store.getState().shows).toMatchObject({ status: 'idle', query: '', items: [] });
   });
 });

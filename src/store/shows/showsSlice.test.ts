@@ -41,6 +41,14 @@ describe('showsSlice', () => {
     });
   });
 
+  it('remembers what the shown results were loaded for', () => {
+    const withGenre = showsReducer(showsReducer(initialState, searchStarted('lost')), genreSelected('Drama'));
+    const next = showsReducer(withGenre, resultsReceived(makeSearchPage({ query: 'lost', page: 1 })));
+
+    expect(next.loadedParams).toEqual({ query: 'lost', genre: 'Drama', sort: 'relevance', page: 1 });
+    expect(showsReducer(next, searchFailed('offline')).loadedParams).toBeNull();
+  });
+
   it('stores the error on failure and drops the results', () => {
     const withResults = showsReducer(initialState, resultsReceived(makeSearchPage({ items: testShows, pageCount: 3 })));
     const next = showsReducer(withResults, searchFailed('boom'));

@@ -9,6 +9,9 @@ interface RequestOptions {
   signal?: AbortSignal;
 }
 
+/** Whether a request was aborted on purpose (a newer request replaced it): this is not a failure. */
+export const isAbortError = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
+
 /** Calls the backend and returns the JSON body; throws with the server's error message on failure. */
 export const request = async <T>(path: string, { method = 'GET', signal }: RequestOptions = {}): Promise<T> => {
   const response = await fetch(`${API_URL}${path}`, { method, signal });
