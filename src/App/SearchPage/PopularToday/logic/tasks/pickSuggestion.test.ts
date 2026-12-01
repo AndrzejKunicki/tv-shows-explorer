@@ -3,13 +3,13 @@ import { findShows } from '@src/tasks/findShows';
 import { pickSuggestion } from './pickSuggestion';
 
 vi.mock('@src/store/shows/showsStore', () => ({ showsStore: { set: vi.fn() } }));
-vi.mock('@src/tasks/findShows', () => ({ findShows: vi.fn().mockResolvedValue({ error: null }) }));
+vi.mock('@src/tasks/findShows', () => ({ findShows: vi.fn().mockResolvedValue({}) }));
 
 describe('pickSuggestion', () => {
   it('puts the name into the search field and searches for it right away', async () => {
     const result = await pickSuggestion('Lost');
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(showsStore.set).toHaveBeenCalledWith({ draft: 'Lost' });
     expect(findShows).toHaveBeenCalledWith('Lost');
   });

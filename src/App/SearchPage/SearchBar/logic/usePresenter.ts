@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ChangeEvent, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type ChangeEvent, type FormEvent, type KeyboardEvent, type RefObject } from 'react';
 import { useAppSelector } from '@src/store/hooks';
 import { selectDraft } from '@src/store/shows/selectors';
 import { clearSearch } from './tasks/clearSearch';
@@ -14,7 +14,16 @@ export const SEARCH_DEBOUNCE_MS = 300;
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
-export const usePresenter = () => {
+/** What the `SearchBar` view gets: the field value, its ref and the handlers. */
+export interface SearchBarPresenter {
+  value: string;
+  inputRef: RefObject<HTMLInputElement | null>;
+  handleChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  handleKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
+}
+
+export const usePresenter = (): SearchBarPresenter => {
   // The text lives in the store, because the "Popular on TV today" suggestions also set it
   const value = useAppSelector(selectDraft);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,7 +48,7 @@ export const usePresenter = () => {
 
   // A space typed at the end does not change the query, so the waiting search keeps its time
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { hasQueryChanged } = typeQuery(event.target.value);
+    const { data: hasQueryChanged } = typeQuery(event.target.value);
     if (hasQueryChanged) {
       cancelDebounce();
       debounceTimer.current = setTimeout(findTypedText, SEARCH_DEBOUNCE_MS);

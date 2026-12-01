@@ -1,8 +1,7 @@
-import type { Toast as ToastData } from '@src/store/toasts/toastsSlice';
 import styles from './Toast.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type ToastProps, usePresenter } from './logic/usePresenter';
 
-export const Toast = (props: { toast: ToastData }) => {
+export const Toast = (props: ToastProps) => {
   const { message, tone, iconPath, handleClose } = usePresenter(props);
 
   return (

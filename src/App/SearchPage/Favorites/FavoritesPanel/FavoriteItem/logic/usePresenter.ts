@@ -1,6 +1,18 @@
 import type { Show } from '@src/api/types';
 
-export const usePresenter = ({ show }: { show: Show }) => {
+export interface FavoriteItemProps {
+  show: Show;
+}
+
+/** What the `FavoriteItem` view gets: ready values. */
+export interface FavoriteItemPresenter {
+  name: string;
+  url: string;
+  imageUrl: string | null;
+  meta: string;
+}
+
+export const usePresenter = ({ show }: FavoriteItemProps): FavoriteItemPresenter => {
   const { name, url } = show;
   const imageUrl = show.image?.medium ?? null;
   const year = show.premiered?.slice(0, 4);

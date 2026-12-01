@@ -1,14 +1,13 @@
 import { isAbortError } from '@src/api/request';
 import { searchShows } from '@src/api/showsApi';
 import { showsStore } from '@src/store/shows/showsStore';
-
-export type LoadResultsResult = { error: string | null };
+import type { TaskResult } from './types';
 
 /**
  * Loads the results page for the query, genre, sort order and page in the store; the server filters,
  * sorts and paginates. A newer search request aborts this one (see `searchShows`).
  */
-export const loadResults = async (): Promise<LoadResultsResult> => {
+export const loadResults = async (): Promise<TaskResult> => {
   const { query, selectedGenre, sortBy, page } = showsStore.get();
   const params = { query, genre: selectedGenre, sort: sortBy, page };
 
@@ -26,11 +25,11 @@ export const loadResults = async (): Promise<LoadResultsResult> => {
       loadedParams: { ...params, page: results.page },
     });
 
-    return { error: null };
+    return {};
   } catch (error) {
     // Aborted on purpose: a newer search (or clearing) already owns the state
     if (isAbortError(error)) {
-      return { error: null };
+      return {};
     }
 
     const message = error instanceof Error ? error.message : 'Unknown error';

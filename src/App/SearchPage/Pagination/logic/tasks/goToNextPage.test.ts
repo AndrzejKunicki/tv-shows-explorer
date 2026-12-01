@@ -3,7 +3,7 @@ import { showsStore } from '@src/store/shows/showsStore';
 import { loadResults } from '@src/tasks/loadResults';
 import { goToNextPage } from './goToNextPage';
 
-vi.mock('@src/tasks/loadResults', () => ({ loadResults: vi.fn().mockResolvedValue({ error: null }) }));
+vi.mock('@src/tasks/loadResults', () => ({ loadResults: vi.fn().mockResolvedValue({}) }));
 vi.mock('@src/store/shows/showsStore', () => ({ showsStore: { get: vi.fn(), set: vi.fn() } }));
 const store = vi.mocked(showsStore);
 const state = (fields: Partial<ShowsState>): ShowsState => ({ ...initialState, ...fields });
@@ -18,7 +18,7 @@ describe('goToNextPage', () => {
 
     const result = await goToNextPage();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(store.set).toHaveBeenCalledWith({ page: 2 });
     expect(loadResults).toHaveBeenCalledTimes(1);
   });

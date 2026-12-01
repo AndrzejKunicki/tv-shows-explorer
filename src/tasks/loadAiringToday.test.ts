@@ -17,7 +17,7 @@ describe('loadAiringToday', () => {
 
     const result = await loadAiringToday();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(fetchAiringToday).toHaveBeenCalledTimes(1);
     expect(store.getState().discover.airingToday).toEqual({ status: 'succeeded', shows: testShows });
   });

@@ -16,7 +16,15 @@ const getMessage = (status: SearchStatus, query: string, count: number, error: s
   return null;
 };
 
-export const usePresenter = () => {
+/** What the `SearchPage` view gets: which parts of the page to show and the status message. */
+export interface SearchPagePresenter {
+  message: string | null;
+  isError: boolean;
+  hasResults: boolean;
+  showDiscover: boolean;
+}
+
+export const usePresenter = (): SearchPagePresenter => {
   const status = useAppSelector(selectStatus);
   const query = useAppSelector(selectQuery);
   const error = useAppSelector(selectError);

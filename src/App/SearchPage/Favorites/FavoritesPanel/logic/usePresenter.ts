@@ -1,6 +1,7 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { selectFavorites } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
+import type { Show } from '@src/api/types';
 
 /** How loading the favorites went; the parent `Favorites` loads them and keeps this state. */
 export type FavoritesLoadStatus = 'loading' | 'loaded' | 'failed';
@@ -19,7 +20,19 @@ const getMessage = (status: FavoritesLoadStatus, count: number) => {
   return null;
 };
 
-export const usePresenter = (loadStatus: FavoritesLoadStatus) => {
+export interface FavoritesPanelProps {
+  loadStatus: FavoritesLoadStatus;
+  onClose: () => void;
+}
+
+/** What the `FavoritesPanel` view gets: the shows to list and the message to show instead or above. */
+export interface FavoritesPanelPresenter {
+  shows: Show[];
+  message: string | null;
+  closeRef: RefObject<HTMLButtonElement | null>;
+}
+
+export const usePresenter = (loadStatus: FavoritesLoadStatus): FavoritesPanelPresenter => {
   const shows = useAppSelector(selectFavorites);
   const closeRef = useRef<HTMLButtonElement>(null);
 

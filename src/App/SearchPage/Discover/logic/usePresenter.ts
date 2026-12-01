@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import type { Show } from '@src/api/types';
 import { selectAiringToday, selectHiddenGems, selectTopRated } from '@src/store/discover/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
@@ -8,7 +9,13 @@ import { loadHiddenGems } from './tasks/loadHiddenGems';
 /** How many shows fit into a discovery row (the server decides which shows and in what order). */
 export const DISCOVER_ROW_SIZE = 20;
 
-export const usePresenter = () => {
+/** What the `Discover` view gets: the rows to show, each already with its shows. */
+export interface DiscoverPresenter {
+  rows: { id: string; title: string; subtitle: string; shows: Show[] }[];
+  hasRows: boolean;
+}
+
+export const usePresenter = (): DiscoverPresenter => {
   const airingToday = useAppSelector(selectAiringToday);
   const topRated = useAppSelector(selectTopRated);
   const hiddenGems = useAppSelector(selectHiddenGems);

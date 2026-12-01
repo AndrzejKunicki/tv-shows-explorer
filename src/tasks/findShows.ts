@@ -1,9 +1,10 @@
 import { abortSearch } from '@src/api/showsApi';
 import { showsStore } from '@src/store/shows/showsStore';
-import { loadResults, type LoadResultsResult } from './loadResults';
+import { loadResults } from './loadResults';
+import type { TaskResult } from './types';
 
 /** Searches shows for the query (first page, all genres, current sort order); an empty query clears the search. */
-export const findShows = async (rawQuery: string): Promise<LoadResultsResult> => {
+export const findShows = async (rawQuery: string): Promise<TaskResult> => {
   const query = rawQuery.trim();
   if (!query) {
     // Whatever is in flight belongs to an older search. The field text and the sort order are the user's and stay
@@ -20,7 +21,7 @@ export const findShows = async (rawQuery: string): Promise<LoadResultsResult> =>
       loadedParams: null,
     });
 
-    return { error: null };
+    return {};
   }
 
   const shown = showsStore.get();
@@ -34,7 +35,7 @@ export const findShows = async (rawQuery: string): Promise<LoadResultsResult> =>
 
   // E.g. a space typed after the last word: the results of this query, genre, sort order and page are shown
   if (isShowingQuery && isLoaded) {
-    return { error: null };
+    return {};
   }
 
   // Same query, but the chosen page, genre or sort order did not load (its request was aborted):

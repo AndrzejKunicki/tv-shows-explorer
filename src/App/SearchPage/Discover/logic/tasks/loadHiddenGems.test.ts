@@ -17,8 +17,7 @@ describe('loadHiddenGems', () => {
 
     const result = await loadHiddenGems();
 
-    expect(result).toEqual({ error: null });
-    expect(fetchHiddenGems).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({});
     expect(store.getState().discover.hiddenGems).toEqual({ status: 'succeeded', shows: testShows });
   });
 

@@ -39,7 +39,7 @@ describe('loadResults', () => {
 
     const result = await loadResults();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(store.getState().shows).toMatchObject({
       status: 'succeeded',
       items: page.items,
@@ -64,7 +64,7 @@ describe('loadResults', () => {
 
     const result = await loadResults();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(store.getState().shows).toMatchObject({ status: 'loading', error: null });
   });
 });

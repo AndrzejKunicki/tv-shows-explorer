@@ -10,7 +10,7 @@ vi.mock('./tasks/loadFavorites', () => ({ loadFavorites: vi.fn() }));
 
 describe('Favorites usePresenter', () => {
   beforeEach(() => {
-    vi.mocked(loadFavorites).mockReset().mockResolvedValue({ error: null });
+    vi.mocked(loadFavorites).mockReset().mockResolvedValue({});
   });
 
   it('loads the favorites on mount and tells when they are loaded', async () => {

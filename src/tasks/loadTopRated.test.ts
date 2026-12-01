@@ -17,7 +17,7 @@ describe('loadTopRated', () => {
 
     const result = await loadTopRated();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(fetchTopRated).toHaveBeenCalledTimes(1);
     expect(store.getState().discover.topRated).toEqual({ status: 'succeeded', shows: testShows });
   });

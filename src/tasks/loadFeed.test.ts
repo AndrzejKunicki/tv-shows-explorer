@@ -19,7 +19,7 @@ describe('loadFeed', () => {
   it('stores the loaded shows and returns no error', async () => {
     const result = await loadFeed('topRated', async () => testShows);
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(store.getState().discover.topRated).toEqual({ status: 'succeeded', shows: testShows });
   });
 
@@ -50,10 +50,10 @@ describe('loadFeed', () => {
   it('retries a failed feed on the next call', async () => {
     const load = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(testShows);
 
-    await loadFeed('hiddenGems', load);
-    await loadFeed('hiddenGems', load);
+    await loadFeed('airingToday', load);
+    await loadFeed('airingToday', load);
 
     expect(load).toHaveBeenCalledTimes(2);
-    expect(store.getState().discover.hiddenGems).toEqual({ status: 'succeeded', shows: testShows });
+    expect(store.getState().discover.airingToday).toEqual({ status: 'succeeded', shows: testShows });
   });
 });

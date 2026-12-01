@@ -1,10 +1,9 @@
-import type { Show } from '@src/api/types';
 import { FavoriteStar } from '@src/components/FavoriteStar/FavoriteStar';
 import styles from './FavoriteItem.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type FavoriteItemProps, usePresenter } from './logic/usePresenter';
 
 /** One favorite in the list: poster, name (opens TVMaze) and the star to remove it. */
-export const FavoriteItem = (props: { show: Show }) => {
+export const FavoriteItem = (props: FavoriteItemProps) => {
   const { name, url, imageUrl, meta } = usePresenter(props);
 
   return (
