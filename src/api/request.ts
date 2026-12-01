@@ -11,6 +11,8 @@ interface RequestOptions {
   /** Sent as JSON. */
   body?: unknown;
   signal?: AbortSignal;
+  /** The session token to send instead of the saved one (to end an old session after switching users). */
+  token?: string | null;
 }
 
 /** A failed answer of our backend: the server's message and the HTTP status. */
@@ -34,8 +36,9 @@ export const isUnauthorized = (error: unknown) => error instanceof ApiError && e
  * Calls the backend and returns the JSON body; throws `ApiError` with the server's message on failure.
  * Sends the session token when there is one.
  */
-export const request = async <T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> => {
-  const token = getToken();
+export const request = async <T>(path: string, options: RequestOptions = {}): Promise<T> => {
+  const { method = 'GET', body, signal } = options;
+  const token = options.token === undefined ? getToken() : options.token;
   const headers: Record<string, string> = {};
   if (token) {
     headers.Authorization = `Bearer ${token}`;

@@ -22,6 +22,22 @@ describe('auth api', () => {
     expect(hasSavedSession()).toBe(true);
   });
 
+  it('requestLogin ends the previous session only after a successful login', async () => {
+    saveToken('old');
+    requestMock.mockRejectedValueOnce(new Error('Enter a valid email'));
+
+    await expect(requestLogin('ann')).rejects.toThrow('Enter a valid email');
+    expect(getToken()).toBe('old');
+    expect(requestMock).toHaveBeenCalledTimes(1);
+
+    requestMock.mockResolvedValueOnce({ token: 'new', email: 'ann@x.io' }).mockRejectedValueOnce(new Error('offline'));
+
+    await requestLogin('ann@x.io');
+
+    expect(getToken()).toBe('new');
+    expect(requestMock).toHaveBeenLastCalledWith('/api/auth/logout', { method: 'POST', token: 'old' });
+  });
+
   it('fetchCurrentUser asks the server whose session it is', async () => {
     requestMock.mockResolvedValue({ email: 'ann@x.io' });
 

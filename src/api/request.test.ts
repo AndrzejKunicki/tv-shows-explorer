@@ -83,4 +83,13 @@ describe('request', () => {
     await expect(request('/api/favorites')).rejects.toBeInstanceOf(ApiError);
     expect(getToken()).toBe('new');
   });
+
+  it('sends a given token instead of the saved one', async () => {
+    saveToken('new');
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await request('/api/auth/logout', { method: 'POST', token: 'old' });
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ headers: { Authorization: 'Bearer old' } });
+  });
 });

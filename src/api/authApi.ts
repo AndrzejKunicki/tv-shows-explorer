@@ -6,10 +6,27 @@ export interface CurrentUser {
   email: string;
 }
 
-/** Logs in by email; keeps the token here and returns only the email (as the server wrote it). */
+/** Ends a session on the server; a failure only means the server forgets it on restart. */
+const endServerSession = async (token: string) => {
+  try {
+    await request<void>('/api/auth/logout', { method: 'POST', token });
+  } catch {
+    // Nothing the user needs to know
+  }
+};
+
+/**
+ * Logs in by email; keeps the token here and returns only the email (as the server wrote it).
+ * Switching users ends the previous session on the server, but only after the login succeeded:
+ * a mistyped email must not log the current user out.
+ */
 export const requestLogin = async (email: string): Promise<CurrentUser> => {
+  const previousToken = getToken();
   const response = await request<CurrentUser & { token: string }>('/api/auth/login', { method: 'POST', body: { email } });
   saveToken(response.token);
+  if (previousToken && previousToken !== response.token) {
+    await endServerSession(previousToken);
+  }
   const user = { email: response.email };
 
   return user;
