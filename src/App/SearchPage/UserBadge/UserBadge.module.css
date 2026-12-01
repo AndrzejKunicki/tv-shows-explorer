@@ -8,7 +8,8 @@
   align-items: center;
   gap: 10px;
   max-width: calc(100% - 200px);
-  padding: 6px 6px 6px 14px;
+  /* Even on both sides: a guest has only the button; the email adds its own space on the left */
+  padding: 6px;
   font-size: 14px;
   background: rgb(21 17 22 / 0.85);
   border: 1px solid var(--border-strong);
@@ -18,6 +19,7 @@
 }
 
 .email {
+  padding-left: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
