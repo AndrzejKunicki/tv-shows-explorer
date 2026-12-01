@@ -8,7 +8,19 @@ export const TOAST_DURATION_MS = 3000;
 /** A check mark for success, an exclamation mark for an error. */
 export const ICON_PATHS = { success: 'm5 12.5 4.5 4.5L19 7.5', error: 'M12 7v6m0 4h.01' };
 
-export const usePresenter = ({ toast }: { toast: Toast }) => {
+export interface ToastProps {
+  toast: Toast;
+}
+
+/** What the `Toast` view gets: ready values and the close handler. */
+export interface ToastPresenter {
+  message: string;
+  tone: Toast['tone'];
+  iconPath: string;
+  handleClose: () => void;
+}
+
+export const usePresenter = ({ toast }: ToastProps): ToastPresenter => {
   // A timer is an external source: it hides the toast on its own, the cleanup stops it if closed earlier
   useEffect(() => {
     const timer = setTimeout(() => hideToast(toast.id), TOAST_DURATION_MS);

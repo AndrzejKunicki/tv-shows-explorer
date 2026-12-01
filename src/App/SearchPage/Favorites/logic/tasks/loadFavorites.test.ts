@@ -25,7 +25,7 @@ describe('loadFavorites', () => {
 
     const result = await loadFavorites();
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])] });
   });
 

@@ -11,7 +11,14 @@ export const SORT_OPTIONS: { value: SortBy; label: string }[] = [
 
 const isSortBy = (value: string): value is SortBy => SORT_OPTIONS.some((option) => option.value === value);
 
-export const usePresenter = () => {
+/** What the `SortSelect` view gets: the selected value, the options and the handler. */
+export interface SortSelectPresenter {
+  value: string;
+  options: { value: string; label: string }[];
+  handleChange: (event: ChangeEvent<HTMLSelectElement>) => void;
+}
+
+export const usePresenter = (): SortSelectPresenter => {
   const value = useAppSelector(selectSortBy);
 
   const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {

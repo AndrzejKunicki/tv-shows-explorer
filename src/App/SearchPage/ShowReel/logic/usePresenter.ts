@@ -5,7 +5,23 @@ import { selectStatus } from '@src/store/shows/selectors';
 import { loadTopRated } from '@src/tasks/loadTopRated';
 import { toReelRows } from './toReelRows';
 
-export const usePresenter = () => {
+/** A screen of the wall: a poster that stays a black frame until its image loads. */
+export interface ReelScreen {
+  key: string;
+  imageUrl: string;
+  isPlaying: boolean;
+  isLoaded: boolean;
+}
+
+/** What the `ShowReel` view gets: the rows of screens and whether the wall is shown. */
+export interface ShowReelPresenter {
+  rows: { id: number; posters: ReelScreen[] }[];
+  hasRows: boolean;
+  isHidden: boolean;
+  handleImageLoad: (imageUrl: string) => void;
+}
+
+export const usePresenter = (): ShowReelPresenter => {
   const topRated = useAppSelector(selectTopRated);
   // The rows feed animated tracks, so they are rebuilt only when the shows change
   const rows = useMemo(() => toReelRows(topRated), [topRated]);

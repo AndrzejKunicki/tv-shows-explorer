@@ -20,7 +20,7 @@ const addConfirmed = () =>
   toggleFavoriteMock.mockImplementation(async (_show, waitBeforeAdding) => {
     await waitBeforeAdding?.();
 
-    return { error: null, isFavorite: true };
+    return { data: true };
   });
 
 describe('FavoriteStar usePresenter', () => {
@@ -63,7 +63,7 @@ describe('FavoriteStar usePresenter', () => {
   });
 
   it('shows a removal toast', async () => {
-    toggleFavoriteMock.mockResolvedValue({ error: null, isFavorite: false });
+    toggleFavoriteMock.mockResolvedValue({ data: false });
     const { result } = renderHookWithStore(() => usePresenter({ show }));
 
     await act(() => result.current.handleClick());
@@ -72,7 +72,7 @@ describe('FavoriteStar usePresenter', () => {
   });
 
   it('shows an error toast when the server fails', async () => {
-    toggleFavoriteMock.mockResolvedValue({ error: 'API error: 502', isFavorite: false });
+    toggleFavoriteMock.mockResolvedValue({ error: 'API error: 502' });
     const { result } = renderHookWithStore(() => usePresenter({ show }));
 
     await act(() => result.current.handleClick());
@@ -88,7 +88,7 @@ describe('FavoriteStar usePresenter', () => {
       await serverAnswer;
       await waitBeforeAdding?.();
 
-      return { error: null, isFavorite: true };
+      return { data: true };
     });
     vi.mocked(flyToFavorites).mockReturnValueOnce(new Promise<void>((resolve) => (land = resolve)));
     const { result } = renderHookWithStore(() => usePresenter({ show }));

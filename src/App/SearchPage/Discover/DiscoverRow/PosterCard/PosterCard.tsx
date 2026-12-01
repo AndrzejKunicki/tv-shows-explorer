@@ -1,11 +1,10 @@
-import type { Show } from '@src/api/types';
 import { FavoriteStar } from '@src/components/FavoriteStar/FavoriteStar';
 import { RatingBadge } from '@src/components/RatingBadge/RatingBadge';
 import styles from './PosterCard.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type PosterCardProps, usePresenter } from './logic/usePresenter';
 
 /** Compact show card for the discovery rows; opens the show page on TVMaze. */
-export const PosterCard = (props: { show: Show }) => {
+export const PosterCard = (props: PosterCardProps) => {
   const { name, url, imageUrl, rating, meta } = usePresenter(props);
 
   return (

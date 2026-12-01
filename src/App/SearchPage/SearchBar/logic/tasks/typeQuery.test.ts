@@ -19,7 +19,7 @@ describe('typeQuery', () => {
 
     expect(store.set).toHaveBeenCalledWith({ draft: 'lost in' });
     expect(abortSearch).toHaveBeenCalledTimes(1);
-    expect(result).toEqual({ hasQueryChanged: true });
+    expect(result).toEqual({ data: true });
   });
 
   it('ignores a space typed at the end: the query stays, and so does the request in flight', () => {
@@ -27,7 +27,7 @@ describe('typeQuery', () => {
 
     expect(store.set).toHaveBeenCalledWith({ draft: 'lost ' });
     expect(abortSearch).not.toHaveBeenCalled();
-    expect(result).toEqual({ hasQueryChanged: false });
+    expect(result).toEqual({ data: false });
   });
 
   it('keeps the request in flight when the text goes back to the shown query (a letter, then Backspace)', () => {
@@ -36,6 +36,6 @@ describe('typeQuery', () => {
     const result = typeQuery('lost');
 
     expect(abortSearch).not.toHaveBeenCalled();
-    expect(result).toEqual({ hasQueryChanged: true });
+    expect(result).toEqual({ data: true });
   });
 });

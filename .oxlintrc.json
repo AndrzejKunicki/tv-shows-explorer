@@ -36,6 +36,29 @@
   },
   "overrides": [
     {
+      "files": ["src/**/*.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["../**"], "message": "Use the @src/... alias instead of ../" },
+              {
+                "group": ["@src/api/**", "@src/store/**", "@src/tasks/**"],
+                "message": "A view gets ready values and prop types from its presenter (./logic/usePresenter), not from api, store or tasks"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/main.tsx", "src/**/*.test.tsx", "src/**/test*.tsx"],
+      "rules": {
+        "no-restricted-imports": ["error", { "patterns": [{ "group": ["../**"], "message": "Use the @src/... alias instead of ../" }] }]
+      }
+    },
+    {
       "files": ["**/*.test.ts", "**/*.test.tsx", "**/test*.ts", "**/test*.tsx"],
       "rules": {
         "no-restricted-globals": "off"

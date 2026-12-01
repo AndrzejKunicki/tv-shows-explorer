@@ -1,14 +1,7 @@
-import type { Show } from '@src/api/types';
 import styles from './DiscoverRow.module.css';
 import { PosterCard } from './PosterCard/PosterCard';
-import { usePresenter } from './logic/usePresenter';
+import { type DiscoverRowProps, usePresenter } from './logic/usePresenter';
 
-interface DiscoverRowProps {
-  id: string;
-  title: string;
-  subtitle: string;
-  shows: Show[];
-}
 
 export const DiscoverRow = ({ id, title, subtitle, shows }: DiscoverRowProps) => {
   const { trackRef, titleId, prevLabel, nextLabel, handlePrev, handleNext } = usePresenter({ id, title });

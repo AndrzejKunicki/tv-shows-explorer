@@ -1,10 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { selectFavoriteCount } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import type { FavoritesLoadStatus } from '@src/App/SearchPage/Favorites/FavoritesPanel/logic/usePresenter';
 import { loadFavorites } from './tasks/loadFavorites';
 
-export const usePresenter = () => {
+/** What the `Favorites` view gets: the counter button and whether its list is open. */
+export interface FavoritesPresenter {
+  count: number;
+  isOpen: boolean;
+  loadStatus: FavoritesLoadStatus;
+  buttonRef: RefObject<HTMLButtonElement | null>;
+  buttonLabel: string;
+  handleToggle: () => void;
+  handleClose: () => void;
+}
+
+export const usePresenter = (): FavoritesPresenter => {
   const count = useAppSelector(selectFavoriteCount);
   // Whether the list is open is UI state of this component only
   const [isOpen, setIsOpen] = useState(false);
@@ -26,7 +37,7 @@ export const usePresenter = () => {
 
     loadFavorites().then((result) => {
       if (isCurrent) {
-        setLoadStatus(result.error ? 'failed' : 'loaded');
+        setLoadStatus(result.error === undefined ? 'loaded' : 'failed');
       }
     });
 

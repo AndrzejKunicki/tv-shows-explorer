@@ -11,11 +11,11 @@ const state = (fields: Partial<ShowsState>): ShowsState => ({ ...initialState, .
 describe('findTypedText', () => {
   it('searches for the text in the field at the moment of the call', async () => {
     store.get.mockReturnValue(state({ draft: 'lost' }));
-    vi.mocked(findShows).mockResolvedValue({ error: null });
+    vi.mocked(findShows).mockResolvedValue({});
 
     const result = await findTypedText();
 
     expect(findShows).toHaveBeenCalledWith('lost');
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
   });
 });

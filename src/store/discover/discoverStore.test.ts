@@ -16,9 +16,9 @@ describe('discoverStore', () => {
   });
 
   it('writes a feed and reads it back', () => {
-    discoverStore.set({ hiddenGems: { shows: [], status: 'loading' } });
+    discoverStore.set({ airingToday: { shows: [], status: 'loading' } });
 
-    expect(store.getState().discover.hiddenGems).toEqual({ shows: [], status: 'loading' });
-    expect(discoverStore.get().hiddenGems.status).toBe('loading');
+    expect(store.getState().discover.airingToday).toEqual({ shows: [], status: 'loading' });
+    expect(discoverStore.get().airingToday.status).toBe('loading');
   });
 });

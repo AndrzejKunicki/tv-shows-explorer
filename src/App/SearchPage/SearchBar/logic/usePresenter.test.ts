@@ -15,7 +15,7 @@ vi.mock('./tasks/typeQuery', () => ({ typeQuery: vi.fn() }));
 describe('SearchBar usePresenter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(typeQuery).mockReturnValue({ hasQueryChanged: true });
+    vi.mocked(typeQuery).mockReturnValue({ data: true });
   });
 
   it('shows the text from the store', () => {
@@ -67,7 +67,7 @@ describe('SearchBar usePresenter', () => {
 
       type(result.current.handleChange, 'lost');
       vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
-      vi.mocked(typeQuery).mockReturnValue({ hasQueryChanged: false });
+      vi.mocked(typeQuery).mockReturnValue({ data: false });
       type(result.current.handleChange, 'lost ');
       vi.advanceTimersByTime(1);
 

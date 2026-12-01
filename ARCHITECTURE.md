@@ -30,12 +30,16 @@ Frontend отвечает за взаимодействие с пользова�
 
 Правило: если правило можно сформулировать без слов «экран», «кнопка», «ряд из N карточек» — его место на backend.
 
+Правила этого файла — не догма: от них отступаем только в исключительных случаях и пишем в коде комментарий,
+почему (пример — «скрытые жемчужины» в `Discover/logic/usePresenter.ts`, §3 «Контракты между слоями»).
+
 ## 1. Дерево каталогов = иерархия компонентов
 
 - Структура каталогов повторяет дерево компонентов. Корень — `src/App/`, страницы (`SearchPage`) — его дети.
 - Компонент, который используется только как дочерний для одного родителя, лежит в каталоге родителя.
 - Компонент может импортировать только: своих детей (подкаталоги), `src/components/`, `src/api/`,
-  `src/store/`, `src/tasks/` и другие общие каталоги. Импорты из каталогов соседей/«кузенов» запрещены.
+  `src/store/`, `src/tasks/` и другие общие каталоги — `api`, `store` и `tasks` только из `logic/`, не во view (§3).
+  Импорты из каталогов соседей/«кузенов» запрещены.
 - Когда компонент начинает использоваться вторым родителем — переносим его в `src/components/`.
 
 ## 2. Переиспользуемые компоненты
@@ -88,7 +92,9 @@ ComponentName/
   ей доступен любой домен. `redux-thunk`, `createAsyncThunk`, `redux-saga` не используем: они мешают `await`
   и возврату результата.
 - **С сервером задача говорит через `src/api/`** (`searchShows`, `addFavorite`), а не через `fetch`.
-- **Задача возвращает результат** (`{ error }`, новое состояние). Presenter дожидается её через `await`
+- **Задача возвращает результат по контракту `TaskResult`** (`src/tasks/types.ts`): `{ error }` при ошибке,
+  `{ data }` — при успехе с данными, `{}` — при успехе без данных. Задача, которая не может завершиться ошибкой
+  и ничего не сообщает, ничего не возвращает (`showToast`). Presenter дожидается её через `await`
   и по результату решает, что показать: ошибку, toast, новое состояние кнопки.
 
 Пример — `src/components/FavoriteStar/logic/tasks/toggleFavorite.ts` и presenter, который её вызывает
@@ -97,7 +103,7 @@ ComponentName/
 ```ts
 // Задача: API + фасад store, результат вызывающему. Store меняется только после ответа сервера.
 // waitBeforeAdding — обычная функция от presenter (анимация); задача про React и DOM ничего не знает.
-export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => {}) => {
+export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => {}): Promise<TaskResult<boolean>> => {
   const hasShow = (id: number) => favoritesStore.get().items.some((favorite) => favorite.id === id);
   const wasFavorite = hasShow(show.id);
 
@@ -115,11 +121,13 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
       }
     }
 
-    return { error: null, isFavorite: !wasFavorite };
+    const isFavorite = !wasFavorite;
+
+    return { data: isFavorite };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
 
-    return { error: message, isFavorite: wasFavorite };
+    return { error: message };
   }
 };
 
@@ -127,7 +135,7 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
 const handleClick = async () => {
   setIsPending(true);
   const result = await toggleFavorite(show, () => flyToFavorites(buttonRef.current));
-  showToast(toToastMessage(show.name, result), result.error ? 'error' : 'success');
+  showToast(toToastMessage(show.name, result), result.error === undefined ? 'success' : 'error');
   setIsPending(false);
 };
 ```
@@ -157,7 +165,7 @@ useEffect(() => {
 export const goToNextPage = async () => {
   const { page, pageCount } = showsStore.get();
   if (page >= pageCount) {
-    return { error: null };
+    return {};
   }
 
   showsStore.set({ page: page + 1 });
@@ -166,6 +174,27 @@ export const goToNextPage = async () => {
   return result;
 };
 ```
+
+### Контракты между слоями (инверсия зависимостей)
+
+Слои зависят друг от друга через контракт — интерфейс, — а не через реализацию. Меняется реализация (данные
+из store вместо API, кеш, сокеты вместо HTTP) — другая сторона не меняется. Правки в обеих сторонах нужны
+только при изменении самого контракта.
+
+- **Presenter ↔ Task — `TaskResult`.** Presenter знает только исход: `const { error, data: shows } = await
+  loadHiddenGems();`. Откуда задача взяла данные (store, сервер, кеш), presenter не знает; задача не знает,
+  что presenter сделает с результатом и когда её вызовут (при монтировании или по клику).
+  Исход проверяем через `error !== undefined` (не `if (error)`): тогда TypeScript знает, что `data` есть.
+- **Данные одного компонента — из задачи, а не из store.** Если данные показывает только один компонент,
+  задача возвращает их presenter, и store их не хранит (`loadHiddenGems` → локальное состояние `Discover`).
+  В store — только то, что нужно нескольким компонентам: presenter читает это селектором (реактивность),
+  задача — через фасад; селекторы задачи не используют.
+- **View ↔ Presenter — интерфейс `<Component>Presenter`.** У каждого `usePresenter` явный тип результата:
+  готовые значения и обработчики (`isLoading`, `url`, `handleClick`). Как они вычислены — дело presenter.
+  Обработчики не возвращают view результат задачи. Типы пропсов компонента (`<Component>Props`) тоже лежат
+  в `logic/usePresenter.ts`.
+- **View не импортирует `@src/api`, `@src/store`, `@src/tasks`** (lint: `no-restricted-imports` для `*.tsx`).
+  Объект из presenter родителя (например, `show`) view только передаёт дочернему компоненту, не заглядывая в поля.
 
 ### Presenter и store
 

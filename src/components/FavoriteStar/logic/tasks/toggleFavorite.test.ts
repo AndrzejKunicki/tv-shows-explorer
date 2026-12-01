@@ -23,7 +23,7 @@ describe('toggleFavorite', () => {
 
     const result = await toggleFavorite(show);
 
-    expect(result).toEqual({ error: null, isFavorite: true });
+    expect(result).toEqual({ data: true });
     expect(addFavorite).toHaveBeenCalledWith(7);
     expect(store.set).toHaveBeenCalledWith({ items: [saved, other] });
   });
@@ -34,7 +34,7 @@ describe('toggleFavorite', () => {
 
     const result = await toggleFavorite(show);
 
-    expect(result).toEqual({ error: null, isFavorite: false });
+    expect(result).toEqual({ data: false });
     expect(removeFavorite).toHaveBeenCalledWith(7);
     expect(store.set).toHaveBeenCalledWith({ items: [other] });
   });
@@ -72,7 +72,7 @@ describe('toggleFavorite', () => {
 
     const result = await toggleFavorite(show);
 
-    expect(result).toEqual({ error: null, isFavorite: true });
+    expect(result).toEqual({ data: true });
     expect(store.set).not.toHaveBeenCalled();
   });
 
@@ -82,7 +82,7 @@ describe('toggleFavorite', () => {
 
     const result = await toggleFavorite(show);
 
-    expect(result).toEqual({ error: 'API error: 502', isFavorite: false });
+    expect(result).toEqual({ error: 'API error: 502' });
     expect(store.set).not.toHaveBeenCalled();
   });
 });

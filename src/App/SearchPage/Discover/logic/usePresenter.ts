@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { selectAiringToday, selectHiddenGems, selectTopRated } from '@src/store/discover/selectors';
+import { useEffect, useState } from 'react';
+import type { Show } from '@src/api/types';
+import { selectAiringToday, selectTopRated } from '@src/store/discover/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
 import { loadTopRated } from '@src/tasks/loadTopRated';
@@ -8,15 +9,33 @@ import { loadHiddenGems } from './tasks/loadHiddenGems';
 /** How many shows fit into a discovery row (the server decides which shows and in what order). */
 export const DISCOVER_ROW_SIZE = 20;
 
-export const usePresenter = () => {
+/** What the `Discover` view gets: the rows to show, each already with its shows. */
+export interface DiscoverPresenter {
+  rows: { id: string; title: string; subtitle: string; shows: Show[] }[];
+  hasRows: boolean;
+}
+
+export const usePresenter = (): DiscoverPresenter => {
   const airingToday = useAppSelector(selectAiringToday);
   const topRated = useAppSelector(selectTopRated);
-  const hiddenGems = useAppSelector(selectHiddenGems);
+  // An exception to "rows come from the store": only this component shows the hidden gems, so the task
+  // hands them straight over and the store does not keep them (the other rows are shared with other components)
+  const [hiddenGems, setHiddenGems] = useState<Show[]>([]);
 
   useEffect(() => {
+    let isCurrent = true;
+
     loadAiringToday();
     loadTopRated();
-    loadHiddenGems();
+    loadHiddenGems().then(({ error, data }) => {
+      if (isCurrent && error === undefined) {
+        setHiddenGems(data);
+      }
+    });
+
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const fanFavorites = topRated.slice(0, DISCOVER_ROW_SIZE);

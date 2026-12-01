@@ -1,10 +1,9 @@
-import type { Show } from '@src/api/types';
 import { FavoriteStar } from '@src/components/FavoriteStar/FavoriteStar';
 import { RatingBadge } from '@src/components/RatingBadge/RatingBadge';
 import styles from './ShowCard.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type ShowCardProps, usePresenter } from './logic/usePresenter';
 
-export const ShowCard = (props: { show: Show }) => {
+export const ShowCard = (props: ShowCardProps) => {
   const { name, url, imageUrl, rating, meta, genres, summary } = usePresenter(props);
 
   return (

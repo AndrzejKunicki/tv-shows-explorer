@@ -8,7 +8,14 @@ import { pickSuggestion } from './tasks/pickSuggestion';
 /** How many one-click searches "Popular on TV today" offers. */
 export const POPULAR_TODAY_COUNT = 5;
 
-export const usePresenter = () => {
+/** What the `PopularToday` view gets: the names to offer as one-click searches. */
+export interface PopularTodayPresenter {
+  names: string[];
+  isVisible: boolean;
+  handleSelect: (name: string) => void;
+}
+
+export const usePresenter = (): PopularTodayPresenter => {
   const airingToday = useAppSelector(selectAiringToday);
   const status = useAppSelector(selectStatus);
 

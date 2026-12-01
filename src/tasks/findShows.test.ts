@@ -30,7 +30,7 @@ describe('findShows', () => {
 
     const result = await findShows('  Banana ');
 
-    expect(result).toEqual({ error: null });
+    expect(result).toEqual({});
     expect(searchShowsMock.mock.calls[0][0]).toEqual({ query: 'Banana', genre: null, sort: 'rating', page: 1 });
     expect(store.getState().shows).toMatchObject({ status: 'succeeded', query: 'Banana', items: testShows.slice(0, 3) });
   });
