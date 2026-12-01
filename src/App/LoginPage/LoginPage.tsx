@@ -34,7 +34,7 @@ export const LoginPage = () => {
         <button type="submit" className={styles.submit} aria-disabled={isPending}>
           {isPending ? 'Logging in…' : 'Log in'}
         </button>
-        <Link to="/" className={styles.back}>
+        <Link to="/" replace className={styles.back}>
           ← Back to search
         </Link>
       </form>

@@ -42,8 +42,9 @@ export const usePresenter = (): LoginPagePresenter => {
       return;
     }
 
-    // Back to the search: its query and results are kept in the store
-    navigate('/');
+    // Back to the search (its query and results are kept in the store). The login page is replaced in the history,
+    // so the browser's Back button does not return to the form
+    navigate('/', { replace: true });
   };
 
   return { email, error, isPending, currentEmail, handleChange, handleSubmit };
