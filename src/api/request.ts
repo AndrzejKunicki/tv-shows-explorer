@@ -1,3 +1,5 @@
+import { clearToken, getToken } from './token';
+
 /**
  * Our backend (see `server/`). Locally it is empty: the client calls /api/... and Vite proxies it to the
  * local server; the production build gets the server address from `VITE_API_URL`.
@@ -5,20 +7,54 @@
 const API_URL = import.meta.env.VITE_API_URL ?? '';
 
 interface RequestOptions {
-  method?: 'GET' | 'PUT' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
+  /** Sent as JSON. */
+  body?: unknown;
   signal?: AbortSignal;
+}
+
+/** A failed answer of our backend: the server's message and the HTTP status. */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
 }
 
 /** Whether a request was aborted on purpose (a newer request replaced it): this is not a failure. */
 export const isAbortError = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
 
-/** Calls the backend and returns the JSON body; throws with the server's error message on failure. */
-export const request = async <T>(path: string, { method = 'GET', signal }: RequestOptions = {}): Promise<T> => {
-  const response = await fetch(`${API_URL}${path}`, { method, signal });
+/** Whether the server has no live session for us (never logged in, logged out, or it restarted). */
+export const isUnauthorized = (error: unknown) => error instanceof ApiError && error.status === 401;
+
+/**
+ * Calls the backend and returns the JSON body; throws `ApiError` with the server's message on failure.
+ * Sends the session token when there is one.
+ */
+export const request = async <T>(path: string, { method = 'GET', body, signal }: RequestOptions = {}): Promise<T> => {
+  const token = getToken();
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  const json = body === undefined ? undefined : JSON.stringify(body);
+  const response = await fetch(`${API_URL}${path}`, { method, headers, body: json, signal });
 
   if (!response.ok) {
-    const body: { error?: string } = await response.json().catch(() => ({}));
-    throw new Error(body.error ?? `API error: ${response.status}`);
+    // The server has forgotten this session, so the saved token is of no use. Only when it is still the token
+    // of this request: an old answer must not undo a newer login
+    if (response.status === 401 && getToken() === token) {
+      clearToken();
+    }
+    const error: { error?: string } = await response.json().catch(() => ({}));
+    throw new ApiError(error.error ?? `API error: ${response.status}`, response.status);
   }
 
   // 204 No Content (e.g. after DELETE) has no body

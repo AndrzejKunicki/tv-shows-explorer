@@ -6,22 +6,22 @@ interface FavoriteEntry {
   addedAt: number;
 }
 
-/** Favorite shows in server memory, one list for the whole server, keyed by show id. */
-const favorite: Record<number, FavoriteEntry> = {};
+/** Favorite shows in server memory: a list per user (keyed by email), each keyed by show id. */
+const favorite: Record<string, Record<number, FavoriteEntry>> = {};
 
 /** Favorites as a small database: named reads and writes, no rules (see the favorites tasks). */
 export const favoriteStorage = {
-  list: (): FavoriteEntry[] => Object.values(favorite),
-  find: (id: number): FavoriteEntry | undefined => favorite[id],
-  save: (show: Show, addedAt: number) => {
-    favorite[show.id] = { show, addedAt };
+  list: (email: string): FavoriteEntry[] => Object.values(favorite[email] ?? {}),
+  find: (email: string, id: number): FavoriteEntry | undefined => favorite[email]?.[id],
+  save: (email: string, show: Show, addedAt: number) => {
+    favorite[email] = { ...favorite[email], [show.id]: { show, addedAt } };
   },
-  remove: (id: number) => {
-    delete favorite[id];
+  remove: (email: string, id: number) => {
+    delete favorite[email]?.[id];
   },
   clear: () => {
-    for (const id of Object.keys(favorite)) {
-      delete favorite[Number(id)];
+    for (const email of Object.keys(favorite)) {
+      delete favorite[email];
     }
   },
 };

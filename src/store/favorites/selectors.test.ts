@@ -6,7 +6,7 @@ import { selectFavoriteCount, selectFavorites, selectIsFavorite } from './select
 const rootState = (favorites: FavoritesState): RootState => ({ ...createStore().getState(), favorites });
 
 describe('favorites selectors', () => {
-  const state = rootState({ items: [makeShow(1, []), makeShow(2, [])] });
+  const state = rootState({ items: [makeShow(1, []), makeShow(2, [])], status: 'loaded' });
 
   it('return the favorites and their number', () => {
     expect(selectFavorites(state)).toEqual([makeShow(1, []), makeShow(2, [])]);

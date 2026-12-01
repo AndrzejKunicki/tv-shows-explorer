@@ -1,6 +1,8 @@
 import { addFavorite, removeFavorite } from '@src/api/favoritesApi';
+import { isUnauthorized } from '@src/api/request';
 import type { Show } from '@src/api/types';
 import { favoritesStore } from '@src/store/favorites/favoritesStore';
+import { endSession, SESSION_ENDED } from '@src/tasks/endSession';
 import type { TaskResult } from '@src/tasks/types';
 
 /**
@@ -37,6 +39,13 @@ export const toggleFavorite = async (
 
     return { data: isFavorite };
   } catch (error) {
+    // The server has no session for us any more (e.g. it restarted): the user is a guest now
+    if (isUnauthorized(error)) {
+      endSession();
+
+      return { error: SESSION_ENDED };
+    }
+
     const message = error instanceof Error ? error.message : 'Unknown error';
 
     return { error: message };

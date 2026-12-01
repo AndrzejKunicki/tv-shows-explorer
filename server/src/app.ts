@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { authRouter } from '#src/routes/auth.ts';
 import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
 import { showsRouter } from '#src/routes/shows.ts';
@@ -17,12 +18,14 @@ export const createApp = () => {
 
   // In production only the client domain (GitHub Pages) may call the API; locally any origin
   app.use(cors({ origin: process.env.CORS_ORIGIN ?? true }));
+  app.use(express.json());
 
   app.get('/api/health', (_request, response) => {
     response.json({ status: 'ok' });
   });
   app.use('/api/shows', showsRouter);
   app.use('/api/discover', discoverRouter);
+  app.use('/api/auth', authRouter);
   app.use('/api/favorites', favoritesRouter);
   app.use(handleError);
 

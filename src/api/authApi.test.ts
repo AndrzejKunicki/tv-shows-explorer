@@ -1,0 +1,40 @@
+import { fetchCurrentUser, hasSavedSession, requestLogin, requestLogout } from './authApi';
+import { request } from './request';
+import { clearToken, getToken, saveToken } from './token';
+
+vi.mock('./request', () => ({ request: vi.fn() }));
+const requestMock = vi.mocked(request);
+
+describe('auth api', () => {
+  beforeEach(() => {
+    requestMock.mockReset();
+    clearToken();
+  });
+
+  it('requestLogin keeps the token and returns only the email', async () => {
+    requestMock.mockResolvedValue({ token: 't1', email: 'ann@x.io' });
+
+    const user = await requestLogin('Ann@x.io');
+
+    expect(requestMock).toHaveBeenCalledWith('/api/auth/login', { method: 'POST', body: { email: 'Ann@x.io' } });
+    expect(user).toEqual({ email: 'ann@x.io' });
+    expect(getToken()).toBe('t1');
+    expect(hasSavedSession()).toBe(true);
+  });
+
+  it('fetchCurrentUser asks the server whose session it is', async () => {
+    requestMock.mockResolvedValue({ email: 'ann@x.io' });
+
+    expect(await fetchCurrentUser()).toEqual({ email: 'ann@x.io' });
+    expect(requestMock).toHaveBeenCalledWith('/api/auth/me');
+  });
+
+  it('requestLogout forgets the token even when the server cannot be reached', async () => {
+    saveToken('t1');
+    requestMock.mockRejectedValue(new Error('offline'));
+
+    await expect(requestLogout()).rejects.toThrow('offline');
+    expect(requestMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
+    expect(hasSavedSession()).toBe(false);
+  });
+});

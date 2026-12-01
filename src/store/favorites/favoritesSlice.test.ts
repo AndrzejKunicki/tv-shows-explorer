@@ -7,6 +7,6 @@ describe('favoritesSlice', () => {
   });
 
   it('writes the given list as it is', () => {
-    expect(favoritesReducer(initialState, favoritesSet({ items: [makeShow(1, [])] }))).toEqual({ items: [makeShow(1, [])] });
+    expect(favoritesReducer(initialState, favoritesSet({ items: [makeShow(1, [])] }))).toEqual({ items: [makeShow(1, [])], status: 'idle' });
   });
 });

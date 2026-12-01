@@ -3,6 +3,7 @@ import { initialState as favoritesInitialState } from './favorites/favoritesSlic
 import { initialState as showsInitialState, showsSet } from './shows/showsSlice';
 import { createStore, store } from './store';
 import { initialState as toastsInitialState } from './toasts/toastsSlice';
+import { initialState as userInitialState } from './user/userSlice';
 
 describe('store', () => {
   it('createStore combines all slices', () => {
@@ -13,6 +14,7 @@ describe('store', () => {
       discover: discoverInitialState,
       favorites: favoritesInitialState,
       toasts: toastsInitialState,
+      user: userInitialState,
     });
   });
 

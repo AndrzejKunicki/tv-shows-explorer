@@ -19,7 +19,7 @@ describe('favoritesStore', () => {
   it('writes the favorites and reads them back', () => {
     favoritesStore.set({ items: [makeShow(1, [])] });
 
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])] });
+    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'idle' });
     expect(favoritesStore.get().items).toEqual([makeShow(1, [])]);
   });
 });

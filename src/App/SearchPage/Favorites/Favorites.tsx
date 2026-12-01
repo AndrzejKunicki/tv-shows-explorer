@@ -4,7 +4,7 @@ import { usePresenter } from './logic/usePresenter';
 
 /** Button with the number of favorites in the corner; it opens the list. */
 export const Favorites = () => {
-  const { count, isOpen, loadStatus, buttonRef, buttonLabel, handleToggle, handleClose } = usePresenter();
+  const { count, isOpen, buttonRef, buttonLabel, handleToggle, handleClose } = usePresenter();
 
   return (
     <>
@@ -24,7 +24,7 @@ export const Favorites = () => {
         <span className={styles.label}>Favorites</span>
         <span className={styles.count}>{count}</span>
       </button>
-      {isOpen && <FavoritesPanel loadStatus={loadStatus} onClose={handleClose} />}
+      {isOpen && <FavoritesPanel onClose={handleClose} />}
     </>
   );
 };

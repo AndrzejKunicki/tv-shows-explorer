@@ -3,112 +3,27 @@ import { favoritesSet } from '@src/store/favorites/favoritesSlice';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
-import { showToast } from './tasks/showToast';
-import { toggleFavorite } from './tasks/toggleFavorite';
-import { flyToFavorites } from './flyToFavorites';
+import { useFavoriteClick } from './useFavoriteClick';
 import { usePresenter } from './usePresenter';
 
-vi.mock('./tasks/showToast', () => ({ showToast: vi.fn() }));
-vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
-vi.mock('./flyToFavorites', () => ({ flyToFavorites: vi.fn().mockResolvedValue(undefined) }));
-const toggleFavoriteMock = vi.mocked(toggleFavorite);
+vi.mock('./useFavoriteClick', () => ({ useFavoriteClick: vi.fn() }));
 
 const show = { ...makeShow(1, []), name: 'Lost' };
-
-/** Like the real task after a confirmed add: waits for the given step, then answers. */
-const addConfirmed = () =>
-  toggleFavoriteMock.mockImplementation(async (_show, waitBeforeAdding) => {
-    await waitBeforeAdding?.();
-
-    return { data: true };
-  });
+const click = { isPending: false, isFilling: true, buttonRef: { current: null }, handleClick: vi.fn() };
 
 describe('FavoriteStar usePresenter', () => {
-  beforeEach(() => {
-    toggleFavoriteMock.mockReset();
-    vi.mocked(showToast).mockReset();
-    vi.mocked(flyToFavorites).mockReset().mockResolvedValue(undefined);
-  });
-
-  it('shows whether the show is a favorite', () => {
+  it('shows whether the show is a favorite, with the click of this star', () => {
+    vi.mocked(useFavoriteClick).mockReturnValue(click);
     const store = createStore();
-
     const { result } = renderHookWithStore(() => usePresenter({ show }), store);
 
-    expect(result.current).toMatchObject({ isFavorite: false, label: 'Add Lost to favorites' });
+    expect(result.current).toEqual({ isFavorite: false, label: 'Add Lost to favorites', ...click });
+    expect(useFavoriteClick).toHaveBeenCalledWith(show);
 
     act(() => {
-      store.dispatch(favoritesSet({ items: [show] }));
+      store.dispatch(favoritesSet({ items: [show], status: 'loaded' }));
     });
 
     expect(result.current).toMatchObject({ isFavorite: true, label: 'Remove Lost from favorites' });
-  });
-
-  it('gives the task the flight of this star, and shows the toast only after it', async () => {
-    addConfirmed();
-    let toastsWhileFlying = -1;
-    const { result } = renderHookWithStore(() => usePresenter({ show }));
-    const button = document.createElement('button');
-    result.current.buttonRef.current = button;
-    vi.mocked(flyToFavorites).mockImplementationOnce(async () => {
-      toastsWhileFlying = vi.mocked(showToast).mock.calls.length;
-    });
-
-    await act(() => result.current.handleClick());
-
-    expect(toggleFavoriteMock).toHaveBeenCalledWith(show, expect.any(Function));
-    expect(flyToFavorites).toHaveBeenCalledWith(button);
-    expect(toastsWhileFlying).toBe(0);
-    expect(showToast).toHaveBeenCalledWith('"Lost" added to favorites', 'success');
-  });
-
-  it('shows a removal toast', async () => {
-    toggleFavoriteMock.mockResolvedValue({ data: false });
-    const { result } = renderHookWithStore(() => usePresenter({ show }));
-
-    await act(() => result.current.handleClick());
-
-    expect(showToast).toHaveBeenCalledWith('"Lost" removed from favorites', 'success');
-  });
-
-  it('shows an error toast when the server fails', async () => {
-    toggleFavoriteMock.mockResolvedValue({ error: 'API error: 502' });
-    const { result } = renderHookWithStore(() => usePresenter({ show }));
-
-    await act(() => result.current.handleClick());
-
-    expect(showToast).toHaveBeenCalledWith('Could not update favorites: API error: 502', 'error');
-  });
-
-  it('ignores clicks while the server answers and during the flight', async () => {
-    let answer = () => {};
-    let land = () => {};
-    const serverAnswer = new Promise<void>((resolve) => (answer = resolve));
-    toggleFavoriteMock.mockImplementation(async (_show, waitBeforeAdding) => {
-      await serverAnswer;
-      await waitBeforeAdding?.();
-
-      return { data: true };
-    });
-    vi.mocked(flyToFavorites).mockReturnValueOnce(new Promise<void>((resolve) => (land = resolve)));
-    const { result } = renderHookWithStore(() => usePresenter({ show }));
-
-    let click = Promise.resolve();
-    act(() => {
-      click = result.current.handleClick();
-    });
-    await act(() => result.current.handleClick());
-    await act(async () => answer());
-    await act(() => result.current.handleClick());
-
-    expect(result.current).toMatchObject({ isPending: true, isFilling: true });
-    expect(toggleFavoriteMock).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      land();
-      await click;
-    });
-
-    expect(result.current).toMatchObject({ isPending: false, isFilling: false });
   });
 });

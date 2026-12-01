@@ -9,6 +9,7 @@ import styles from './SearchPage.module.css';
 import { ShowList } from './ShowList/ShowList';
 import { ShowReel } from './ShowReel/ShowReel';
 import { SortSelect } from './SortSelect/SortSelect';
+import { UserBadge } from './UserBadge/UserBadge';
 import { usePresenter } from './logic/usePresenter';
 
 export const SearchPage = () => {
@@ -16,6 +17,7 @@ export const SearchPage = () => {
 
   return (
     <section className={styles.page}>
+      <UserBadge />
       <Favorites />
       <ShowReel />
       <Hero />
