@@ -3,6 +3,7 @@ import { SearchPage } from './SearchPage';
 import { usePresenter } from './logic/usePresenter';
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
+vi.mock('./UserBadge/UserBadge', () => ({ UserBadge: () => <div>UserBadge</div> }));
 vi.mock('./Favorites/Favorites', () => ({ Favorites: () => <div>Favorites</div> }));
 vi.mock('./ShowReel/ShowReel', () => ({ ShowReel: () => <div>ShowReel</div> }));
 vi.mock('./Hero/Hero', () => ({ Hero: () => <div>Hero</div> }));
@@ -22,7 +23,7 @@ describe('SearchPage', () => {
     usePresenterMock.mockReturnValue(presenter);
     const { container } = render(<SearchPage />);
 
-    expect(container.textContent).toBe('FavoritesShowReelHeroSearchBarPopularToday');
+    expect(container.textContent).toBe('UserBadgeFavoritesShowReelHeroSearchBarPopularToday');
   });
 
   it('renders the results with their toolbar', () => {

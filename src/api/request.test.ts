@@ -1,4 +1,5 @@
-import { isAbortError, request } from './request';
+import { ApiError, isAbortError, isUnauthorized, request } from './request';
+import { clearToken, getToken, saveToken } from './token';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -10,6 +11,7 @@ describe('request', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    clearToken();
   });
 
   it('sends a GET by default and returns the JSON body', async () => {
@@ -18,7 +20,7 @@ describe('request', () => {
 
     const body = await request('/api/health', { signal });
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/health', { method: 'GET', signal });
+    expect(fetchMock).toHaveBeenCalledWith('/api/health', { method: 'GET', headers: {}, body: undefined, signal });
     expect(body).toEqual({ status: 'ok' });
   });
 
@@ -27,14 +29,17 @@ describe('request', () => {
 
     const body = await request('/api/favorites/1', { method: 'DELETE' });
 
-    expect(fetchMock).toHaveBeenCalledWith('/api/favorites/1', { method: 'DELETE', signal: undefined });
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'DELETE' });
     expect(body).toBeUndefined();
   });
 
   it('throws the error message sent by the server', async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: 'Show 9 was not found' }), { status: 404 }));
 
-    await expect(request('/api/favorites/9', { method: 'PUT' })).rejects.toThrow('Show 9 was not found');
+    const failure = request('/api/favorites/9', { method: 'PUT' });
+
+    await expect(failure).rejects.toThrow('Show 9 was not found');
+    await expect(failure).rejects.toMatchObject({ status: 404 });
   });
 
   it('throws the status when the error has no message', async () => {
@@ -46,5 +51,45 @@ describe('request', () => {
   it('tells an aborted request from a failure', () => {
     expect(isAbortError(new DOMException('Aborted', 'AbortError'))).toBe(true);
     expect(isAbortError(new Error('API error: 502'))).toBe(false);
+  });
+
+  it('sends the session token and a JSON body', async () => {
+    saveToken('t1');
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ email: 'a@x.io' })));
+
+    await request('/api/auth/login', { method: 'POST', body: { email: 'a@x.io' } });
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      method: 'POST',
+      headers: { Authorization: 'Bearer t1', 'Content-Type': 'application/json' },
+      body: '{"email":"a@x.io"}',
+    });
+  });
+
+  it('forgets the saved token on 401, unless a newer login replaced it meanwhile', async () => {
+    saveToken('old');
+    fetchMock.mockResolvedValue(new Response('{}', { status: 401 }));
+
+    await expect(request('/api/favorites')).rejects.toSatisfy(isUnauthorized);
+    expect(getToken()).toBeNull();
+
+    saveToken('old');
+    fetchMock.mockImplementation(async () => {
+      saveToken('new');
+
+      return new Response('{}', { status: 401 });
+    });
+
+    await expect(request('/api/favorites')).rejects.toBeInstanceOf(ApiError);
+    expect(getToken()).toBe('new');
+  });
+
+  it('sends a given token instead of the saved one', async () => {
+    saveToken('new');
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await request('/api/auth/logout', { method: 'POST', token: 'old' });
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ headers: { Authorization: 'Bearer old' } });
   });
 });

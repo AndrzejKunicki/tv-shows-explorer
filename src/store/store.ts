@@ -3,10 +3,17 @@ import { discoverReducer } from './discover/discoverSlice';
 import { favoritesReducer } from './favorites/favoritesSlice';
 import { showsReducer } from './shows/showsSlice';
 import { toastsReducer } from './toasts/toastsSlice';
+import { userReducer } from './user/userSlice';
 
 export const createStore = () =>
   configureStore({
-    reducer: { shows: showsReducer, discover: discoverReducer, favorites: favoritesReducer, toasts: toastsReducer },
+    reducer: {
+      shows: showsReducer,
+      discover: discoverReducer,
+      favorites: favoritesReducer,
+      toasts: toastsReducer,
+      user: userReducer,
+    },
   });
 
 export const store = createStore();

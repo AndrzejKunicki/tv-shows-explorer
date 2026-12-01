@@ -1,15 +1,18 @@
 import { addFavorite, removeFavorite } from '@src/api/favoritesApi';
+import { ApiError } from '@src/api/request';
 import type { Show } from '@src/api/types';
 import { favoritesStore } from '@src/store/favorites/favoritesStore';
 import { makeShow } from '@src/store/shows/testShows';
+import { endSession, SESSION_ENDED } from '@src/tasks/endSession';
 import { toggleFavorite } from './toggleFavorite';
 
 vi.mock('@src/api/favoritesApi', () => ({ addFavorite: vi.fn(), removeFavorite: vi.fn() }));
+vi.mock('@src/tasks/endSession', () => ({ SESSION_ENDED: 'session-ended', endSession: vi.fn() }));
 vi.mock('@src/store/favorites/favoritesStore', () => ({ favoritesStore: { get: vi.fn(), set: vi.fn() } }));
 const store = vi.mocked(favoritesStore);
 const show = makeShow(7, []);
 const other = makeShow(1, []);
-const favorites = (items: Show[]) => ({ items });
+const favorites = (items: Show[]) => ({ items, status: 'loaded' as const });
 
 describe('toggleFavorite', () => {
   beforeEach(() => {
@@ -83,6 +86,17 @@ describe('toggleFavorite', () => {
     const result = await toggleFavorite(show);
 
     expect(result).toEqual({ error: 'API error: 502' });
+    expect(store.set).not.toHaveBeenCalled();
+  });
+
+  it('ends the session when the server has none', async () => {
+    store.get.mockReturnValue(favorites([]));
+    vi.mocked(addFavorite).mockRejectedValue(new ApiError('Log in to continue', 401));
+
+    const result = await toggleFavorite(show);
+
+    expect(result).toEqual({ error: SESSION_ENDED });
+    expect(endSession).toHaveBeenCalledTimes(1);
     expect(store.set).not.toHaveBeenCalled();
   });
 });

@@ -1,18 +1,42 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { App } from './App';
+import { usePresenter } from './logic/usePresenter';
 
+vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 vi.mock('./SearchPage/SearchPage', () => ({ SearchPage: () => <p>search page</p> }));
+vi.mock('./LoginPage/LoginPage', () => ({ LoginPage: () => <p>login page</p> }));
 vi.mock('./Toaster/Toaster', () => ({ Toaster: () => <div>toaster</div> }));
 
+const renderAt = (path: string) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  );
+
 describe('App', () => {
-  it('renders the search page inside the main landmark', () => {
-    render(<App />);
+  it('shows the search page at / inside the main landmark, and runs its presenter', () => {
+    renderAt('/');
+
+    expect(screen.getByRole('main').textContent).toBe('search page');
+    expect(usePresenter).toHaveBeenCalled();
+  });
+
+  it('shows the login page at /login', () => {
+    renderAt('/login');
+
+    expect(screen.getByRole('main').textContent).toBe('login page');
+  });
+
+  it('sends an unknown address to the search page', () => {
+    renderAt('/nothing-here');
 
     expect(screen.getByRole('main').textContent).toBe('search page');
   });
 
   it('renders the toaster outside the main landmark', () => {
-    render(<App />);
+    renderAt('/');
 
     expect(screen.getByText('toaster').closest('main')).toBeNull();
   });

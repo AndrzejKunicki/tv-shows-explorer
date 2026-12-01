@@ -1,10 +1,11 @@
+import { Link } from 'react-router';
 import { FavoriteItem } from './FavoriteItem/FavoriteItem';
 import styles from './FavoritesPanel.module.css';
 import { type FavoritesPanelProps, usePresenter } from './logic/usePresenter';
 
 /** Side panel with the list of favorite shows. */
-export const FavoritesPanel = ({ loadStatus, onClose }: FavoritesPanelProps) => {
-  const { shows, message, closeRef } = usePresenter(loadStatus);
+export const FavoritesPanel = ({ onClose }: FavoritesPanelProps) => {
+  const { shows, message, isGuest, closeRef } = usePresenter();
 
   return (
     <>
@@ -23,6 +24,11 @@ export const FavoritesPanel = ({ loadStatus, onClose }: FavoritesPanelProps) => 
           </button>
         </header>
         {message && <p className={styles.message}>{message}</p>}
+        {isGuest && (
+          <Link to="/login" className={styles.login}>
+            Log in
+          </Link>
+        )}
         <ul className={styles.list}>
           {shows.map((show) => (
             <li key={show.id}>

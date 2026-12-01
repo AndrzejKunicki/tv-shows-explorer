@@ -24,8 +24,8 @@ server/src/
   index.ts          — точка входа: порт из PORT, запуск app
   app.ts            — сборка Express: CORS, роуты, обработчик ошибок
   routes/           — HTTP: читают и проверяют параметры, вызывают задачу, отдают JSON
-  tasks/            — сценарии (findShowsPage, getAiringToday, getHiddenGems, addFavorite, getCached, …)
-  storage/          — данные в памяти как база: get/set без правил (cache.ts, favorite.ts)
+  tasks/            — сценарии (findShowsPage, getAiringToday, addFavorite, login, findSessionUser, getCached, …)
+  storage/          — данные в памяти как база: get/set без правил (cache.ts, favorite.ts, token.ts)
   api/              — клиент TVmaze (fetch) и типы
 ```
 
@@ -46,10 +46,25 @@ server/src/
 - Ключ — смысл запроса (`search:<фраза в нижнем регистре>`, `index:<page>`, `schedule:<country>`, `show:<id>`),
   поэтому фильтр, сортировка и страницы одного поиска не вызывают новых запросов к TVmaze.
 
+## Авторизация
+
+- Вход только по email, без пароля и регистрации (так сформулирована задача). Задача `login` нормализует email
+  (`trim`, нижний регистр: `A@x.io` и `a@x.io` — один пользователь), проверяет его простым шаблоном
+  и создаёт сессию: случайный токен (`randomUUID`) → email.
+- Сессии — обычный объект `const session = {}` в `storage/token.ts`; живут до перезапуска процесса.
+  После перезапуска все токены недействительны: клиент получает `401` и заканчивает сессию у себя.
+- API: `POST /api/auth/login { email }` → `{ token, email }` (`400` для неверного email),
+  `GET /api/auth/me` → `{ email }` (`401` без сессии), `POST /api/auth/logout` → `204` (идемпотентен).
+- Токен приходит в заголовке `Authorization: Bearer <token>`. Middleware `routes/requireUser.ts` находит
+  пользователя через задачу `findSessionUser`, кладёт email в `response.locals.email` или отвечает `401`.
+  Задачи об HTTP не знают: получают email параметром.
+
 ## Избранное
 
-- Обычный объект `const favorite = {}` в `storage/favorite.ts` (ключ — id шоу), одно на весь сервер,
-  живёт до перезапуска процесса.
+- Обычный объект `const favorite = {}` в `storage/favorite.ts`: список для каждого пользователя
+  (ключ — email, внутри — id шоу). Живёт до перезапуска процесса; после повторного входа под тем же email
+  пользователь видит свой прежний список.
+- Все роуты избранного требуют сессию (`requireUser`, `401` без неё).
 - API: `GET /api/favorites` (новые первыми), `PUT /api/favorites/:id` (ответ — шоу), `DELETE /api/favorites/:id`
   (`204`). `PUT` и `DELETE` идемпотентны.
 - Клиент присылает только id: данные шоу сервер берёт у TVmaze сам (через кэш), поэтому сохранить выдуманные
@@ -67,7 +82,9 @@ server/src/
   Исключения из «у каждого файла свой тест»: `index.ts` и хелперы `test*.ts` (`testServer.ts`, `api/testShows.ts`).
 - Роуты тестируем через `request()` из `testServer.ts` (настоящий HTTP на свободном порту) с замоканными задачами.
 - Задачи — с замоканным `api/tvmaze.ts` (или замоканными задачами нижнего уровня) и очищенным storage
-  (`cacheStorage.clear()`, `favoriteStorage.clear()`) в `beforeEach`.
+  (`cacheStorage.clear()`, `favoriteStorage.clear()`, `tokenStorage.clear()`) в `beforeEach`.
+- Роуты с сессией: в `beforeEach` сохраняем токен (`tokenStorage.save('t1', 'ann@x.io')`) и шлём
+  `Authorization: Bearer t1`.
 
 ## Деплой
 
