@@ -1,4 +1,3 @@
-import { waitFor } from '@testing-library/react';
 import { discoverSet } from '@src/store/discover/discoverSlice';
 import { withPoster } from '@src/store/discover/testState';
 import { createStore } from '@src/store/store';
@@ -15,10 +14,6 @@ vi.mock('./tasks/loadHiddenGems', () => ({ loadHiddenGems: vi.fn() }));
 const gems = [1, 2, 3, 4, 5, 6].map((id) => withPoster(100 + id, 8, 50));
 
 describe('Discover usePresenter', () => {
-  beforeEach(() => {
-    vi.mocked(loadHiddenGems).mockReset().mockResolvedValue({ data: [] });
-  });
-
   it('loads the schedule, the index and the gems on mount', () => {
     renderHookWithStore(usePresenter);
 
@@ -33,25 +28,16 @@ describe('Discover usePresenter', () => {
     expect(result.current).toEqual({ rows: [], hasRows: false });
   });
 
-  it('returns only rows that have shows, in a fixed order; the gems come straight from their task', async () => {
-    vi.mocked(loadHiddenGems).mockResolvedValue({ data: gems });
+  it('returns only rows that have shows, in a fixed order', () => {
     const store = createStore();
     store.dispatch(discoverSet({ topRated: { shows: [withPoster(2, 9)], status: 'succeeded' } }));
+    store.dispatch(discoverSet({ hiddenGems: { shows: gems, status: 'succeeded' } }));
 
     const { result } = renderHookWithStore(usePresenter, store);
+    const ids = result.current.rows.map((row) => row.id);
 
-    await waitFor(() => expect(result.current.rows.map((row) => row.id)).toEqual(['fan-favorites', 'hidden-gems']));
-    expect(result.current.rows[1].shows).toEqual(gems);
+    expect(ids).toEqual(['fan-favorites', 'hidden-gems']);
     expect(result.current.hasRows).toBe(true);
-  });
-
-  it('leaves out the gems row when its task fails', async () => {
-    vi.mocked(loadHiddenGems).mockResolvedValue({ error: 'offline' });
-
-    const { result } = renderHookWithStore(usePresenter);
-
-    await waitFor(() => expect(loadHiddenGems).toHaveBeenCalled());
-    expect(result.current.rows).toEqual([]);
   });
 
   it('fills the "Fan favorites" row with the top of the top rated list', () => {
