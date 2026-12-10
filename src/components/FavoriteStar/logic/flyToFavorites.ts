@@ -1,3 +1,5 @@
+import { prefersReducedMotion } from '@src/lib/reduced-motion';
+
 /** The element the star flies to (the favorites counter); marked in its view with this attribute. */
 export const FAVORITES_TARGET_SELECTOR = '[data-favorites-target]';
 /** The star icon inside the counter; it grows when the flying star lands. */
@@ -35,7 +37,7 @@ const createFlyingStar = (rect: DOMRect) => {
  */
 export const flyToFavorites = async (from: HTMLElement | null): Promise<void> => {
   const target = document.querySelector<HTMLElement>(FAVORITES_TARGET_SELECTOR);
-  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  const reduceMotion = prefersReducedMotion();
   if (!from || !target || reduceMotion || typeof from.animate !== 'function') {
     return;
   }

@@ -1,5 +1,5 @@
 import type { Show } from '@src/api/types';
-import { stripHtml } from './stripHtml';
+import { getTextFromHtml } from '@src/lib/html-text';
 
 export interface ShowCardProps {
   show: Show;
@@ -23,7 +23,7 @@ export const usePresenter = ({ show }: ShowCardProps): ShowCardPresenter => {
   const imageUrl = show.image?.medium ?? null;
   const meta = [year, show.language].filter(Boolean).join(' · ');
   const genres = show.genres.join(', ');
-  const summary = show.summary ? stripHtml(show.summary) : null;
+  const summary = show.summary ? getTextFromHtml(show.summary) : null;
 
   return { name, url, imageUrl, rating, meta, genres, summary };
 };
