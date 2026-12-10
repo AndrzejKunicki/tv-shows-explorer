@@ -1,14 +1,47 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
+  "plugins": [
+    "react",
+    "typescript",
+    "oxc"
+  ],
   "rules": {
     "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }],
-    "max-lines": ["error", { "max": 120 }],
-    "curly": ["error", "all"],
+    "react/only-export-components": [
+      "warn",
+      {
+        "allowConstantExport": true
+      }
+    ],
+    "max-lines": [
+      "error",
+      {
+        "max": 120
+      }
+    ],
+    "curly": [
+      "error",
+      "all"
+    ],
     "no-restricted-imports": [
       "error",
-      { "patterns": [{ "group": ["../**"], "message": "Use the @src/... alias instead of ../" }] }
+      {
+        "patterns": [
+          {
+            "group": [
+              "../**"
+            ],
+            "message": "Use the @src/... alias instead of ../"
+          },
+          {
+            "group": [
+              "@src/lib/*/core/**",
+              "@src/lib/*/adapters/**"
+            ],
+            "message": "Import a lib module only through its entry point: @src/lib/<module>"
+          }
+        ]
+      }
     ],
     "no-unused-vars": [
       "error",
@@ -23,29 +56,59 @@
     ],
     "no-restricted-globals": [
       "error",
-      { "name": "describe", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "it", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "test", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "expect", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "vi", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "beforeEach", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "afterEach", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "beforeAll", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" },
-      { "name": "afterAll", "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))" }
+      {
+        "name": "describe",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "it",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "test",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "expect",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "vi",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "beforeEach",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "afterEach",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "beforeAll",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "afterAll",
+        "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      }
     ]
   },
   "overrides": [
     {
-      "files": ["src/**/*.tsx"],
+      "files": [
+        "src/lib/**"
+      ],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
-              { "group": ["../**"], "message": "Use the @src/... alias instead of ../" },
               {
-                "group": ["@src/api/**", "@src/store/**", "@src/tasks/**"],
-                "message": "A view gets ready values and prop types from its presenter (./logic/usePresenter), not from api, store or tasks"
+                "group": [
+                  "../**"
+                ],
+                "message": "Use the @src/... alias instead of ../"
               }
             ]
           }
@@ -53,13 +116,63 @@
       }
     },
     {
-      "files": ["src/main.tsx", "src/**/*.test.tsx", "src/**/test*.tsx"],
+      "files": [
+        "src/**/*.tsx"
+      ],
       "rules": {
-        "no-restricted-imports": ["error", { "patterns": [{ "group": ["../**"], "message": "Use the @src/... alias instead of ../" }] }]
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "../**"
+                ],
+                "message": "Use the @src/... alias instead of ../"
+              },
+              {
+                "group": [
+                  "@src/api/**",
+                  "@src/store/**",
+                  "@src/tasks/**",
+                  "@src/lib/**"
+                ],
+                "message": "A view gets ready values and prop types from its presenter (./logic/usePresenter), not from api, store, tasks or lib"
+              }
+            ]
+          }
+        ]
       }
     },
     {
-      "files": ["**/*.test.ts", "**/*.test.tsx", "**/test*.ts", "**/test*.tsx"],
+      "files": [
+        "src/main.tsx",
+        "src/**/*.test.tsx",
+        "src/**/test*.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "../**"
+                ],
+                "message": "Use the @src/... alias instead of ../"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/test*.ts",
+        "**/test*.tsx"
+      ],
       "rules": {
         "no-restricted-globals": "off"
       }
