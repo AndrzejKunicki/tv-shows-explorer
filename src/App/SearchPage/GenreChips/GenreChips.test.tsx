@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { GenreChips } from './GenreChips';
 import { usePresenter } from './logic/usePresenter';
 

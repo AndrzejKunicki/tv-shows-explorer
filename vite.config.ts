@@ -25,6 +25,8 @@ export default defineConfig({
           environment: 'jsdom',
           // describe/it/expect/vi/beforeEach/afterEach without imports; Testing Library then cleans up by itself
           globals: true,
+          // render, screen, fireEvent, act, renderHook, waitFor, within without imports too
+          setupFiles: ['./src/testGlobals.ts'],
         },
       },
       {

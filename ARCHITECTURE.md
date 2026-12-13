@@ -115,18 +115,18 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
       await removeFavorite(show.id);
       const items = favoritesStore.get().items.filter((favorite) => favorite.id !== show.id);
       favoritesStore.set({ items });
-    } else {
-      const saved = await addFavorite(show.id);
-      await waitBeforeAdding();
-      // Та же звёздочка может быть в двух рядах: пока ждали, другая уже могла добавить сериал
-      if (!hasShow(saved.id)) {
-        favoritesStore.set({ items: [saved, ...favoritesStore.get().items] });
-      }
+
+      return { data: false };
     }
 
-    const isFavorite = !wasFavorite;
+    const saved = await addFavorite(show.id);
+    await waitBeforeAdding();
+    // Та же звёздочка может быть в двух рядах: пока ждали, другая уже могла добавить сериал
+    if (!hasShow(saved.id)) {
+      favoritesStore.set({ items: [saved, ...favoritesStore.get().items] });
+    }
 
-    return { data: isFavorite };
+    return { data: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
 
@@ -356,7 +356,10 @@ src/lib/<module>/            ← один модуль на одну внешн�
 - Тесты: `FileName.test.ts(x)` рядом с тестируемым файлом; расширение теста совпадает с расширением файла.
 - `describe`, `it`, `expect`, `vi`, `beforeEach`, `afterEach` — глобальные (`globals: true` в `vite.config.ts`,
   типы `vitest/globals` только в `tsconfig.test.json`): из `vitest` их не импортируем, только типы
-  (`import type { Mock } from 'vitest'`). Вне `*.test.ts(x)` они недоступны (см. `code-style.md`, §6).
+  (`import type { Mock } from 'vitest'`). Вне `*.test.ts(x)` они недоступны (см. `code-style.md`, §7).
+- Testing Library тоже глобальная: `render`, `screen`, `fireEvent`, `act`, `renderHook`, `waitFor`, `within`
+  подключает `src/testGlobals.ts` (`setupFiles` проекта `client` в `vite.config.ts`); из `@testing-library/react`
+  их не импортируем. `screen` в тестах заменяет `window.screen` браузера.
   Testing Library при этом сам очищает DOM после каждого теста.
 - У каждого файла `.ts`/`.tsx` есть свой тест. Исключения: стили, файлы только с типами (`types.ts`, `*.d.ts`),
   точка входа `main.tsx`, файлы `index.ts` (точки входа только с реэкспортами, без логики — тестируются

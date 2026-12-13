@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { makeShow } from '@src/store/shows/testShows';
 import { FavoritesPanel } from './FavoritesPanel';

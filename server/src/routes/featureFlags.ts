@@ -27,11 +27,20 @@ featureFlagsRouter.get('/set', (request, response) => {
 
   if (result.ok) {
     response.json({ name: result.name, value: result.value });
-  } else if (result.error === 'forbidden') {
-    response.status(403).json({ error: 'Wrong admin key' });
-  } else if (result.error === 'unknown-flag') {
-    response.status(404).json({ error: `Unknown feature flag: ${name}` });
-  } else {
-    response.status(400).json({ error: `The value must be one of: ${result.values.join(', ')}` });
+
+    return;
   }
+  if (result.error === 'forbidden') {
+    response.status(403).json({ error: 'Wrong admin key' });
+
+    return;
+  }
+  if (result.error === 'unknown-flag') {
+    response.status(404).json({ error: `Unknown feature flag: ${name}` });
+
+    return;
+  }
+
+  const values = result.values.join(', ');
+  response.status(400).json({ error: `The value must be one of: ${values}` });
 });

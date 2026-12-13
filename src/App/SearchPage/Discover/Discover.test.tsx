@@ -1,4 +1,3 @@
-import { render, screen } from '@testing-library/react';
 import { withPoster } from '@src/store/discover/testState';
 import { Discover } from './Discover';
 import { usePresenter } from './logic/usePresenter';

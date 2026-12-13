@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { showsSet } from '@src/store/shows/showsSlice';
 import { makeResults } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';

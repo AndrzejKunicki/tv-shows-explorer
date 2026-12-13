@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet } from '@src/store/user/userSlice';

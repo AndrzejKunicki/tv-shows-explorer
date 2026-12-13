@@ -1,4 +1,3 @@
-import { act, renderHook } from '@testing-library/react';
 import { usePageVisibility } from '@src/lib/page-visibility';
 import { loadFeatureFlags } from './tasks/loadFeatureFlags';
 import { POLL_INTERVAL_MS, usePresenter } from './usePresenter';

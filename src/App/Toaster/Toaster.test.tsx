@@ -1,4 +1,3 @@
-import { render, screen } from '@testing-library/react';
 import { Toaster } from './Toaster';
 import { usePresenter } from './logic/usePresenter';
 

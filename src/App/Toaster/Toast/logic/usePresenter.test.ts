@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { renderHookWithStore } from '@src/store/testStore';
 import { hideToast } from './tasks/hideToast';
 import { ICON_PATHS, TOAST_DURATION_MS, usePresenter } from './usePresenter';

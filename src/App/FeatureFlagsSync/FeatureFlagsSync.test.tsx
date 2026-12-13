@@ -1,4 +1,3 @@
-import { render } from '@testing-library/react';
 import { FeatureFlagsSync } from './FeatureFlagsSync';
 import { usePresenter } from './logic/usePresenter';
 

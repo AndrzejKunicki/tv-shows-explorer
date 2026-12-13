@@ -91,6 +91,36 @@
       {
         "name": "afterAll",
         "message": "The Vitest API is available only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "render",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "renderHook",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "fireEvent",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "act",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "waitFor",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      },
+      {
+        "name": "within",
+        "message": "Testing Library is global only in tests (*.test.ts(x)) and test helpers (test*.ts(x))"
+      }
+    ],
+    "no-else-return": [
+      "error",
+      {
+        "allowElseIf": false
       }
     ]
   },

@@ -29,7 +29,7 @@ return shows;
 
 ## 2. `return` всегда с новой строки **(lint: `curly`)**
 
-Никаких однострочных `if (...) return ...;` — тело `if`/`else`/циклов всегда в фигурных скобках,
+Никаких однострочных `if (...) return ...;` — тело `if` и циклов всегда в фигурных скобках,
 `return` на отдельной строке. Правило `curly: all` распространяется на все инструкции, не только на `return`.
 
 ```ts
@@ -44,7 +44,37 @@ if (status === 'loading') return 'Searching…';
 
 Стрелочные функции с телом-выражением (`(a) => a + 1`) допустимы — в них нет `return`.
 
-## 3. Сначала вычисления, потом `return` готового значения
+## 3. Без `else`: только `if` с ранним выходом **(lint: `no-else-return`, остальное — code review)**
+
+`else` и `else if` не используем. Ветка, которая заканчивает работу, — `if` с `return` (или `throw`,
+`continue`) в конце; всё после него — основной путь. Выбор значения — тернарный оператор в переменной.
+
+```ts
+// ✅
+if (wasFavorite) {
+  await removeFavorite(show.id);
+
+  return { data: false };
+}
+
+await addFavorite(show.id);
+
+return { data: true };
+
+const tone = result.error === undefined ? 'success' : 'error';
+
+// ❌
+if (wasFavorite) {
+  await removeFavorite(show.id);
+} else {
+  await addFavorite(show.id);
+}
+```
+
+Линтер (`no-else-return`) ловит только `else` после `return`; `else` без `return` в первой ветке — на code review
+(в oxlint нет правила, запрещающего любой `else`).
+
+## 4. Сначала вычисления, потом `return` готового значения
 
 Все вычисления (вызовы, `.map`/`.filter`, операторы, тернарники) — в переменных до `return`.
 `return` только отдаёт готовый результат:
@@ -80,7 +110,7 @@ return {
 };
 ```
 
-## 4. Импорты через алиас `@src/...` **(lint: `no-restricted-imports`)**
+## 5. Импорты через алиас `@src/...` **(lint: `no-restricted-imports`)**
 
 - Общие каталоги (`src/store`, `src/api`, `src/components` и т. д.) импортируются через алиас:
   `@src/store/hooks`, `@src/api/types`.
@@ -102,7 +132,7 @@ import { useAppDispatch } from '../../../store/hooks';
 и `vite.config.ts` (`resolve.alias`) для Vite и Vitest.
 В `vi.mock(...)` используется тот же путь, что и в импорте.
 
-## 5. Нет неиспользуемых переменных **(lint: `no-unused-vars`, tsc: `noUnusedLocals`, `noUnusedParameters`)**
+## 6. Нет неиспользуемых переменных **(lint: `no-unused-vars`, tsc: `noUnusedLocals`, `noUnusedParameters`)**
 
 - Неиспользуемые переменные, импорты, параметры и пойманные ошибки запрещены.
 - Исключение — параметр с префиксом `_`, который нужен по сигнатуре: обработчик ошибок Express обязан иметь
@@ -110,9 +140,12 @@ import { useAppDispatch } from '../../../store/hooks';
   Такие параметры не удаляем. Для пойманной ошибки, которая не нужна, пишем `catch {` без переменной.
 - Локальные переменные с `_` не исключение: TypeScript их тоже запрещает.
 
-## 6. API Vitest — только в тестах **(lint: `no-restricted-globals`, tsc: отдельные tsconfig)**
+## 7. API Vitest и Testing Library — только в тестах **(lint: `no-restricted-globals`, tsc: отдельные tsconfig)**
 
 - `describe`, `it`, `test`, `expect`, `vi`, `beforeEach`, `afterEach`, `beforeAll`, `afterAll` глобальные,
   но доступны только в `*.test.ts(x)` и тестовых хелперах `test*.ts(x)`: их типы подключены в `tsconfig.test.json` и `server/tsconfig.test.json`,
   а `tsconfig.app.json` и `server/tsconfig.app.json` тесты и хелперы исключают. Корневые `tsconfig.json` (клиент и `server/`)
   содержат только ссылки на эти конфиги — так редактор подбирает нужный конфиг для каждого файла. Вне тестов это ошибка и `tsc`, и линтера.
+- Так же глобальны `render`, `screen`, `fireEvent`, `act`, `renderHook`, `waitFor`, `within` из Testing Library
+  (`src/testGlobals.ts`, типы — только в `tsconfig.test.json`). `screen` линтер вне тестов не запрещает:
+  в браузере это настоящий `window.screen`.

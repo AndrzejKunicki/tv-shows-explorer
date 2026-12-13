@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { makeShow } from '@src/store/shows/testShows';
 import { FavoriteStar } from './FavoriteStar';
 import { usePresenter } from './logic/usePresenter';

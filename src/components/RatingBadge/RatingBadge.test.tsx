@@ -1,4 +1,3 @@
-import { render } from '@testing-library/react';
 import { RatingBadge } from './RatingBadge';
 
 describe('RatingBadge', () => {

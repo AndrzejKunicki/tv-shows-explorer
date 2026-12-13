@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { Favorites } from './Favorites';
 import { usePresenter } from './logic/usePresenter';
 

@@ -1,4 +1,3 @@
-import { act, renderHook } from '@testing-library/react';
 import { usePageVisibility } from './usePageVisibility';
 
 const setVisibility = (state: DocumentVisibilityState) => {
