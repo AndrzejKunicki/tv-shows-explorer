@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router';
 import styles from './App.module.css';
 import { Backdrop } from './Backdrop/Backdrop';
+import { FeatureFlagsSync } from './FeatureFlagsSync/FeatureFlagsSync';
 import { LoginPage } from './LoginPage/LoginPage';
 import { SearchPage } from './SearchPage/SearchPage';
 import { Toaster } from './Toaster/Toaster';
@@ -12,6 +13,7 @@ export const App = () => {
 
   return (
     <>
+      <FeatureFlagsSync />
       <Backdrop />
       <main className={styles.app}>
         <Routes>

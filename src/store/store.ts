@@ -1,6 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { discoverReducer } from './discover/discoverSlice';
 import { favoritesReducer } from './favorites/favoritesSlice';
+import { featureFlagsReducer } from './featureFlags/featureFlagsSlice';
 import { showsReducer } from './shows/showsSlice';
 import { toastsReducer } from './toasts/toastsSlice';
 import { userReducer } from './user/userSlice';
@@ -13,6 +14,7 @@ export const createStore = () =>
       favorites: favoritesReducer,
       toasts: toastsReducer,
       user: userReducer,
+      featureFlags: featureFlagsReducer,
     },
   });
 

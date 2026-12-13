@@ -6,6 +6,7 @@ import { usePresenter } from './logic/usePresenter';
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 vi.mock('./SearchPage/SearchPage', () => ({ SearchPage: () => <p>search page</p> }));
 vi.mock('./LoginPage/LoginPage', () => ({ LoginPage: () => <p>login page</p> }));
+vi.mock('./FeatureFlagsSync/FeatureFlagsSync', () => ({ FeatureFlagsSync: () => <i>flags sync</i> }));
 vi.mock('./Toaster/Toaster', () => ({ Toaster: () => <div>toaster</div> }));
 
 const renderAt = (path: string) =>
@@ -39,5 +40,11 @@ describe('App', () => {
     renderAt('/');
 
     expect(screen.getByText('toaster').closest('main')).toBeNull();
+  });
+
+  it('keeps the feature flags in sync outside the pages', () => {
+    renderAt('/login');
+
+    expect(screen.getByText('flags sync').closest('main')).toBeNull();
   });
 });
