@@ -1,4 +1,3 @@
-import { renderHook } from '@testing-library/react';
 import type { Show } from '@src/api/types';
 import { withPoster } from '@src/store/discover/testState';
 import { makeShow } from '@src/store/shows/testShows';

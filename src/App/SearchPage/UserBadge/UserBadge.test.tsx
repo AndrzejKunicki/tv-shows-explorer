@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { UserBadge } from './UserBadge';
 import { usePresenter } from './logic/usePresenter';

@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { discoverSet } from '@src/store/discover/discoverSlice';
 import { withPoster } from '@src/store/discover/testState';
 import { showsSet } from '@src/store/shows/showsSlice';

@@ -1,4 +1,3 @@
-import { render, screen } from '@testing-library/react';
 import { makeShow } from '@src/store/shows/testShows';
 import { ShowList } from './ShowList';
 import { usePresenter } from './logic/usePresenter';

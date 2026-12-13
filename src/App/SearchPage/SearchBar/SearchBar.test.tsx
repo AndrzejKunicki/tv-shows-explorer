@@ -1,5 +1,4 @@
 import { createRef } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
 import { SearchBar } from './SearchBar';
 import { usePresenter } from './logic/usePresenter';
 

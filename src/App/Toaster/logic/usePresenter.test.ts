@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { renderHookWithStore } from '@src/store/testStore';
 import { toastsSet } from '@src/store/toasts/toastsSlice';
 import { usePresenter } from './usePresenter';

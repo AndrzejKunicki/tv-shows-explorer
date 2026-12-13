@@ -115,18 +115,18 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
       await removeFavorite(show.id);
       const items = favoritesStore.get().items.filter((favorite) => favorite.id !== show.id);
       favoritesStore.set({ items });
-    } else {
-      const saved = await addFavorite(show.id);
-      await waitBeforeAdding();
-      // Та же звёздочка может быть в двух рядах: пока ждали, другая уже могла добавить сериал
-      if (!hasShow(saved.id)) {
-        favoritesStore.set({ items: [saved, ...favoritesStore.get().items] });
-      }
+
+      return { data: false };
     }
 
-    const isFavorite = !wasFavorite;
+    const saved = await addFavorite(show.id);
+    await waitBeforeAdding();
+    // Та же звёздочка может быть в двух рядах: пока ждали, другая уже могла добавить сериал
+    if (!hasShow(saved.id)) {
+      favoritesStore.set({ items: [saved, ...favoritesStore.get().items] });
+    }
 
-    return { data: isFavorite };
+    return { data: true };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
 
@@ -219,7 +219,8 @@ export const goToNextPage = async () => {
 - **Вход только по email, без пароля** (так сформулирована задача): это модель сессии, а не защита —
   войти под чужим email может любой. Проверку email, сессии и личное избранное делает backend.
 - **Токен — деталь канала связи и принадлежит `src/api/`** (`token.ts`): хранится в памяти и в `localStorage`
-  (вход переживает перезагрузку и новые вкладки; `sessionStorage` выходил бы при закрытии вкладки).
+  через `lib/storage` (вход переживает перезагрузку и новые вкладки; `sessionStorage` выходил бы при закрытии
+  вкладки).
   `request` подставляет `Authorization: Bearer`, а при ответе `401` стирает токен, если он всё ещё тот,
   с которым ушёл запрос (старый ответ не отменяет новый вход). `requestLogin(email)` сохраняет токен
   внутри `src/api/` и отдаёт наружу только email; задачи и store токена не видят.
@@ -295,7 +296,7 @@ export const goToNextPage = async () => {
 внешний API — меняется ядро модуля; изменились потребности интерфейса — меняются адаптеры.
 
 ```
-src/lib/<module>/            ← один модуль на одну внешнюю возможность (html-text, reduced-motion, page-visibility)
+src/lib/<module>/            ← один модуль на одну внешнюю возможность (html-text, reduced-motion, page-visibility, storage)
   core/                      ← прямое обращение к внешнему API, общее для всех потребителей
   adapters/                  ← подстройка ядра под нужды нашего кода (формат данных, функции, хуки)
   index.ts                   ← единственная точка входа: реэкспорт функций из adapters/
@@ -310,10 +311,13 @@ src/lib/<module>/            ← один модуль на одну внешн�
   `import { getTextFromHtml } from '@src/lib/html-text'` (lint: импорт `core/` и `adapters/` извне модуля
   запрещён). Внутри модуля адаптер импортирует ядро по алиасу (`@src/lib/html-text/core/parseHtml`).
 - **Кто использует:** задачи — обычные функции из `index.ts`; presenter и его вспомогательные функции
-  в `logic/` — функции и React-хуки адаптеров (хук — только в presenter, задача остаётся без React).
+  в `logic/` — функции и React-хуки адаптеров (хук — только в presenter, задача остаётся без React);
+  `src/api/` — обычные функции (`token.ts` хранит токен через `lib/storage`).
   View `lib` не импортирует. Модули `lib` не зависят от view, presenter, задач и store.
 - **HTTP к нашему backend остаётся в `src/api/`**, токен сессии — тоже (§3 «Авторизация»): это уже модуль-прослойка
-  над каналом связи. Внешние HTTP-API — на backend (клиент не знает о TVmaze), не в `lib`.
+  над каналом связи. Где хранить токен между визитами — забота `lib/storage` (`localStorage`, без падений
+  в приватном режиме), что хранить и когда — забота `src/api/token.ts`. Внешние HTTP-API — на backend
+  (клиент не знает о TVmaze), не в `lib`.
 - **Модуль создаём, когда есть код:** пустых модулей и папок «на будущее» нет. Простое событие в одном
   presenter (клавиша `Escape`) — не повод для модуля.
 
@@ -352,7 +356,10 @@ src/lib/<module>/            ← один модуль на одну внешн�
 - Тесты: `FileName.test.ts(x)` рядом с тестируемым файлом; расширение теста совпадает с расширением файла.
 - `describe`, `it`, `expect`, `vi`, `beforeEach`, `afterEach` — глобальные (`globals: true` в `vite.config.ts`,
   типы `vitest/globals` только в `tsconfig.test.json`): из `vitest` их не импортируем, только типы
-  (`import type { Mock } from 'vitest'`). Вне `*.test.ts(x)` они недоступны (см. `code-style.md`, §6).
+  (`import type { Mock } from 'vitest'`). Вне `*.test.ts(x)` они недоступны (см. `code-style.md`, §7).
+- Testing Library тоже глобальная: `render`, `screen`, `fireEvent`, `act`, `renderHook`, `waitFor`, `within`
+  подключает `src/testGlobals.ts` (`setupFiles` проекта `client` в `vite.config.ts`); из `@testing-library/react`
+  их не импортируем. `screen` в тестах заменяет `window.screen` браузера.
   Testing Library при этом сам очищает DOM после каждого теста.
 - У каждого файла `.ts`/`.tsx` есть свой тест. Исключения: стили, файлы только с типами (`types.ts`, `*.d.ts`),
   точка входа `main.tsx`, файлы `index.ts` (точки входа только с реэкспортами, без логики — тестируются

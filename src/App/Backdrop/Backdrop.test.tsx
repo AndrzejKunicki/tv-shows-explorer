@@ -1,4 +1,3 @@
-import { render } from '@testing-library/react';
 import { Backdrop } from './Backdrop';
 
 describe('Backdrop', () => {

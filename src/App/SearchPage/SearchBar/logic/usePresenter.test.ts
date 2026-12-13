@@ -1,5 +1,4 @@
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
-import { act, fireEvent } from '@testing-library/react';
 import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';

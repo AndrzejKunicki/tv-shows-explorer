@@ -23,21 +23,21 @@ export const toggleFavorite = async (
       await removeFavorite(show.id);
       const items = favoritesStore.get().items.filter((favorite) => favorite.id !== show.id);
       favoritesStore.set({ items });
-    } else {
-      const saved = await addFavorite(show.id);
-      await waitBeforeAdding();
-      // The same show may have a star in two rows: the other one could have added it while this one waited.
-      // The newest favorite comes first, like the server sends them
-      const isAddedMeanwhile = hasShow(saved.id);
-      if (!isAddedMeanwhile) {
-        const items = [saved, ...favoritesStore.get().items];
-        favoritesStore.set({ items });
-      }
+
+      return { data: false };
     }
 
-    const isFavorite = !wasFavorite;
+    const saved = await addFavorite(show.id);
+    await waitBeforeAdding();
+    // The same show may have a star in two rows: the other one could have added it while this one waited.
+    // The newest favorite comes first, like the server sends them
+    const isAddedMeanwhile = hasShow(saved.id);
+    if (!isAddedMeanwhile) {
+      const items = [saved, ...favoritesStore.get().items];
+      favoritesStore.set({ items });
+    }
 
-    return { data: isFavorite };
+    return { data: true };
   } catch (error) {
     // The server has no session for us any more (e.g. it restarted): the user is a guest now
     if (isUnauthorized(error)) {

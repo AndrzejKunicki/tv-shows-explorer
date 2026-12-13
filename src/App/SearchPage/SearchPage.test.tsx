@@ -1,4 +1,3 @@
-import { render, screen } from '@testing-library/react';
 import { SearchPage } from './SearchPage';
 import { usePresenter } from './logic/usePresenter';
 

@@ -1,4 +1,3 @@
-import { fireEvent, render, screen } from '@testing-library/react';
 import type { SortBy } from '@src/store/shows/showsSlice';
 import { SortSelect } from './SortSelect';
 import { usePresenter } from './logic/usePresenter';

@@ -1,4 +1,3 @@
-import { act } from '@testing-library/react';
 import { useLocation } from 'react-router';
 import { makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';

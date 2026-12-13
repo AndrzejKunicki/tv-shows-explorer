@@ -1,5 +1,4 @@
 import type { ChangeEvent, FormEvent } from 'react';
-import { act } from '@testing-library/react';
 import { useLocation } from 'react-router';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet } from '@src/store/user/userSlice';

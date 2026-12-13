@@ -1,4 +1,3 @@
-import { renderHook } from '@testing-library/react';
 import { makeShow } from '@src/store/shows/testShows';
 import { usePresenter } from './usePresenter';
 
