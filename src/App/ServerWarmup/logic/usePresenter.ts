@@ -22,12 +22,14 @@ export const usePresenter = ({ state }: ServerWarmupProps): ServerWarmupPresente
   const isFailed = state === 'failed';
   const isVisible = state === 'waking' || state === 'opening' || isFailed;
 
-  // The app under the screen is inert, so keyboard focus moves onto the screen when it shows
+  // The app under the screen is inert, so keyboard focus moves onto the screen when it shows and again after
+  // "Try again" (the button with focus disappears); while the button shows, it has the focus itself
+  const isWaiting = isVisible && !isFailed;
   useEffect(() => {
-    if (isVisible) {
+    if (isWaiting) {
       screenRef.current?.focus();
     }
-  }, [isVisible]);
+  }, [isWaiting]);
 
   const title = isFailed ? 'The projector jammed' : 'The projector is warming up';
   const text = isFailed

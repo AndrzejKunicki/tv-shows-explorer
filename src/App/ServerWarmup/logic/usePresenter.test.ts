@@ -23,10 +23,17 @@ describe('ServerWarmup usePresenter', () => {
     element.tabIndex = -1;
     document.body.append(element);
     const { result, rerender } = renderHook((props) => usePresenter(props), {
-      initialProps: { state: 'checking' as const, onRetry: vi.fn() } as { state: 'checking' | 'waking'; onRetry: () => void },
+      initialProps: { state: 'checking' as const, onRetry: vi.fn() } as { state: 'checking' | 'waking' | 'failed'; onRetry: () => void },
     });
     result.current.screenRef.current = element as HTMLDivElement;
 
+    rerender({ state: 'waking', onRetry: vi.fn() });
+
+    expect(document.activeElement).toBe(element);
+
+    // After "Try again" the focused button is gone: the focus comes back onto the screen
+    element.blur();
+    rerender({ state: 'failed', onRetry: vi.fn() });
     rerender({ state: 'waking', onRetry: vi.fn() });
 
     expect(document.activeElement).toBe(element);

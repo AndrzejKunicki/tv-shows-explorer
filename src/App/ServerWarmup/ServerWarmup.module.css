@@ -4,7 +4,8 @@
   inset: 0;
   z-index: 100;
   display: grid;
-  place-content: center;
+  /* "safe": on a low screen the content starts at the top and scrolls instead of being squeezed */
+  place-content: safe center;
   justify-items: center;
   gap: 16px;
   padding: 24px 48px;
@@ -43,9 +44,10 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: min(280px, 64vw, 42vh);
-  flex: none;
-  aspect-ratio: 1;
+  /* An explicit height: with aspect-ratio alone the grid row could shrink below the circle */
+  --size: min(280px, 64vw, 38vh);
+  width: var(--size);
+  height: var(--size);
   overflow: hidden;
   background:
     linear-gradient(to right, transparent calc(50% - 1px), rgb(243 237 228 / 0.3) 0 calc(50% + 1px), transparent 0),
