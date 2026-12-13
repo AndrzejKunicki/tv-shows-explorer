@@ -6,6 +6,7 @@ vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 vi.mock('./SearchPage/SearchPage', () => ({ SearchPage: () => <p>search page</p> }));
 vi.mock('./LoginPage/LoginPage', () => ({ LoginPage: () => <p>login page</p> }));
 vi.mock('./FeatureFlagsSync/FeatureFlagsSync', () => ({ FeatureFlagsSync: () => <i>flags sync</i> }));
+vi.mock('./ServerWarmup/ServerWarmup', () => ({ ServerWarmup: () => <i>warmup</i> }));
 vi.mock('./Toaster/Toaster', () => ({ Toaster: () => <div>toaster</div> }));
 
 const renderAt = (path: string) =>
@@ -45,5 +46,11 @@ describe('App', () => {
     renderAt('/login');
 
     expect(screen.getByText('flags sync').closest('main')).toBeNull();
+  });
+
+  it('covers everything with the cold start screen, outside the pages', () => {
+    renderAt('/');
+
+    expect(screen.getByText('warmup').closest('main')).toBeNull();
   });
 });

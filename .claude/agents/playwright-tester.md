@@ -1,7 +1,7 @@
 ---
 name: playwright-tester
 color: green
-description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное и feature flags. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
+description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное, feature flags и экран холодного старта сервера. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
 tools: Read, Glob, Grep, PowerShell, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_find, mcp__playwright__browser_wait_for, mcp__playwright__browser_tabs, mcp__playwright__browser_resize, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_network_request, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_close
 ---
 
@@ -132,6 +132,16 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
    без перезагрузки. `value=classic` возвращает прежний вид.
 4. Скрытая вкладка не опрашивает флаги (нет запросов `/api/feature-flags`), при возврате спрашивает сразу.
 5. Звёздочка и ссылка на TVmaze работают в обоих видах; ширина 390 px без горизонтальной прокрутки.
+
+**L. Холодный старт сервера**
+Холодный старт имитируй задержкой: подмени `fetch` так, чтобы `/api/health` отвечал через 6–30 с, до запуска
+модулей приложения (iframe того же origin, `fetch` подменён до `document.write` HTML приложения).
+1. Прогретый сервер (без задержки): экран `role="dialog"` с `data-state` не появляется ни на миг.
+2. Задержка больше 1,5 с: через ~1,5 с экран «Please stand by», заголовок «The projector is warming up», без цифр
+   и таймера; он закрывает всё приложение. Ответ сервера — короткая вспышка (`data-state="opening"`), затем экран исчезает.
+3. Сервер не отвечает (все `/api/health` с ошибкой) 90 с: «The projector jammed» и кнопка «Try again»;
+   кнопка снова показывает экран ожидания и после ответа сервера открывает приложение.
+4. С `prefers-reduced-motion: reduce` стрелка не вращается, мигания нет; текст тот же.
 
 **H. Внешний вид**
 1. Ширина 390 px (стартовая страница и результаты): нет горизонтальной прокрутки (`document.documentElement.scrollWidth <= innerWidth`), placeholder поля виден целиком.

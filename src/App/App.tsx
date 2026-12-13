@@ -4,10 +4,11 @@ import { Backdrop } from './Backdrop/Backdrop';
 import { FeatureFlagsSync } from './FeatureFlagsSync/FeatureFlagsSync';
 import { LoginPage } from './LoginPage/LoginPage';
 import { SearchPage } from './SearchPage/SearchPage';
+import { ServerWarmup } from './ServerWarmup/ServerWarmup';
 import { Toaster } from './Toaster/Toaster';
 import { usePresenter } from './logic/usePresenter';
 
-/** The app shell: the pages by address (#/ and #/login) and the toasts over them. */
+/** The app shell: the pages by address (#/ and #/login), the toasts over them and the cold start screen over all. */
 export const App = () => {
   usePresenter();
 
@@ -23,6 +24,7 @@ export const App = () => {
         </Routes>
       </main>
       <Toaster />
+      <ServerWarmup />
     </>
   );
 };
