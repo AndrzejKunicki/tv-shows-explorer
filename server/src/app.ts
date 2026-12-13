@@ -3,6 +3,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { authRouter } from '#src/routes/auth.ts';
 import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
+import { featureFlagsRouter } from '#src/routes/featureFlags.ts';
 import { showsRouter } from '#src/routes/shows.ts';
 
 /** Turns a failed TVmaze request (or any other error) into a JSON 502 response. */
@@ -27,6 +28,7 @@ export const createApp = () => {
   app.use('/api/discover', discoverRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/favorites', favoritesRouter);
+  app.use('/api/feature-flags', featureFlagsRouter);
   app.use(handleError);
 
   return app;

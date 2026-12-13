@@ -144,9 +144,71 @@
   -webkit-box-orient: vertical;
 }
 
+/*
+ * The "poster" design (feature flag card-design=poster): the whole card is the poster and the text lies on it.
+ * Media and text share one grid cell, so no extra `position` is needed and the title link still stretches
+ * over the whole card. Badge and star anchor to the card. No filter, mask or transform on the image here:
+ * each of them would paint the image over the text.
+ */
+.card[data-design='poster'] {
+  display: grid;
+  background: #050406;
+  border-radius: 18px;
+}
+
+.card[data-design='poster'] > .media,
+.card[data-design='poster'] > .body {
+  grid-area: 1 / 1;
+}
+
+.card[data-design='poster'] > .media {
+  position: static;
+}
+
+.card[data-design='poster'] .image,
+.card[data-design='poster'] .placeholder {
+  height: 100%;
+  min-height: 420px;
+  aspect-ratio: 2 / 3;
+  mask-image: none;
+  filter: none;
+  transform: none;
+}
+
+.card[data-design='poster'] .body {
+  align-self: end;
+  margin-top: 0;
+  padding: 96px 18px 18px;
+  background: linear-gradient(to top, rgb(5 4 6 / 0.97) 0%, rgb(5 4 6 / 0.88) 45%, rgb(5 4 6 / 0) 100%);
+}
+
+.card[data-design='poster'] .name {
+  font-size: 34px;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
+}
+
+/* The summary waits below the title and slides in when the card is pointed at or focused */
+.card[data-design='poster'] .summary {
+  max-height: 0;
+  margin: 0;
+  opacity: 0;
+  transition:
+    max-height 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease,
+    margin 300ms ease;
+}
+
+.card[data-design='poster']:hover .summary,
+.card[data-design='poster']:focus-within .summary {
+  max-height: 7.5em;
+  margin-top: 6px;
+  opacity: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .card,
-  .image {
+  .image,
+  .card[data-design='poster'] .summary {
     transition: none;
   }
 

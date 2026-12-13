@@ -1,5 +1,6 @@
 import { initialState as discoverInitialState } from './discover/discoverSlice';
 import { initialState as favoritesInitialState } from './favorites/favoritesSlice';
+import { initialState as featureFlagsInitialState } from './featureFlags/featureFlagsSlice';
 import { initialState as showsInitialState, showsSet } from './shows/showsSlice';
 import { createStore, store } from './store';
 import { initialState as toastsInitialState } from './toasts/toastsSlice';
@@ -15,6 +16,7 @@ describe('store', () => {
       favorites: favoritesInitialState,
       toasts: toastsInitialState,
       user: userInitialState,
+      featureFlags: featureFlagsInitialState,
     });
   });
 

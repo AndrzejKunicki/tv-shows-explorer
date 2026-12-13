@@ -4,10 +4,10 @@ import styles from './ShowCard.module.css';
 import { type ShowCardProps, usePresenter } from './logic/usePresenter';
 
 export const ShowCard = (props: ShowCardProps) => {
-  const { name, url, imageUrl, rating, meta, genres, summary } = usePresenter(props);
+  const { design, name, url, imageUrl, rating, meta, genres, summary } = usePresenter(props);
 
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-design={design}>
       <div className={styles.media}>
         {rating && <RatingBadge rating={rating} />}
         <div className={styles.star}>

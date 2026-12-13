@@ -3,7 +3,7 @@ import { makeShow } from '@src/store/shows/testShows';
 import { ShowList } from './ShowList';
 import { usePresenter } from './logic/usePresenter';
 
-vi.mock('@src/components/FavoriteStar/FavoriteStar', () => ({ FavoriteStar: () => <button aria-label="star" /> }));
+vi.mock('./ShowCard/ShowCard', () => ({ ShowCard: ({ show }: { show: { name: string } }) => <h2>{show.name}</h2> }));
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 const usePresenterMock = vi.mocked(usePresenter);

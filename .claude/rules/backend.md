@@ -70,6 +70,18 @@ server/src/
 - Клиент присылает только id: данные шоу сервер берёт у TVmaze сам (через кэш), поэтому сохранить выдуманные
   данные нельзя. Неизвестное шоу — `404`, неверный id — `400`.
 
+## Feature flags
+
+- Обычный объект `const featureFlags = {}` в `storage/featureFlags.ts`: для каждого флага — допустимые значения
+  (`values`) и текущее (`value`); значения по умолчанию — `DEFAULT_FLAGS` там же. Живут до перезапуска процесса.
+  Новый флаг — одна запись в `DEFAULT_FLAGS`, остальной код не меняется.
+- API: `GET /api/feature-flags` → `{ flags: { name: value } }`;
+  `GET /api/feature-flags/set?name=…&value=…&key=…` → `{ name, value }`. Это `GET`, потому что флаг меняют,
+  вводя адрес в браузере (требование задания). Поэтому: ключ администратора (`403` без него), `404` для
+  неизвестного флага, `400` для значения не из списка, `Cache-Control: no-store` на обоих маршрутах.
+- Ключ — переменная окружения `FEATURE_FLAGS_KEY` (на Render задаём свой), без неё — `admin`. Проверка ключа,
+  флага и значения — в задаче `setFeatureFlag`, роут только читает query и переводит результат в статус.
+
 ## Типы ответа
 
 - `Show`, `SearchPage` описаны и в `server/src/api/types.ts`, и в `src/api/types.ts`: пакеты собираются
@@ -82,7 +94,7 @@ server/src/
   Исключения из «у каждого файла свой тест»: `index.ts` и хелперы `test*.ts` (`testServer.ts`, `api/testShows.ts`).
 - Роуты тестируем через `request()` из `testServer.ts` (настоящий HTTP на свободном порту) с замоканными задачами.
 - Задачи — с замоканным `api/tvmaze.ts` (или замоканными задачами нижнего уровня) и очищенным storage
-  (`cacheStorage.clear()`, `favoriteStorage.clear()`, `tokenStorage.clear()`) в `beforeEach`.
+  (`cacheStorage.clear()`, `favoriteStorage.clear()`, `tokenStorage.clear()`, `featureFlagStorage.reset()`) в `beforeEach`.
 - Роуты с сессией: в `beforeEach` сохраняем токен (`tokenStorage.save('t1', 'ann@x.io')`) и шлём
   `Authorization: Bearer t1`.
 

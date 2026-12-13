@@ -1,7 +1,7 @@
 ---
 name: playwright-tester
 color: green
-description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email и личное избранное. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
+description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное и feature flags. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
 tools: Read, Glob, Grep, PowerShell, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_find, mcp__playwright__browser_wait_for, mcp__playwright__browser_tabs, mcp__playwright__browser_resize, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_network_request, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_close
 ---
 
@@ -120,6 +120,18 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
 6. Ошибка сервера (оберни `window.fetch`, чтобы `PUT /api/favorites/...` вернул 502): звёздочка не меняется,
    появляется toast `Could not update favorites: …`.
 7. Клик по звёздочке не открывает страницу TVmaze (звёздочка не внутри ссылки).
+
+**K. Feature flags**
+Флаги — в памяти backend; ключ администратора локально — `admin`.
+1. `GET /api/feature-flags` возвращает `{"flags":{"card-design":"classic"}}` (или текущее значение).
+2. Неверный ключ (`/api/feature-flags/set?name=card-design&value=poster&key=x`) → `403`, неизвестный флаг → `404`,
+   значение не из списка → `400`; значение флага не меняется.
+3. Открой две вкладки с результатами поиска. В третьей вызови
+   `/api/feature-flags/set?name=card-design&value=poster&key=admin`: в течение ~5 с в обеих вкладках карточки
+   получают `data-design="poster"` (плакат на всю карточку, текст на нём, описание появляется при наведении)
+   без перезагрузки. `value=classic` возвращает прежний вид.
+4. Скрытая вкладка не опрашивает флаги (нет запросов `/api/feature-flags`), при возврате спрашивает сразу.
+5. Звёздочка и ссылка на TVmaze работают в обоих видах; ширина 390 px без горизонтальной прокрутки.
 
 **H. Внешний вид**
 1. Ширина 390 px (стартовая страница и результаты): нет горизонтальной прокрутки (`document.documentElement.scrollWidth <= innerWidth`), placeholder поля виден целиком.
