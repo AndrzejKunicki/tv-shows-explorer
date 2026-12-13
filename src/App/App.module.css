@@ -5,3 +5,8 @@
   margin: 0 auto;
   padding: clamp(32px, 7vh, 72px) 16px 64px;
 }
+
+/* Only groups the app so it can be made inert under the cold start screen; no box of its own */
+.content {
+  display: contents;
+}

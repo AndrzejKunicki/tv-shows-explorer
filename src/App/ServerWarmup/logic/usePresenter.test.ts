@@ -1,69 +1,35 @@
-import { wakeUpServer } from './tasks/wakeUpServer';
-import { COLD_START_DELAY_MS, OPENING_MS, usePresenter } from './usePresenter';
-
-vi.mock('./tasks/wakeUpServer', () => ({ wakeUpServer: vi.fn() }));
-const wakeMock = vi.mocked(wakeUpServer);
-
-/** A wakeUpServer that answers only when `answer` is called. */
-const pendingWake = () => {
-  let answer = (_result: { error?: string }) => {};
-  wakeMock.mockImplementation(() => new Promise((resolve) => (answer = resolve)));
-
-  return (result: { error?: string }) => answer(result);
-};
+import { usePresenter } from './usePresenter';
 
 describe('ServerWarmup usePresenter', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    wakeMock.mockReset();
+  it.each([
+    ['checking', false],
+    ['ready', false],
+    ['waking', true],
+    ['opening', true],
+  ] as const)('with the server %s the screen shows: %s', (state, isVisible) => {
+    const { result } = renderHook(() => usePresenter({ state, onRetry: vi.fn() }));
+
+    expect(result.current).toMatchObject({ isVisible, isFailed: false, title: 'The projector is warming up' });
   });
 
-  afterEach(() => vi.useRealTimers());
-
-  it('shows nothing when the server is awake', async () => {
-    wakeMock.mockResolvedValue({});
-    const { result } = renderHook(usePresenter);
-
-    await act(() => vi.advanceTimersByTimeAsync(COLD_START_DELAY_MS * 2));
-
-    expect(result.current).toMatchObject({ isVisible: false, state: 'ready' });
-  });
-
-  it('shows the stand-by screen for a cold start, then the flash, then the app', async () => {
-    const answer = pendingWake();
-    const { result } = renderHook(usePresenter);
-
-    expect(result.current.isVisible).toBe(false);
-
-    await act(() => vi.advanceTimersByTimeAsync(COLD_START_DELAY_MS));
-
-    expect(result.current).toMatchObject({ isVisible: true, state: 'waking', title: 'The projector is warming up' });
-
-    await act(async () => answer({}));
-
-    expect(result.current.state).toBe('opening');
-
-    await act(() => vi.advanceTimersByTimeAsync(OPENING_MS));
-
-    expect(result.current).toMatchObject({ isVisible: false, state: 'ready' });
-  });
-
-  it('tells when the server did not wake up and tries again on request', async () => {
-    wakeMock.mockResolvedValueOnce({ error: 'The server did not wake up' });
-    const { result } = renderHook(usePresenter);
-    await act(() => vi.advanceTimersByTimeAsync(0));
+  it('tells when the server did not wake up', () => {
+    const { result } = renderHook(() => usePresenter({ state: 'failed', onRetry: vi.fn() }));
 
     expect(result.current).toMatchObject({ isVisible: true, isFailed: true, title: 'The projector jammed' });
+  });
 
-    const answer = pendingWake();
-    act(() => result.current.handleRetry());
+  it('moves keyboard focus onto the screen when it shows', () => {
+    const element = document.createElement('div');
+    element.tabIndex = -1;
+    document.body.append(element);
+    const { result, rerender } = renderHook((props) => usePresenter(props), {
+      initialProps: { state: 'checking' as const, onRetry: vi.fn() } as { state: 'checking' | 'waking'; onRetry: () => void },
+    });
+    result.current.screenRef.current = element as HTMLDivElement;
 
-    expect(result.current.state).toBe('waking');
-    expect(wakeMock).toHaveBeenCalledTimes(2);
+    rerender({ state: 'waking', onRetry: vi.fn() });
 
-    await act(async () => answer({}));
-    await act(() => vi.advanceTimersByTimeAsync(OPENING_MS));
-
-    expect(result.current.state).toBe('ready');
+    expect(document.activeElement).toBe(element);
+    element.remove();
   });
 });

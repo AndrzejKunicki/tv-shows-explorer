@@ -6,17 +6,17 @@ const usePresenterMock = vi.mocked(usePresenter);
 
 const presenter = {
   isVisible: true,
-  state: 'waking' as const,
+  isFailed: false,
   title: 'The projector is warming up',
   text: 'Waking it up can take up to a minute.',
-  isFailed: false,
-  handleRetry: vi.fn(),
+  screenRef: { current: null },
 };
+const onRetry = vi.fn();
 
 describe('ServerWarmup', () => {
   it('covers the app with the stand-by screen while the server wakes up', () => {
     usePresenterMock.mockReturnValue(presenter);
-    render(<ServerWarmup />);
+    render(<ServerWarmup state="waking" onRetry={onRetry} />);
 
     const screenElement = screen.getByRole('dialog', { name: 'The projector is warming up' });
 
@@ -26,17 +26,17 @@ describe('ServerWarmup', () => {
   });
 
   it('offers to try again when the server did not wake up', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, state: 'failed', title: 'The projector jammed', isFailed: true });
-    render(<ServerWarmup />);
+    usePresenterMock.mockReturnValue({ ...presenter, title: 'The projector jammed', isFailed: true });
+    render(<ServerWarmup state="failed" onRetry={onRetry} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(presenter.handleRetry).toHaveBeenCalledTimes(1);
+    expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
   it('renders nothing when the server is awake', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, isVisible: false, state: 'ready' });
-    const { container } = render(<ServerWarmup />);
+    usePresenterMock.mockReturnValue({ ...presenter, isVisible: false });
+    const { container } = render(<ServerWarmup state="ready" onRetry={onRetry} />);
 
     expect(container.innerHTML).toBe('');
   });

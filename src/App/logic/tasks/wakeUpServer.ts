@@ -12,18 +12,28 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Waits until the server answers. The free hosting puts it to sleep after a break, and the first answer then
- * takes up to about a minute. Asks again and again until the server is up or the deadline has passed.
+ * takes up to about a minute. Asks again and again until the server is up or the deadline has passed (a request
+ * never runs past the deadline). `isCancelled` stops the asking, e.g. when the screen that waits is gone.
  */
-export const wakeUpServer = async (now: () => number = Date.now): Promise<TaskResult> => {
+export const wakeUpServer = async (
+  isCancelled: () => boolean = () => false,
+  now: () => number = Date.now,
+): Promise<TaskResult> => {
   const deadline = now() + WAKE_DEADLINE_MS;
 
-  while (now() < deadline) {
+  while (now() < deadline && !isCancelled()) {
     try {
-      await checkServerHealth(HEALTH_TIMEOUT_MS);
+      const timeoutMs = Math.min(HEALTH_TIMEOUT_MS, deadline - now());
+      await checkServerHealth(timeoutMs);
 
       return {};
     } catch {
-      // Not up yet (still waking, or the request timed out): ask again in a moment
+      // Not up yet (still waking, or the request timed out): ask again in a moment, if there is time left
+      const hasTimeLeft = now() + RETRY_DELAY_MS < deadline;
+      if (!hasTimeLeft) {
+        break;
+      }
+
       await pause(RETRY_DELAY_MS);
     }
   }

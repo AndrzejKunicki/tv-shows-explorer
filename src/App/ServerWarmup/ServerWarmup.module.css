@@ -8,7 +8,9 @@
   justify-items: center;
   gap: 16px;
   padding: 24px 48px;
-  overflow: hidden;
+  /* On a low screen (a phone held sideways) the content scrolls instead of overlapping */
+  overflow-y: auto;
+  outline: none;
   text-align: center;
   color: var(--text);
   background:
@@ -31,12 +33,18 @@
   animation: flicker 180ms steps(2) infinite;
 }
 
+/* The page under the screen does not scroll while it shows */
+:global(html):has(.screen) {
+  overflow: hidden;
+}
+
 /* The film leader: rings and a cross, with a sweep going round like before every reel */
 .leader {
   position: relative;
   display: grid;
   place-items: center;
-  width: min(280px, 64vw);
+  width: min(280px, 64vw, 42vh);
+  flex: none;
   aspect-ratio: 1;
   overflow: hidden;
   background:

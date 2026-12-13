@@ -10,21 +10,23 @@ import { usePresenter } from './logic/usePresenter';
 
 /** The app shell: the pages by address (#/ and #/login), the toasts over them and the cold start screen over all. */
 export const App = () => {
-  usePresenter();
+  const { isAppBlocked, warmupState, handleRetry } = usePresenter();
 
   return (
     <>
-      <FeatureFlagsSync />
-      <Backdrop />
-      <main className={styles.app}>
-        <Routes>
-          <Route path="/" element={<SearchPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </main>
-      <Toaster />
-      <ServerWarmup />
+      <div className={styles.content} inert={isAppBlocked}>
+        <FeatureFlagsSync />
+        <Backdrop />
+        <main className={styles.app}>
+          <Routes>
+            <Route path="/" element={<SearchPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+        <Toaster />
+      </div>
+      <ServerWarmup state={warmupState} onRetry={handleRetry} />
     </>
   );
 };

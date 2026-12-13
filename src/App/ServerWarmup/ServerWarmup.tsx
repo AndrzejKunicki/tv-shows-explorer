@@ -1,13 +1,13 @@
 import styles from './ServerWarmup.module.css';
-import { usePresenter } from './logic/usePresenter';
+import { type ServerWarmupProps, usePresenter } from './logic/usePresenter';
 
 /**
  * The "Please stand by" screen of a cinema while the sleeping server wakes up (cold start of the free
  * hosting). It covers the whole app, because nothing works without the server; no countdown, since the
  * waiting time is not known.
  */
-export const ServerWarmup = () => {
-  const { isVisible, state, title, text, isFailed, handleRetry } = usePresenter();
+export const ServerWarmup = (props: ServerWarmupProps) => {
+  const { isVisible, isFailed, title, text, screenRef } = usePresenter(props);
 
   if (!isVisible) {
     return null;
@@ -15,8 +15,10 @@ export const ServerWarmup = () => {
 
   return (
     <div
+      ref={screenRef}
       className={styles.screen}
-      data-state={state}
+      data-state={props.state}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="warmup-title"
@@ -33,7 +35,7 @@ export const ServerWarmup = () => {
         {text}
       </p>
       {isFailed && (
-        <button type="button" className={styles.retry} onClick={handleRetry} autoFocus>
+        <button type="button" className={styles.retry} onClick={props.onRetry} autoFocus>
           Try again
         </button>
       )}

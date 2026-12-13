@@ -29,12 +29,28 @@ describe('wakeUpServer', () => {
     expect(checkMock).toHaveBeenCalledTimes(3);
   });
 
-  it('gives up after the deadline', async () => {
-    checkMock.mockRejectedValue(new Error('offline'));
+  it('gives up at the deadline, and no request runs past it', async () => {
+    // Each request hangs until its own timeout, like a sleeping server
+    checkMock.mockImplementation(
+      (timeoutMs) => new Promise((_resolve, reject) => setTimeout(() => reject(new Error('aborted')), timeoutMs)),
+    );
 
     const wake = wakeUpServer();
-    await vi.advanceTimersByTimeAsync(WAKE_DEADLINE_MS + RETRY_DELAY_MS);
+    await vi.advanceTimersByTimeAsync(WAKE_DEADLINE_MS);
 
     expect(await wake).toEqual({ error: 'The server did not wake up' });
+    expect(Math.min(...checkMock.mock.calls.map(([timeoutMs]) => timeoutMs))).toBeLessThan(HEALTH_TIMEOUT_MS);
+  });
+
+  it('stops asking when cancelled', async () => {
+    let isCancelled = false;
+    checkMock.mockRejectedValue(new Error('offline'));
+
+    const wake = wakeUpServer(() => isCancelled);
+    isCancelled = true;
+    await vi.advanceTimersByTimeAsync(RETRY_DELAY_MS * 3);
+    await wake;
+
+    expect(checkMock).toHaveBeenCalledTimes(1);
   });
 });
