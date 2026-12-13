@@ -1,0 +1,156 @@
+/* A cinema screen before the show: film grain, the film perforation on both sides, a soft vignette */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  /* "safe": on a low screen the content starts at the top and scrolls instead of being squeezed */
+  place-content: safe center;
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 48px;
+  /* On a low screen (a phone held sideways) the content scrolls instead of overlapping */
+  overflow-y: auto;
+  outline: none;
+  text-align: center;
+  color: var(--text);
+  background:
+    repeating-linear-gradient(to bottom, rgb(243 237 228 / 0.09) 0 12px, transparent 12px 28px) left 12px top 0 / 14px
+      100% no-repeat,
+    repeating-linear-gradient(to bottom, rgb(243 237 228 / 0.09) 0 12px, transparent 12px 28px) right 12px top 0 / 14px
+      100% no-repeat,
+    radial-gradient(ellipse at center, #1c1719 0%, #0a0809 55%, #030203 100%);
+}
+
+/* Film grain and the projector flicker over the whole screen */
+.screen::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  background-image:
+    repeating-radial-gradient(circle at 17% 32%, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    repeating-radial-gradient(circle at 71% 64%, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 4px);
+  animation: flicker 180ms steps(2) infinite;
+}
+
+/* The page under the screen does not scroll while it shows */
+:global(html):has(.screen) {
+  overflow: hidden;
+}
+
+/* The film leader: rings and a cross, with a sweep going round like before every reel */
+.leader {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* An explicit height: with aspect-ratio alone the grid row could shrink below the circle */
+  --size: min(280px, 64vw, 38vh);
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  background:
+    linear-gradient(to right, transparent calc(50% - 1px), rgb(243 237 228 / 0.3) 0 calc(50% + 1px), transparent 0),
+    linear-gradient(to bottom, transparent calc(50% - 1px), rgb(243 237 228 / 0.3) 0 calc(50% + 1px), transparent 0),
+    #151116;
+  border: 3px solid rgb(243 237 228 / 0.75);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 16px #0d0a0c,
+    inset 0 0 0 18px rgb(243 237 228 / 0.4),
+    0 0 60px -10px rgb(242 181 68 / 0.35);
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(from 0deg, rgb(242 181 68 / 0.55), rgb(242 181 68 / 0) 100deg, transparent);
+  border-radius: 50%;
+  animation: sweep 1.4s linear infinite;
+}
+
+.standBy {
+  position: relative;
+  max-width: 70%;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 8vw, 46px);
+  line-height: 0.95;
+  letter-spacing: 0.06em;
+  color: var(--marquee);
+  text-shadow: 0 0 18px rgb(242 181 68 / 0.45);
+}
+
+.title {
+  position: relative;
+  margin: 12px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.text {
+  position: relative;
+  max-width: 38ch;
+  margin: 0;
+  color: var(--muted);
+}
+
+.retry {
+  position: relative;
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-text);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 999px;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--marquee);
+  outline-offset: 3px;
+}
+
+/* The projector jammed: the sweep stops */
+.screen[data-state='failed'] .sweep {
+  opacity: 0.25;
+  animation: none;
+}
+
+/* The server answered: a projector flash, then the app shows */
+.screen[data-state='opening'] {
+  animation: open 700ms ease-in forwards;
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes open {
+  35% {
+    filter: brightness(2.6);
+  }
+
+  100% {
+    opacity: 0;
+    filter: brightness(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen::before,
+  .sweep,
+  .screen[data-state='opening'] {
+    animation: none;
+  }
+}
