@@ -34,4 +34,14 @@ describe('app', () => {
     expect(local.headers.get('access-control-allow-origin')).toBe('https://example.com');
     expect(production.headers.get('access-control-allow-origin')).toBe('https://andrzejkunicki.github.io');
   });
+
+  it('answers 400 to a body that is not JSON, not 502', async () => {
+    const response = await request('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: 'nope',
+    });
+
+    expect(response.status).toBe(400);
+  });
 });

@@ -7,11 +7,20 @@ import { favoritesRouter } from '#src/routes/favorites.ts';
 import { featureFlagsRouter } from '#src/routes/featureFlags.ts';
 import { showsRouter } from '#src/routes/shows.ts';
 
-/** Turns a failed TVmaze request (or any other error) into a JSON 502 response. */
+/** A client error found by Express itself: a body that is not JSON (400) or too big (413). */
+const getClientErrorStatus = (error: unknown) => {
+  const status = (error as { status?: unknown } | null)?.status;
+  const isClientError = typeof status === 'number' && status >= 400 && status < 500;
+
+  return isClientError ? status : null;
+};
+
+/** Turns a failed TVmaze request (or any other error) into a JSON 502 response; a bad request stays a 4xx. */
 const handleError = (error: unknown, _request: Request, response: Response, _next: NextFunction) => {
   const message = error instanceof Error ? error.message : 'Unknown error';
+  const status = getClientErrorStatus(error) ?? 502;
 
-  response.status(502).json({ error: message });
+  response.status(status).json({ error: message });
 };
 
 /** The HTTP app: middleware and routes. The port is chosen by `index.ts`. */
