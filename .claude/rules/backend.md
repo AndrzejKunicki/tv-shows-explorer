@@ -24,10 +24,20 @@ server/src/
   index.ts          — точка входа: порт из PORT, запуск app
   app.ts            — сборка Express: CORS, роуты, обработчик ошибок
   routes/           — HTTP: читают и проверяют параметры, вызывают задачу, отдают JSON
+    utils/          — утилиты роутов (queryParams.ts)
   tasks/            — сценарии (findShowsPage, getAiringToday, addFavorite, login, findSessionUser, getCached, …)
+    utils/          — утилиты задач (showList.ts, showRanking.ts, pickGemPages.ts)
   storage/          — данные в памяти как база: get/set без правил (cache.ts, favorite.ts, token.ts)
   api/              — клиент TVmaze (fetch) и типы
 ```
+
+- **Утилиты** — те же правила, что на клиенте (`ARCHITECTURE.md`, «Вспомогательные функции»): чистая функция
+  без storage, HTTP и TVmaze; файл с одной функцией — глагол (`pickGemPages.ts`), с несколькими об одном —
+  существительное (`showList.ts`: `listGenres`, `filterByGenre`, `sortShows`, `paginate`).
+- **Место — рядом с пользователями,** как на клиенте: утилиты задач — в `tasks/utils/`, утилиты роутов —
+  в `routes/utils/`. `server/src/utils/` — только для утилит, которые нужны нескольким слоям сразу (задачам
+  и роутам); пока таких нет, этого каталога нет. Ближе, чем `tasks/utils/`, не опускаем: задача на сервере —
+  один файл, а не папка (папкой она становится, только если не влезает в 120 строк).
 
 - **Роуты** не содержат бизнес-логики: параметры → задача → ответ. Неверные параметры — `400 { error }`,
   ошибка TVmaze — `502 { error }` (общий обработчик в `app.ts`).

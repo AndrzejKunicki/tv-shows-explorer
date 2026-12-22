@@ -4,22 +4,10 @@ import type { Show } from '@src/api/types';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserStatus } from '@src/store/user/selectors';
 import { SESSION_ENDED } from '@src/tasks/endSession';
-import type { TaskResult } from '@src/tasks/types';
 import { showToast } from './tasks/showToast';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
-
-/** The toggle result as a toast: `data` tells whether the show is a favorite now. */
-const toToastMessage = (name: string, result: TaskResult<boolean>) => {
-  if (result.error === SESSION_ENDED) {
-    return 'Your session has ended. Log in again';
-  }
-  if (result.error !== undefined) {
-    return `Could not update favorites: ${result.error}`;
-  }
-
-  return result.data ? `"${name}" added to favorites` : `"${name}" removed from favorites`;
-};
+import { buildToastMessage } from './utils/buildToastMessage';
 
 export interface FavoriteClick {
   isPending: boolean;
@@ -62,7 +50,7 @@ export const useFavoriteClick = (show: Show): FavoriteClick => {
     try {
       // A confirmed add flies the star to the counter first; the count and the toast change once it has arrived
       const result = await toggleFavorite(show, flyStar);
-      const message = toToastMessage(show.name, result);
+      const message = buildToastMessage(show.name, result);
       showToast(message, result.error === undefined ? 'success' : 'error');
       if (result.error === SESSION_ENDED) {
         navigate('/login');

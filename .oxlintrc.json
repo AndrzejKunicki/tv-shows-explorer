@@ -165,9 +165,10 @@
                   "@src/api/**",
                   "@src/store/**",
                   "@src/tasks/**",
-                  "@src/lib/**"
+                  "@src/lib/**",
+                  "@src/utils/**"
                 ],
-                "message": "A view gets ready values and prop types from its presenter (./logic/usePresenter), not from api, store, tasks or lib"
+                "message": "A view gets ready values and prop types from its presenter (./logic/usePresenter), not from api, store, tasks, lib or utils"
               }
             ]
           }

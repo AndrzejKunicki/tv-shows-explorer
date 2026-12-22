@@ -4,7 +4,7 @@ import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadTopRated } from '@src/tasks/loadTopRated';
-import { REEL_ROWS } from './toReelRows';
+import { REEL_ROWS } from './utils/buildReelRows';
 import { usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadTopRated', () => ({ loadTopRated: vi.fn() }));

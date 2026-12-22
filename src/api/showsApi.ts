@@ -1,5 +1,6 @@
 import { request } from './request';
 import type { SearchPage, SearchParams, Show } from './types';
+import { buildSearchQuery } from './utils/buildSearchQuery';
 
 /**
  * The search request in flight. There is one search on the page, so only one search request runs at a time:
@@ -20,11 +21,7 @@ export const searchShows = async (params: SearchParams): Promise<SearchPage> => 
   const controller = new AbortController();
   searchController = controller;
 
-  const query = new URLSearchParams({ q: params.query, sort: params.sort, page: String(params.page) });
-  if (params.genre) {
-    query.set('genre', params.genre);
-  }
-
+  const query = buildSearchQuery(params);
   const page = await request<SearchPage>(`/api/shows/search?${query}`, { signal: controller.signal });
   // The response may have arrived right before a newer search started
   controller.signal.throwIfAborted();

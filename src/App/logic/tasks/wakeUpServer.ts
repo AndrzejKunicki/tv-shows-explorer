@@ -1,5 +1,6 @@
 import { checkServerHealth } from '@src/api/healthApi';
 import type { TaskResult } from '@src/tasks/types';
+import { pause } from '@src/App/logic/utils/pause';
 
 /** One health request waits at most this long; a sleeping server is then asked again. */
 export const HEALTH_TIMEOUT_MS = 10_000;
@@ -7,8 +8,6 @@ export const HEALTH_TIMEOUT_MS = 10_000;
 export const RETRY_DELAY_MS = 2000;
 /** After this long the server is considered not to wake up at all. */
 export const WAKE_DEADLINE_MS = 90_000;
-
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Waits until the server answers. The free hosting puts it to sleep after a break, and the first answer then

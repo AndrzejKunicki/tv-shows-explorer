@@ -2,7 +2,7 @@ import { Router, type Response } from 'express';
 import { addFavorite } from '#src/tasks/addFavorite.ts';
 import { listFavorites } from '#src/tasks/listFavorites.ts';
 import { removeFavorite } from '#src/tasks/removeFavorite.ts';
-import { parseInteger } from './queryParams.ts';
+import { parseInteger } from '#src/routes/utils/queryParams.ts';
 import { requireUser } from './requireUser.ts';
 
 export const favoritesRouter = Router();

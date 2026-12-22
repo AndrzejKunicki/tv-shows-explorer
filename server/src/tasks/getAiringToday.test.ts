@@ -1,7 +1,7 @@
 import { makePoster, makeShow } from '#src/api/testShows.ts';
 import { getAiringToday } from './getAiringToday.ts';
 import { getTodayShows } from './getTodayShows.ts';
-import { DISCOVER_ROW_SIZE } from './showRanking.ts';
+import { DISCOVER_ROW_SIZE } from '#src/tasks/utils/showRanking.ts';
 
 vi.mock('./getTodayShows.ts', () => ({ getTodayShows: vi.fn() }));
 const getTodayShowsMock = vi.mocked(getTodayShows);
