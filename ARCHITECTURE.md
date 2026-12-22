@@ -59,6 +59,8 @@ ComponentName/
     usePresenter.ts        ← presenter и все хуки компонента
     tasks/
       doSomething.ts       ← задачи, которые вызывает только этот компонент
+    utils/
+      buildSomething.ts    ← вспомогательные функции presenter и задач этого компонента
 ```
 
 - `ComponentName.tsx` (view) — только JSX. Единственная логика: вызов `usePresenter(props)`.
@@ -138,10 +140,30 @@ export const toggleFavorite = async (show: Show, waitBeforeAdding = async () => 
 const handleClick = async () => {
   setIsPending(true);
   const result = await toggleFavorite(show, () => flyToFavorites(buttonRef.current));
-  showToast(toToastMessage(show.name, result), result.error === undefined ? 'success' : 'error');
+  showToast(buildToastMessage(show.name, result), result.error === undefined ? 'success' : 'error');
   setIsPending(false);
 };
 ```
+
+### Вспомогательные функции (utils)
+
+Utility — маленькая чистая функция, которая делает одну небольшую вещь и повышает читаемость: собрать адрес
+с фильтрами (`buildSearchQuery`), подготовить текст (`getSearchMessage`), привести данные к нужному виду
+(`buildReelRows`, `normalizeBooks`). Вместо блока кода presenter или задачи читается её имя.
+
+- **Чистая функция:** данные на входе → результат на выходе. Без React, store, `src/api/`, API браузера и других
+  побочных эффектов. Сценарий со store и сервером — задача; обёртка над внешним кодом — `src/lib/`;
+  запрос к нашему backend — `src/api/`.
+- **Выносим, даже если это 3 строки,** когда имя объясняет намерение лучше, чем сам код, или внутри есть
+  ветвление либо преобразование. Не выносим одно очевидное выражение (`show.genres.join(', ')`).
+- **Расположение — как у задач, по числу пользователей:** утилита одного компонента — в `logic/utils/` рядом
+  с `tasks/`; утилита общего каталога — в его `utils/` (`src/api/utils/buildSearchQuery.ts`); нужна в нескольких
+  местах — `src/utils/` (`src/utils/show.ts`). Появился второй пользователь — переносим выше.
+- **Один файл — одна функция,** имя файла совпадает с именем функции и это глагол: `buildSearchQuery.ts`,
+  `isTypingTarget.ts`. Несколько функций об одном и том же, если вместе не больше 120 строк, — в одном файле
+  с именем-существительным: `show.ts` (`getPremiereYear`, `formatRating`, `getPosterUrl`, `joinMeta`), `date.ts`.
+- У каждого файла утилит — свой тест, как у любого `.ts`. View утилиты не импортирует: вычисляет presenter
+  (lint запрещает view импорт `@src/utils`).
 
 ### Явный вызов задач вместо реактивных цепочек
 
@@ -198,12 +220,13 @@ export const goToNextPage = async () => {
   готовые значения и обработчики (`isLoading`, `url`, `handleClick`). Как они вычислены — дело presenter.
   Обработчики не возвращают view результат задачи. Типы пропсов компонента (`<Component>Props`) тоже лежат
   в `logic/usePresenter.ts`.
-- **View не импортирует `@src/api`, `@src/store`, `@src/tasks`, `@src/lib`** (lint: `no-restricted-imports` для `*.tsx`).
+- **View не импортирует `@src/api`, `@src/store`, `@src/tasks`, `@src/lib`, `@src/utils`** (lint: `no-restricted-imports` для `*.tsx`).
   Объект из presenter родителя (например, `show`) view только передаёт дочернему компоненту, не заглядывая в поля.
 
 ### Направление зависимостей
 
-- Зависимости идут в одну сторону: View → Presenter → Task → Store, `src/api/` и `src/lib/`. Обратных импортов нет:
+- Зависимости идут в одну сторону: View → Presenter → Task → Store, `src/api/` и `src/lib/`; утилиты (`utils/`)
+  может вызвать любой из них, сами утилиты ни от кого из них не зависят. Обратных импортов нет:
   задача не импортирует presenter, store не импортирует задачи, `src/api/` и `src/lib/` — ни задачи, ни store,
   ни presenter. Presenter тоже может использовать `src/lib/` (§4 «Интеграции»).
 - Код, который меняется чаще, зависит от кода, который меняется реже. Отображение (view, presenter) меняется
@@ -360,7 +383,7 @@ src/lib/<module>/            ← один модуль на одну внешн�
 - С store работают presenter (через типизированные хуки) и задачи (через фасад). View никогда не импортирует store.
 - Подготовка данных для отображения (сколько сериалов помещается в ряд, раскладка стены постеров) — не в store,
   а у компонента, который их показывает: presenter читает из store исходный список и вызывает чистую функцию
-  из своего `logic/` (`ShowReel/logic/toReelRows.ts`). Store хранит один исходный список, каждый компонент
+  из своего `logic/utils/` (`ShowReel/logic/utils/buildReelRows.ts`). Store хранит один исходный список, каждый компонент
   берёт из него своё. Тяжёлое вычисление для анимации — в `useMemo`.
 - Локальное состояние UI, которое не нужно другим компонентам (значение инпута, loading/error одного
   действия, открыт ли список), остаётся в presenter (`useState`).

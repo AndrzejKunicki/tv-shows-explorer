@@ -1,27 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react';
 import type { Show } from '@src/api/types';
-import type { FavoritesStatus } from '@src/store/favorites/favoritesSlice';
 import { selectFavorites, selectFavoritesStatus } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserStatus } from '@src/store/user/selectors';
-import type { UserStatus } from '@src/store/user/userSlice';
-
-const getMessage = (userStatus: UserStatus, status: FavoritesStatus, count: number) => {
-  if (userStatus === 'guest') {
-    return 'Log in to keep your favorite shows.';
-  }
-  if ((userStatus === 'checking' || status === 'loading') && count === 0) {
-    return 'Loading favorites…';
-  }
-  if (status === 'failed') {
-    return 'Could not load favorites. Try again later.';
-  }
-  if (count === 0) {
-    return 'No favorites yet. Tap the star on any show to add it.';
-  }
-
-  return null;
-};
+import { getFavoritesMessage } from './utils/getFavoritesMessage';
 
 export interface FavoritesPanelProps {
   onClose: () => void;
@@ -46,7 +28,7 @@ export const usePresenter = (): FavoritesPanelPresenter => {
     closeRef.current?.focus();
   }, []);
 
-  const message = getMessage(userStatus, status, shows.length);
+  const message = getFavoritesMessage(userStatus, status, shows.length);
   const isGuest = userStatus === 'guest';
 
   return { shows, message, isGuest, closeRef };

@@ -1,4 +1,5 @@
 import type { Show } from '@src/api/types';
+import { formatRating, getPosterUrl, getPremiereYear, joinMeta } from '@src/utils/show';
 
 export interface PosterCardProps {
   show: Show;
@@ -15,10 +16,9 @@ export interface PosterCardPresenter {
 
 export const usePresenter = ({ show }: PosterCardProps): PosterCardPresenter => {
   const { name, url } = show;
-  const imageUrl = show.image?.medium ?? null;
-  const rating = show.rating.average ? show.rating.average.toFixed(1) : null;
-  const year = show.premiered?.slice(0, 4);
-  const meta = [year, show.genres[0]].filter(Boolean).join(' · ');
+  const imageUrl = getPosterUrl(show);
+  const rating = formatRating(show);
+  const meta = joinMeta([getPremiereYear(show), show.genres[0]]);
 
   return { name, url, imageUrl, rating, meta };
 };

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { findShowsPage } from '#src/tasks/findShowsPage.ts';
-import { parseSearchParams } from './queryParams.ts';
+import { parseSearchParams } from '#src/utils/queryParams.ts';
 
 export const showsRouter = Router();
 

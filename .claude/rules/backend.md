@@ -27,7 +27,14 @@ server/src/
   tasks/            — сценарии (findShowsPage, getAiringToday, addFavorite, login, findSessionUser, getCached, …)
   storage/          — данные в памяти как база: get/set без правил (cache.ts, favorite.ts, token.ts)
   api/              — клиент TVmaze (fetch) и типы
+  utils/            — чистые вспомогательные функции задач и роутов (showList.ts, showRanking.ts, pickGemPages.ts,
+                      queryParams.ts)
 ```
+
+- **Утилиты** — те же правила, что на клиенте (`ARCHITECTURE.md`, «Вспомогательные функции»): чистая функция
+  без storage, HTTP и TVmaze; файл с одной функцией — глагол (`pickGemPages.ts`), с несколькими об одном —
+  существительное (`showList.ts`: `listGenres`, `filterByGenre`, `sortShows`, `paginate`). Сервер плоский, поэтому
+  все утилиты — в `server/src/utils/`.
 
 - **Роуты** не содержат бизнес-логики: параметры → задача → ответ. Неверные параметры — `400 { error }`,
   ошибка TVmaze — `502 { error }` (общий обработчик в `app.ts`).

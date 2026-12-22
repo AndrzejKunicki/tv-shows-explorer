@@ -1,7 +1,7 @@
 import { searchShows } from '#src/api/tvmaze.ts';
 import type { SearchPage, SortBy } from '#src/api/types.ts';
 import { getCached } from './getCached.ts';
-import { filterByGenre, listGenres, paginate, sortShows } from './showList.ts';
+import { filterByGenre, listGenres, paginate, sortShows } from '#src/utils/showList.ts';
 
 export interface FindShowsPageParams {
   query: string;

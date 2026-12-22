@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from '@src/lib/reduced-motion';
+import { getCenter } from './utils/getCenter';
 
 /** The element the star flies to (the favorites counter); marked in its view with this attribute. */
 export const FAVORITES_TARGET_SELECTOR = '[data-favorites-target]';
@@ -7,8 +8,6 @@ export const FAVORITES_ICON_SELECTOR = '[data-favorites-icon]';
 export const FLY_DURATION_MS = 650;
 
 const STAR_PATH = 'm12 2.5 2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z';
-
-const center = (rect: DOMRect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
 
 /** A gold star drawn over the page at the clicked star, so it can fly above everything. */
 const createFlyingStar = (rect: DOMRect) => {
@@ -43,8 +42,8 @@ export const flyToFavorites = async (from: HTMLElement | null): Promise<void> =>
   }
 
   const fromRect = from.getBoundingClientRect();
-  const start = center(fromRect);
-  const end = center(target.getBoundingClientRect());
+  const start = getCenter(fromRect);
+  const end = getCenter(target.getBoundingClientRect());
   const dx = end.x - start.x;
   const dy = end.y - start.y;
   const star = createFlyingStar(fromRect);

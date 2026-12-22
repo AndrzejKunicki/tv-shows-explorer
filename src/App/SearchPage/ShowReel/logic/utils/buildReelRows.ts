@@ -1,4 +1,5 @@
 import type { Show } from '@src/api/types';
+import { getPosterUrl } from '@src/utils/show';
 
 export const REEL_ROWS = 4;
 export const REEL_POSTERS_PER_ROW = 10;
@@ -17,10 +18,10 @@ export interface ReelRow {
 }
 
 /** The top rated shows (with posters, chosen by the server), laid out in rows for the background wall. */
-export const toReelRows = (shows: Show[]): ReelRow[] => {
+export const buildReelRows = (shows: Show[]): ReelRow[] => {
   const posters = shows
     .slice(0, REEL_ROWS * REEL_POSTERS_PER_ROW)
-    .map((show) => ({ id: show.id, imageUrl: show.image?.medium ?? '' }));
+    .map((show) => ({ id: show.id, imageUrl: getPosterUrl(show) ?? '' }));
 
   const rowCount = posters.length >= REEL_ROWS * 2 ? REEL_ROWS : 0;
   const rows = Array.from({ length: rowCount }, (_, rowIndex) => {

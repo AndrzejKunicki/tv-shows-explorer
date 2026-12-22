@@ -4,15 +4,13 @@ import { selectDraft } from '@src/store/shows/selectors';
 import { clearSearch } from './tasks/clearSearch';
 import { findTypedText } from './tasks/findTypedText';
 import { typeQuery } from './tasks/typeQuery';
+import { isTypingTarget } from './utils/isTypingTarget';
 
 /** Pressing this key anywhere on the page (outside a text field) focuses the search field. */
 export const FOCUS_KEY = '/';
 
 /** How long the text must stay unchanged before it is searched. */
 export const SEARCH_DEBOUNCE_MS = 300;
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 /** What the `SearchBar` view gets: the field value, its ref and the handlers. */
 export interface SearchBarPresenter {
@@ -36,7 +34,7 @@ export const usePresenter = (): SearchBarPresenter => {
 
   useEffect(() => {
     const handleGlobalKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === FOCUS_KEY && !isTyping(event.target)) {
+      if (event.key === FOCUS_KEY && !isTypingTarget(event.target)) {
         event.preventDefault();
         inputRef.current?.focus();
       }

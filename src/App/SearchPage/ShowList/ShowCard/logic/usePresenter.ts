@@ -2,6 +2,7 @@ import type { Show } from '@src/api/types';
 import { getTextFromHtml } from '@src/lib/html-text';
 import { selectFeatureFlag } from '@src/store/featureFlags/selectors';
 import { useAppSelector } from '@src/store/hooks';
+import { formatRating, getPosterUrl, getPremiereYear, joinMeta } from '@src/utils/show';
 
 /** The feature flag that switches the card design (see `server/src/storage/featureFlags.ts`). */
 export const CARD_DESIGN_FLAG = 'card-design';
@@ -30,10 +31,9 @@ export const usePresenter = ({ show }: ShowCardProps): ShowCardPresenter => {
   const designFlag = useAppSelector((state) => selectFeatureFlag(state, CARD_DESIGN_FLAG));
   const design: CardDesign = designFlag === 'poster' ? 'poster' : 'classic';
   const { name, url } = show;
-  const year = show.premiered?.slice(0, 4);
-  const rating = show.rating.average ? show.rating.average.toFixed(1) : null;
-  const imageUrl = show.image?.medium ?? null;
-  const meta = [year, show.language].filter(Boolean).join(' · ');
+  const rating = formatRating(show);
+  const imageUrl = getPosterUrl(show);
+  const meta = joinMeta([getPremiereYear(show), show.language]);
   const genres = show.genres.join(', ');
   const summary = show.summary ? getTextFromHtml(show.summary) : null;
 
