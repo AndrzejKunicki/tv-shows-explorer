@@ -1,7 +1,7 @@
 import type { Show } from '#src/api/types.ts';
 import { getShowIndex } from './getShowIndex.ts';
-import { pickGemPages } from '#src/utils/pickGemPages.ts';
-import { byRatingDesc, DISCOVER_ROW_SIZE, uniqueById, withPoster } from '#src/utils/showRanking.ts';
+import { pickGemPages } from '#src/tasks/utils/pickGemPages.ts';
+import { byRatingDesc, DISCOVER_ROW_SIZE, uniqueById, withPoster } from '#src/tasks/utils/showRanking.ts';
 
 export const GEM_MIN_RATING = 7.8;
 /** Below this TVMaze popularity a well rated show counts as "under the radar". */
