@@ -1,5 +1,6 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { analyticsRouter } from '#src/routes/analytics.ts';
 import { authRouter } from '#src/routes/auth.ts';
 import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
@@ -29,6 +30,7 @@ export const createApp = () => {
   app.use('/api/auth', authRouter);
   app.use('/api/favorites', favoritesRouter);
   app.use('/api/feature-flags', featureFlagsRouter);
+  app.use('/api/analytics', analyticsRouter);
   app.use(handleError);
 
   return app;

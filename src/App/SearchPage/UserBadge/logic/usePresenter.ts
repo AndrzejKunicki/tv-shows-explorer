@@ -1,5 +1,6 @@
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserEmail, selectUserStatus } from '@src/store/user/selectors';
+import { trackEvent } from '@src/tasks/trackEvent';
 import { logOut } from './tasks/logOut';
 
 /** What the `UserBadge` view gets: who is logged in (null for a guest) and the logout handler. */
@@ -16,6 +17,8 @@ export const usePresenter = (): UserBadgePresenter => {
   const isVisible = status !== 'checking';
 
   const handleLogout = () => {
+    // Recorded before the logout, while the event still belongs to the user's session
+    trackEvent('logged_out', {});
     logOut();
   };
 

@@ -4,10 +4,9 @@ import { selectDraft } from '@src/store/shows/selectors';
 import { clearSearch } from './tasks/clearSearch';
 import { findTypedText } from './tasks/findTypedText';
 import { typeQuery } from './tasks/typeQuery';
-import { isTypingTarget } from './utils/isTypingTarget';
-
-/** Pressing this key anywhere on the page (outside a text field) focuses the search field. */
-export const FOCUS_KEY = '/';
+import { trackEvent } from '@src/tasks/trackEvent';
+import { trackSearchResult } from '@src/tasks/trackSearchResult';
+import { useFocusKey } from './useFocusKey';
 
 /** How long the text must stay unchanged before it is searched. */
 export const SEARCH_DEBOUNCE_MS = 300;
@@ -32,24 +31,18 @@ export const usePresenter = (): SearchBarPresenter => {
 
   useEffect(() => cancelDebounce, []);
 
-  useEffect(() => {
-    const handleGlobalKey = (event: globalThis.KeyboardEvent) => {
-      if (event.key === FOCUS_KEY && !isTypingTarget(event.target)) {
-        event.preventDefault();
-        inputRef.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', handleGlobalKey);
+  useFocusKey(inputRef);
 
-    return () => document.removeEventListener('keydown', handleGlobalKey);
-  }, []);
-
+  const searchTypedText = async () => {
+    const result = await findTypedText();
+    trackSearchResult('typing', result);
+  };
   // A space typed at the end does not change the query, so the waiting search keeps its time
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { data: hasQueryChanged } = typeQuery(event.target.value);
     if (hasQueryChanged) {
       cancelDebounce();
-      debounceTimer.current = setTimeout(findTypedText, SEARCH_DEBOUNCE_MS);
+      debounceTimer.current = setTimeout(searchTypedText, SEARCH_DEBOUNCE_MS);
     }
   };
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => event.preventDefault();
@@ -57,6 +50,7 @@ export const usePresenter = (): SearchBarPresenter => {
     if (event.key === 'Escape') {
       cancelDebounce();
       clearSearch();
+      trackEvent('search_cleared', {});
     }
   };
 

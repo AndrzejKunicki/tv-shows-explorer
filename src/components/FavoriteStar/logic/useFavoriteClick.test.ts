@@ -5,26 +5,26 @@ import { renderHookWithStore } from '@src/store/testStore';
 import { userSet, type UserStatus } from '@src/store/user/userSlice';
 import { SESSION_ENDED } from '@src/tasks/endSession';
 import { showToast } from './tasks/showToast';
+import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { useFavoriteClick } from './useFavoriteClick';
 
 vi.mock('./tasks/showToast', () => ({ showToast: vi.fn() }));
 vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
+vi.mock('./tasks/trackFavoriteClick', () => ({ trackFavoriteClick: vi.fn() }));
 vi.mock('./flyToFavorites', () => ({ flyToFavorites: vi.fn().mockResolvedValue(undefined) }));
 const toggleFavoriteMock = vi.mocked(toggleFavorite);
-
 const show = { ...makeShow(1, []), name: 'Lost' };
 
-/** The star (and the current address) for a user with the given status: logged in unless said otherwise. */
+/** The star in the results (and the current address) for a user with the given status, logged in by default. */
 const renderStar = (status: UserStatus = 'authorized', store = createStore()) => {
   store.dispatch(userSet({ email: status === 'authorized' ? 'ann@x.io' : null, status }));
-  const rendered = renderHookWithStore(() => ({ ...useFavoriteClick(show), path: useLocation().pathname }), store);
+  const rendered = renderHookWithStore(() => ({ ...useFavoriteClick(show, 'results'), path: useLocation().pathname }), store);
 
   return rendered;
 };
 
-/** Like the real task after a confirmed add: waits for the given step, then answers. */
 const addConfirmed = () =>
   toggleFavoriteMock.mockImplementation(async (_show, waitBeforeAdding) => {
     await waitBeforeAdding?.();
@@ -68,6 +68,7 @@ describe('useFavoriteClick', () => {
     await act(() => result.current.handleClick());
 
     expect(showToast).toHaveBeenCalledWith(message, tone);
+    expect(trackFavoriteClick).toHaveBeenCalledWith(show, 'results', taskResult);
     expect(result.current.path).toBe(path);
   });
 
@@ -81,6 +82,7 @@ describe('useFavoriteClick', () => {
     expect(toggleFavoriteMock).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledTimes(1);
     expect(showToast).toHaveBeenCalledWith('Log in to add shows to your favorites', 'error');
+    expect(trackFavoriteClick).toHaveBeenCalledWith(show, 'results', 'guest');
     expect(guest.result.current.path).toBe('/login');
   });
 

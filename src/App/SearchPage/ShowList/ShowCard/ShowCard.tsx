@@ -11,7 +11,7 @@ export const ShowCard = (props: ShowCardProps) => {
       <div className={styles.media}>
         {rating && <RatingBadge rating={rating} />}
         <div className={styles.star}>
-          <FavoriteStar show={props.show} />
+          <FavoriteStar show={props.show} place="results" />
         </div>
         {imageUrl ? (
           <img className={styles.image} src={imageUrl} alt={name} loading="lazy" />

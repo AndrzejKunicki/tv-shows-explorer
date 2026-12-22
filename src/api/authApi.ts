@@ -1,3 +1,4 @@
+import { flushAnalytics } from './analyticsApi';
 import { request } from './request';
 import { clearToken, getToken, saveToken } from './token';
 
@@ -8,6 +9,8 @@ export interface CurrentUser {
 
 /** Ends a session on the server; a failure only means the server forgets it on restart. */
 const endServerSession = async (token: string) => {
+  // The session's events must reach the server while it still knows whose they are
+  await flushAnalytics();
   try {
     await request<void>('/api/auth/logout', { method: 'POST', token });
   } catch {
@@ -37,6 +40,7 @@ export const fetchCurrentUser = () => request<CurrentUser>('/api/auth/me');
 
 /** Ends the session on the server; the token is forgotten here even when the server cannot be reached. */
 export const requestLogout = async () => {
+  await flushAnalytics();
   try {
     await request<void>('/api/auth/logout', { method: 'POST' });
   } finally {

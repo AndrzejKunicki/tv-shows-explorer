@@ -89,8 +89,26 @@ server/src/
   `GET /api/feature-flags/set?name=…&value=…&key=…` → `{ name, value }`. Это `GET`, потому что флаг меняют,
   вводя адрес в браузере (требование задания). Поэтому: ключ администратора (`403` без него), `404` для
   неизвестного флага, `400` для значения не из списка, `Cache-Control: no-store` на обоих маршрутах.
-- Ключ — переменная окружения `FEATURE_FLAGS_KEY` (на Render задаём свой), без неё — `admin`. Проверка ключа,
+- Ключ администратора — задача `isAdminKey`: переменная окружения `ADMIN_KEY` (старое имя `FEATURE_FLAGS_KEY` тоже
+  работает; на Render задаём свой), без неё — `admin`. Проверка ключа,
   флага и значения — в задаче `setFeatureFlag`, роут только читает query и переводит результат в статус.
+
+## Аналитика
+
+- Обычный объект `const analytics = {}` в `storage/analytics.ts`: события по субъекту (email или `anonymous`),
+  старые первыми. Живут до перезапуска процесса; задача `recordAnalyticsEvents` хранит последние 500 на субъект.
+- API:
+  - `POST /api/analytics/events { visitorId, sentAt, events }` → `204`. Автор — пользователь сессии
+    (`findSessionUser`); без живой сессии — группа `anonymous`, **никогда не `401`**: аналитика гостя
+    и забытой сессии тоже нужна, а `401` стёр бы токен на клиенте. Пачку проверяет `routes/utils/parseAnalyticsBatch`
+    (до 50 событий, имя `snake_case`, только простые значения), иначе `400`.
+  - `GET /api/analytics/subjects` → `{ users, anonymous }` (пользователи — недавно активные первыми);
+    `GET /api/analytics/subjects/:id/events` → `{ sessions }` (`404` для неизвестного). Оба — только с заголовком
+    `X-Admin-Key` (`routes/requireAdmin.ts`, иначе `403`) и `Cache-Control: no-store`.
+- Время события — по часам сервера: клиент присылает `at` и `sentAt`, сервер сохраняет `now - (sentAt - at)`
+  (`tasks/utils/toServerTime`), так неверные часы клиента не ломают порядок.
+- Сессия — визиты одного браузера (`visitorId`) без паузы дольше 30 мин (`tasks/utils/splitIntoSessions`);
+  новые сессии первыми, события внутри — по порядку.
 
 ## Типы ответа
 

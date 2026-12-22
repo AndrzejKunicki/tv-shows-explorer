@@ -38,3 +38,16 @@ export interface SearchPage {
   /** Genres of all results of the query, sorted. */
   genres: string[];
 }
+
+/** A short value of an analytics event; what happened is told by the event name. */
+export type AnalyticsValue = string | number | boolean | null;
+
+/** One analytics event as it is sent to the server. */
+export interface AnalyticsEventRecord {
+  name: string;
+  /** When it happened (ms since epoch, client clock; the server corrects the clock). */
+  at: number;
+  props: Record<string, AnalyticsValue>;
+  /** The feature flag values the user saw then: lets the product compare variants. */
+  flags: Record<string, string>;
+}

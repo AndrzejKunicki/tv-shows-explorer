@@ -4,11 +4,13 @@ import { showsSet } from '@src/store/shows/showsSlice';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { loadAiringToday } from '@src/tasks/loadAiringToday';
+import { trackSearchResult } from '@src/tasks/trackSearchResult';
 import { pickSuggestion } from './tasks/pickSuggestion';
 import { POPULAR_TODAY_COUNT, usePresenter } from './usePresenter';
 
 vi.mock('@src/tasks/loadAiringToday', () => ({ loadAiringToday: vi.fn() }));
 vi.mock('./tasks/pickSuggestion', () => ({ pickSuggestion: vi.fn() }));
+vi.mock('@src/tasks/trackSearchResult', () => ({ trackSearchResult: vi.fn() }));
 
 const storeWithSchedule = () => {
   const store = createStore();
@@ -56,13 +58,13 @@ describe('PopularToday usePresenter', () => {
     expect(result.current.isVisible).toBe(false);
   });
 
-  it('picks the selected name as the search', () => {
+  it('picks the selected name as the search and records what it showed', async () => {
+    vi.mocked(pickSuggestion).mockResolvedValue({ data: null });
     const { result } = renderHookWithStore(usePresenter, storeWithSchedule());
 
-    act(() => {
-      result.current.handleSelect('Show 2');
-    });
+    await act(() => result.current.handleSelect('Show 2'));
 
     expect(pickSuggestion).toHaveBeenCalledWith('Show 2');
+    expect(trackSearchResult).toHaveBeenCalledWith('suggestion', { data: null });
   });
 });

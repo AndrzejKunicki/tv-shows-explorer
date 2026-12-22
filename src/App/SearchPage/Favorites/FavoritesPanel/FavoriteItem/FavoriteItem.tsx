@@ -19,7 +19,7 @@ export const FavoriteItem = (props: FavoriteItemProps) => {
         </a>
         {meta && <p className={styles.meta}>{meta}</p>}
       </div>
-      <FavoriteStar show={props.show} />
+      <FavoriteStar show={props.show} place="favorites" />
     </div>
   );
 };

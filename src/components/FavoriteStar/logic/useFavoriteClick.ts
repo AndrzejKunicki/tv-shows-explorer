@@ -3,8 +3,10 @@ import { useNavigate } from 'react-router';
 import type { Show } from '@src/api/types';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserStatus } from '@src/store/user/selectors';
+import type { FavoritePlace } from '@src/tasks/analyticsEvents';
 import { SESSION_ENDED } from '@src/tasks/endSession';
 import { showToast } from './tasks/showToast';
+import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { buildToastMessage } from './utils/buildToastMessage';
@@ -17,7 +19,7 @@ export interface FavoriteClick {
 }
 
 /** What a click on the star does: toggles the favorite (with the flight and the toast) or sends a guest to log in. */
-export const useFavoriteClick = (show: Show): FavoriteClick => {
+export const useFavoriteClick = (show: Show, place: FavoritePlace): FavoriteClick => {
   const navigate = useNavigate();
   const userStatus = useAppSelector(selectUserStatus);
   // Ignores more clicks until the toast is shown (request + flight). Not `disabled`: it would lose keyboard focus
@@ -40,6 +42,7 @@ export const useFavoriteClick = (show: Show): FavoriteClick => {
     // A guest cannot add favorites: the star leads to the login page
     if (userStatus === 'guest') {
       showToast('Log in to add shows to your favorites', 'error');
+      trackFavoriteClick(show, place, 'guest');
       navigate('/login');
 
       return;
@@ -52,6 +55,7 @@ export const useFavoriteClick = (show: Show): FavoriteClick => {
       const result = await toggleFavorite(show, flyStar);
       const message = buildToastMessage(show.name, result);
       showToast(message, result.error === undefined ? 'success' : 'error');
+      trackFavoriteClick(show, place, result);
       if (result.error === SESSION_ENDED) {
         navigate('/login');
       }

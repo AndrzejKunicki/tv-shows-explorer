@@ -13,6 +13,8 @@ interface RequestOptions {
   signal?: AbortSignal;
   /** The session token to send instead of the saved one (to end an old session after switching users). */
   token?: string | null;
+  /** Lets the request finish after the page is closed (analytics sent on leaving). */
+  keepalive?: boolean;
 }
 
 /** A failed answer of our backend: the server's message and the HTTP status. */
@@ -37,7 +39,7 @@ export const isUnauthorized = (error: unknown) => error instanceof ApiError && e
  * Sends the session token when there is one.
  */
 export const request = async <T>(path: string, options: RequestOptions = {}): Promise<T> => {
-  const { method = 'GET', body, signal } = options;
+  const { method = 'GET', body, signal, keepalive } = options;
   const token = options.token === undefined ? getToken() : options.token;
   const headers: Record<string, string> = {};
   if (token) {
@@ -48,7 +50,11 @@ export const request = async <T>(path: string, options: RequestOptions = {}): Pr
   }
 
   const json = body === undefined ? undefined : JSON.stringify(body);
-  const response = await fetch(`${API_URL}${path}`, { method, headers, body: json, signal });
+  const init: RequestInit = { method, headers, body: json, signal };
+  if (keepalive) {
+    init.keepalive = true;
+  }
+  const response = await fetch(`${API_URL}${path}`, init);
 
   if (!response.ok) {
     // The server has forgotten this session, so the saved token is of no use. Only when it is still the token

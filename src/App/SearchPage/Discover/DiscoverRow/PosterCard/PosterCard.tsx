@@ -19,7 +19,7 @@ export const PosterCard = (props: PosterCardProps) => {
       </a>
       {/* Outside the link: a button inside a link is not allowed */}
       <div className={styles.star}>
-        <FavoriteStar show={props.show} />
+        <FavoriteStar show={props.show} place="discover" />
       </div>
     </article>
   );

@@ -1,10 +1,12 @@
 import type { ChangeEvent } from 'react';
 import { showsSet } from '@src/store/shows/showsSlice';
 import { renderHookWithStore } from '@src/store/testStore';
+import { trackSearchResult } from '@src/tasks/trackSearchResult';
 import { changeSort } from './tasks/changeSort';
 import { SORT_OPTIONS, usePresenter } from './usePresenter';
 
 vi.mock('./tasks/changeSort', () => ({ changeSort: vi.fn() }));
+vi.mock('@src/tasks/trackSearchResult', () => ({ trackSearchResult: vi.fn() }));
 
 const changeEvent = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLSelectElement>;
 
@@ -30,18 +32,21 @@ describe('SortSelect usePresenter', () => {
     expect(result.current.value).toBe('rating');
   });
 
-  it('changes the sort order through the task', () => {
+  it('changes the sort order through the task and records what it showed', async () => {
+    vi.mocked(changeSort).mockResolvedValue({ data: null });
     const { result } = renderHookWithStore(usePresenter);
 
-    act(() => result.current.handleChange(changeEvent('rating')));
+    await act(() => result.current.handleChange(changeEvent('rating')));
 
     expect(changeSort).toHaveBeenCalledWith('rating');
+    expect(trackSearchResult).toHaveBeenCalledWith('sort', { data: null });
   });
 
-  it('ignores unknown values', () => {
+  it('ignores unknown values', async () => {
+    vi.mocked(changeSort).mockClear();
     const { result } = renderHookWithStore(usePresenter);
 
-    act(() => result.current.handleChange(changeEvent('name')));
+    await act(() => result.current.handleChange(changeEvent('name')));
 
     expect(changeSort).not.toHaveBeenCalled();
   });
