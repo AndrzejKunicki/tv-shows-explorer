@@ -36,16 +36,26 @@ export const usePresenter = (): LoginPagePresenter => {
 
   // The star the user clicked as a guest brought them here: now it adds the show
   const addClickedFavorite = async () => {
-    const { error: addError, data: show } = await addPendingFavorite();
+    const { error: addError, data: pending } = await addPendingFavorite();
     if (addError !== undefined) {
       showToast(`Logged in, but the show was not added to favorites: ${addError}`, 'error');
 
       return;
     }
-    if (show) {
-      showToast(`"${show.name}" added to favorites`, 'success');
-      trackEvent('favorite_added', { showId: show.id, showName: show.name, place: 'login' });
+    if (!pending) {
+      return;
     }
+
+    const { show, wasAdded } = pending;
+    // A guest sees every star empty: the show may be a favorite already, then nothing was added
+    if (!wasAdded) {
+      showToast(`"${show.name}" is already in your favorites`, 'success');
+
+      return;
+    }
+
+    showToast(`"${show.name}" added to favorites`, 'success');
+    trackEvent('favorite_added', { showId: show.id, showName: show.name, place: 'login' });
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
