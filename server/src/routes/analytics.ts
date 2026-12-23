@@ -11,7 +11,7 @@ export const analyticsRouter = Router();
 
 /**
  * POST /api/analytics/events `{ visitorId, sentAt, events }` → 204. Never 401: without a live session
- * (a guest, or the server forgot the session) the events go to the anonymous group.
+ * (a guest, or the server forgot the session) the events go to the guests group.
  */
 analyticsRouter.post('/events', (request, response) => {
   const parsed = parseAnalyticsBatch(request.body);
@@ -31,12 +31,12 @@ analyticsRouter.use(['/subjects', '/subjects/*path'], requireAdmin, (_request, r
   next();
 });
 
-/** GET /api/analytics/subjects: `{ users: [...], anonymous: {...} | null }`. */
+/** GET /api/analytics/subjects: `{ users: [...], guests: {...} | null }`. */
 analyticsRouter.get('/subjects', (_request, response) => {
   response.json(listAnalyticsSubjects());
 });
 
-/** GET /api/analytics/subjects/:id/events: `{ sessions }`, the newest first; the id is an email or "anonymous". */
+/** GET /api/analytics/subjects/:id/events: `{ sessions }`, the newest first; the id is an email or "guests". */
 analyticsRouter.get('/subjects/:id/events', (request, response) => {
   const sessions = getAnalyticsHistory(request.params.id);
   if (!sessions) {

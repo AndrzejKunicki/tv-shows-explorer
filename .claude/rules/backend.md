@@ -95,14 +95,14 @@ server/src/
 
 ## Аналитика
 
-- Обычный объект `const analytics = {}` в `storage/analytics.ts`: события по субъекту (email или `anonymous`),
+- Обычный объект `const analytics = {}` в `storage/analytics.ts`: события по субъекту (email или `guests` — всё без живой сессии),
   старые первыми. Живут до перезапуска процесса; задача `recordAnalyticsEvents` хранит последние 500 на субъект.
 - API:
   - `POST /api/analytics/events { visitorId, sentAt, events }` → `204`. Автор — пользователь сессии
-    (`findSessionUser`); без живой сессии — группа `anonymous`, **никогда не `401`**: аналитика гостя
+    (`findSessionUser`); без живой сессии — группа `guests`, **никогда не `401`**: аналитика гостя
     и забытой сессии тоже нужна, а `401` стёр бы токен на клиенте. Пачку проверяет `routes/utils/parseAnalyticsBatch`
     (до 50 событий, имя `snake_case`, только простые значения), иначе `400`.
-  - `GET /api/analytics/subjects` → `{ users, anonymous }` (пользователи — недавно активные первыми);
+  - `GET /api/analytics/subjects` → `{ users, guests }` (пользователи — недавно активные первыми);
     `GET /api/analytics/subjects/:id/events` → `{ sessions }` (`404` для неизвестного). Оба — только с заголовком
     `X-Admin-Key` (`routes/requireAdmin.ts`, иначе `403`) и `Cache-Control: no-store`.
 - Время события — по часам сервера: клиент присылает `at` и `sentAt`, сервер сохраняет `now - (sentAt - at)`

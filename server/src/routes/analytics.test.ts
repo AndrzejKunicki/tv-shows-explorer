@@ -47,11 +47,11 @@ describe('analytics routes', () => {
   });
 
   it('GET /subjects lists users for the admin, without a cache', async () => {
-    vi.mocked(listAnalyticsSubjects).mockReturnValue({ users: [], anonymous: null });
+    vi.mocked(listAnalyticsSubjects).mockReturnValue({ users: [], guests: null });
     const response = await request('/api/analytics/subjects', asAdmin);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ users: [], anonymous: null });
+    expect(response.body).toEqual({ users: [], guests: null });
     expect(response.headers.get('cache-control')).toBe('no-store');
   });
 
@@ -67,7 +67,7 @@ describe('analytics routes', () => {
 
   it('answers 403 to reading without the admin key', async () => {
     const list = await request('/api/analytics/subjects');
-    const history = await request('/api/analytics/subjects/anonymous/events', { headers: { 'X-Admin-Key': 'x' } });
+    const history = await request('/api/analytics/subjects/guests/events', { headers: { 'X-Admin-Key': 'x' } });
 
     expect([list.status, history.status]).toEqual([403, 403]);
     expect(getAnalyticsHistory).not.toHaveBeenCalled();

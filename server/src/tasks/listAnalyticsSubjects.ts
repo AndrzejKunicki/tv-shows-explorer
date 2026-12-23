@@ -1,7 +1,7 @@
-import { ANONYMOUS, analyticsStorage } from '#src/storage/analytics.ts';
+import { GUESTS, analyticsStorage } from '#src/storage/analytics.ts';
 
 export interface AnalyticsSubject {
-  /** The user's email, or "anonymous". */
+  /** The user's email, or "guests". */
   id: string;
   eventCount: number;
   /** How many browsers (guests, or devices of one user). */
@@ -17,14 +17,14 @@ const describeSubject = (id: string): AnalyticsSubject => {
   return { id, eventCount: events.length, visitorCount, lastSeenAt };
 };
 
-/** Users with analytics, the most recently active first, and the anonymous group (null while it is empty). */
+/** Users with analytics, the most recently active first, and the guests group (null while it is empty). */
 export const listAnalyticsSubjects = () => {
   const users = analyticsStorage
     .subjects()
-    .filter((id) => id !== ANONYMOUS)
+    .filter((id) => id !== GUESTS)
     .map(describeSubject)
     .sort((a, b) => b.lastSeenAt - a.lastSeenAt);
-  const anonymous = analyticsStorage.list(ANONYMOUS).length > 0 ? describeSubject(ANONYMOUS) : null;
+  const guests = analyticsStorage.list(GUESTS).length > 0 ? describeSubject(GUESTS) : null;
 
-  return { users, anonymous };
+  return { users, guests };
 };

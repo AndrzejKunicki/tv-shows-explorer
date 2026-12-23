@@ -1,4 +1,4 @@
-import { ANONYMOUS, analyticsStorage, type AnalyticsEvent } from '#src/storage/analytics.ts';
+import { GUESTS, analyticsStorage, type AnalyticsEvent } from '#src/storage/analytics.ts';
 import { toServerTime } from '#src/tasks/utils/toServerTime.ts';
 
 /** How many latest events are kept per subject, so memory does not grow without end. */
@@ -12,11 +12,11 @@ export interface AnalyticsBatch {
 }
 
 /**
- * Saves a batch of the client's events: a logged-in user's under their email, a guest's in the anonymous group.
+ * Saves a batch of the client's events: a logged-in user's under their email, a guest's in the guests group.
  * The author is decided by the session on the server, never by the client.
  */
 export const recordAnalyticsEvents = (email: string | undefined, batch: AnalyticsBatch, now = Date.now()) => {
-  const subject = email ?? ANONYMOUS;
+  const subject = email ?? GUESTS;
   const received = batch.events.map((event) => ({
     ...event,
     at: toServerTime(event.at, batch.sentAt, now),

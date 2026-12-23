@@ -1,4 +1,4 @@
-import { ANONYMOUS, analyticsStorage } from '#src/storage/analytics.ts';
+import { GUESTS, analyticsStorage } from '#src/storage/analytics.ts';
 import { ANALYTICS_EVENTS_LIMIT, recordAnalyticsEvents } from './recordAnalyticsEvents.ts';
 
 const event = (name: string, at: number) => ({ name, at, props: {}, flags: { 'card-design': 'poster' } });
@@ -16,10 +16,10 @@ describe('recordAnalyticsEvents', () => {
     ]);
   });
 
-  it('saves a guest\'s events in the anonymous group', () => {
+  it('saves a guest\'s events in the guests group', () => {
     recordAnalyticsEvents(undefined, { visitorId: 'v2', sentAt: 0, events: [event('page_viewed', 0)] }, 10);
 
-    expect(analyticsStorage.list(ANONYMOUS)).toHaveLength(1);
+    expect(analyticsStorage.list(GUESTS)).toHaveLength(1);
   });
 
   it('keeps the events in time order and only the latest ones', () => {

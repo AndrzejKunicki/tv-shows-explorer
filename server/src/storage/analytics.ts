@@ -12,8 +12,11 @@ export interface AnalyticsEvent {
   flags: Record<string, string>;
 }
 
-/** Whose events these are: a user's email, or `ANONYMOUS` for everything done without logging in. */
-export const ANONYMOUS = 'anonymous';
+/**
+ * Whose events these are: a user's email, or `GUESTS` for everything done without a live session
+ * (a guest, or a user whose session the server forgot). An email always has "@", so it never clashes.
+ */
+export const GUESTS = 'guests';
 
 /** Analytics events in server memory, oldest first, per subject. They are lost when the server restarts. */
 const analytics: Record<string, AnalyticsEvent[]> = {};
