@@ -15,12 +15,20 @@ const getClientErrorStatus = (error: unknown) => {
   return isClientError ? status : null;
 };
 
-/** Turns a failed TVmaze request (or any other error) into a JSON 502 response; a bad request stays a 4xx. */
+/**
+ * Turns a failed TVmaze request (or any other error) into a JSON 502 response. A bad request stays a 4xx with
+ * a plain message: the parser's own text tells the client about the server's internals.
+ */
 const handleError = (error: unknown, _request: Request, response: Response, _next: NextFunction) => {
-  const message = error instanceof Error ? error.message : 'Unknown error';
-  const status = getClientErrorStatus(error) ?? 502;
+  const clientStatus = getClientErrorStatus(error);
+  if (clientStatus !== null) {
+    response.status(clientStatus).json({ error: 'The request body is not valid JSON or is too big' });
 
-  response.status(status).json({ error: message });
+    return;
+  }
+
+  const message = error instanceof Error ? error.message : 'Unknown error';
+  response.status(502).json({ error: message });
 };
 
 /** The HTTP app: middleware and routes. The port is chosen by `index.ts`. */

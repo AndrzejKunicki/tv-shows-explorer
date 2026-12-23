@@ -43,5 +43,6 @@ describe('app', () => {
     });
 
     expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'The request body is not valid JSON or is too big' });
   });
 });
