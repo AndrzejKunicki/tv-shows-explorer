@@ -1,4 +1,5 @@
 import type { AnalyticsValue, StoredAnalyticsEvent } from '@src/api/types';
+import { countOf } from '@src/utils/countOf';
 import { describeSearch } from './describeSearch';
 
 type Props = Record<string, AnalyticsValue>;
@@ -26,7 +27,7 @@ const describers: Record<string, (props: Props) => string> = {
   favorite_removed: (props) => `Removed "${props.showName}" from favorites in ${place(props)}`,
   favorite_failed: (props) => `Could not change "${props.showName}" in favorites: ${props.error}`,
   favorite_guest_sent_to_login: (props) => `Tried to add "${props.showName}" to favorites as a guest: sent to log in`,
-  favorites_opened: (props) => `Opened the favorites list (${props.count} shows)`,
+  favorites_opened: (props) => `Opened the favorites list (${countOf(props.count, 'show', 'shows')})`,
   login_succeeded: () => 'Logged in',
   login_failed: (props) => `Could not log in: ${props.error}`,
   logged_out: () => 'Logged out',

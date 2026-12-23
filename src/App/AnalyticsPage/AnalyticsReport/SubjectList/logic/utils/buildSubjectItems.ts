@@ -1,4 +1,5 @@
 import type { AnalyticsSubject, AnalyticsSubjects } from '@src/api/types';
+import { countOf } from '@src/utils/countOf';
 import { formatClock, formatDay } from '@src/utils/date';
 
 export interface SubjectItem {
@@ -9,11 +10,10 @@ export interface SubjectItem {
   isGuests: boolean;
 }
 
-const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`;
 
 const describe = (subject: AnalyticsSubject, browsers: [string, string]) => {
   const lastActive = `last active ${formatDay(subject.lastSeenAt)}, ${formatClock(subject.lastSeenAt)}`;
-  const meta = [count(subject.eventCount, 'event', 'events'), count(subject.visitorCount, ...browsers), lastActive];
+  const meta = [countOf(subject.eventCount, 'event', 'events'), countOf(subject.visitorCount, ...browsers), lastActive];
 
   return meta.join(' · ');
 };

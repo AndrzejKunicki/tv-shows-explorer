@@ -19,6 +19,7 @@ describe('describeEvent', () => {
     [event('favorite_failed', { ...show, place: 'results', error: '502' }), 'Could not change "Lost" in favorites: 502'],
     [event('favorite_guest_sent_to_login', show), 'Tried to add "Lost" to favorites as a guest: sent to log in'],
     [event('favorites_opened', { count: 2 }), 'Opened the favorites list (2 shows)'],
+    [event('favorites_opened', { count: 1 }), 'Opened the favorites list (1 show)'],
     [event('login_succeeded'), 'Logged in'],
     [event('login_failed', { error: 'Enter a valid email' }), 'Could not log in: Enter a valid email'],
     [event('logged_out'), 'Logged out'],
