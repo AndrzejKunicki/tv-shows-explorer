@@ -1,0 +1,89 @@
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.message {
+  margin: 0;
+  color: var(--muted);
+}
+
+.message[role='alert'] {
+  color: var(--danger);
+}
+
+.visit {
+  padding: 16px 18px;
+  background: rgb(21 17 22 / 0.9);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.header {
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.meta {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 0 14px;
+  margin: 0;
+  list-style: none;
+  border-left: 2px solid var(--border-strong);
+}
+
+.event {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 14px;
+}
+
+/* The dot on the line, colored by what the event is about */
+.event::before {
+  position: absolute;
+  top: 6px;
+  left: -20px;
+  width: 10px;
+  height: 10px;
+  content: '';
+  background: var(--muted);
+  border-radius: 50%;
+}
+
+.event[data-kind='search']::before {
+  background: var(--accent);
+}
+
+.event[data-kind='favorite']::before {
+  background: var(--marquee);
+}
+
+.event[data-kind='account']::before {
+  background: #7cc4ff;
+}
+
+.event[data-kind='server']::before {
+  background: var(--danger);
+}
+
+.time {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}

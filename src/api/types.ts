@@ -51,3 +51,31 @@ export interface AnalyticsEventRecord {
   /** The feature flag values the user saw then: lets the product compare variants. */
   flags: Record<string, string>;
 }
+
+/** A user with analytics (`id` is the email), or the guests group (`id` is "guests"). */
+export interface AnalyticsSubject {
+  id: string;
+  eventCount: number;
+  /** How many browsers: guests, or devices of one user. */
+  visitorCount: number;
+  lastSeenAt: number;
+}
+
+export interface AnalyticsSubjects {
+  /** The most recently active first. */
+  users: AnalyticsSubject[];
+  /** Everything done without a live session; null while there is nothing. */
+  guests: AnalyticsSubject | null;
+}
+
+export interface StoredAnalyticsEvent extends AnalyticsEventRecord {
+  visitorId: string;
+}
+
+/** One visit: events of one browser without a pause longer than 30 minutes, oldest first. */
+export interface AnalyticsSession {
+  visitorId: string;
+  startedAt: number;
+  endedAt: number;
+  events: StoredAnalyticsEvent[];
+}

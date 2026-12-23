@@ -15,6 +15,8 @@ interface RequestOptions {
   token?: string | null;
   /** Lets the request finish after the page is closed (analytics sent on leaving). */
   keepalive?: boolean;
+  /** More headers, e.g. the admin key for reading analytics. */
+  headers?: Record<string, string>;
 }
 
 /** A failed answer of our backend: the server's message and the HTTP status. */
@@ -41,7 +43,7 @@ export const isUnauthorized = (error: unknown) => error instanceof ApiError && e
 export const request = async <T>(path: string, options: RequestOptions = {}): Promise<T> => {
   const { method = 'GET', body, signal, keepalive } = options;
   const token = options.token === undefined ? getToken() : options.token;
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...options.headers };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
