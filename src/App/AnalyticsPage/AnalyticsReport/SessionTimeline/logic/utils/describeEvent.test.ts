@@ -14,6 +14,7 @@ describe('describeEvent', () => {
     [event('search_cleared'), 'Cleared the search (Escape)'],
     [event('search_focus_key_used'), 'Jumped to the search field with "/"'],
     [event('favorite_added', { ...show, place: 'discover' }), 'Added "Lost" to favorites from a discovery row'],
+    [event('favorite_added', { ...show, place: 'login' }), 'Added "Lost" to favorites from a star clicked before logging in'],
     [event('favorite_removed', { ...show, place: 'favorites' }), 'Removed "Lost" from favorites in the favorites list'],
     [event('favorite_failed', { ...show, place: 'results', error: '502' }), 'Could not change "Lost" in favorites: 502'],
     [event('favorite_guest_sent_to_login', show), 'Tried to add "Lost" to favorites as a guest: sent to log in'],

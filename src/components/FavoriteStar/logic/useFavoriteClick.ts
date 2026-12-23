@@ -5,7 +5,8 @@ import { useAppSelector } from '@src/store/hooks';
 import { selectUserStatus } from '@src/store/user/selectors';
 import type { FavoritePlace } from '@src/tasks/analyticsEvents';
 import { SESSION_ENDED } from '@src/tasks/endSession';
-import { showToast } from './tasks/showToast';
+import { showToast } from '@src/tasks/showToast';
+import { rememberPendingFavorite } from './tasks/rememberPendingFavorite';
 import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
@@ -39,8 +40,9 @@ export const useFavoriteClick = (show: Show, place: FavoritePlace): FavoriteClic
     if (isPending || userStatus === 'checking') {
       return;
     }
-    // A guest cannot add favorites: the star leads to the login page
+    // A guest cannot add favorites: the star leads to the login page, which adds the show after the login
     if (userStatus === 'guest') {
+      rememberPendingFavorite(show);
       showToast('Log in to add shows to your favorites', 'error');
       trackFavoriteClick(show, place, 'guest');
       navigate('/login');

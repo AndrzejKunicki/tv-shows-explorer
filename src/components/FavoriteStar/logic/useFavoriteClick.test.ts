@@ -4,15 +4,17 @@ import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet, type UserStatus } from '@src/store/user/userSlice';
 import { SESSION_ENDED } from '@src/tasks/endSession';
-import { showToast } from './tasks/showToast';
+import { showToast } from '@src/tasks/showToast';
+import { rememberPendingFavorite } from './tasks/rememberPendingFavorite';
 import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { useFavoriteClick } from './useFavoriteClick';
 
-vi.mock('./tasks/showToast', () => ({ showToast: vi.fn() }));
+vi.mock('@src/tasks/showToast', () => ({ showToast: vi.fn() }));
 vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
 vi.mock('./tasks/trackFavoriteClick', () => ({ trackFavoriteClick: vi.fn() }));
+vi.mock('./tasks/rememberPendingFavorite', () => ({ rememberPendingFavorite: vi.fn() }));
 vi.mock('./flyToFavorites', () => ({ flyToFavorites: vi.fn().mockResolvedValue(undefined) }));
 const toggleFavoriteMock = vi.mocked(toggleFavorite);
 const show = { ...makeShow(1, []), name: 'Lost' };
@@ -43,8 +45,7 @@ describe('useFavoriteClick', () => {
     addConfirmed();
     let toastsWhileFlying = -1;
     const { result } = renderStar();
-    const button = document.createElement('button');
-    result.current.buttonRef.current = button;
+    const button = (result.current.buttonRef.current = document.createElement('button'));
     vi.mocked(flyToFavorites).mockImplementationOnce(async () => {
       toastsWhileFlying = vi.mocked(showToast).mock.calls.length;
     });
@@ -80,15 +81,14 @@ describe('useFavoriteClick', () => {
     await act(() => guest.result.current.handleClick());
 
     expect(toggleFavoriteMock).not.toHaveBeenCalled();
-    expect(showToast).toHaveBeenCalledTimes(1);
-    expect(showToast).toHaveBeenCalledWith('Log in to add shows to your favorites', 'error');
+    expect(vi.mocked(showToast).mock.calls).toEqual([['Log in to add shows to your favorites', 'error']]);
     expect(trackFavoriteClick).toHaveBeenCalledWith(show, 'results', 'guest');
+    expect(rememberPendingFavorite).toHaveBeenCalledWith(show);
     expect(guest.result.current.path).toBe('/login');
   });
 
   it('ignores clicks while the server answers and during the flight', async () => {
-    let answer = () => {};
-    let land = () => {};
+    let [answer, land] = [() => {}, () => {}];
     const serverAnswer = new Promise<void>((resolve) => (answer = resolve));
     toggleFavoriteMock.mockImplementation(async (_show, waitBeforeAdding) => {
       await serverAnswer;

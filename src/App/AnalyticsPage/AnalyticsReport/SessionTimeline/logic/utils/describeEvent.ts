@@ -7,6 +7,7 @@ const PLACES: Record<string, string> = {
   results: 'the search results',
   discover: 'a discovery row',
   favorites: 'the favorites list',
+  login: 'a star clicked before logging in',
 };
 
 const place = (props: Props) => PLACES[String(props.place)] ?? 'somewhere';
