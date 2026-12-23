@@ -15,6 +15,14 @@ describe('analyticsStorage', () => {
     expect(analyticsStorage.subjects()).toEqual(['ann@x.io']);
   });
 
+  it('forgets one subject', () => {
+    analyticsStorage.set('ann@x.io', [event]);
+    analyticsStorage.set('bob@x.io', [event]);
+    analyticsStorage.remove('ann@x.io');
+
+    expect(analyticsStorage.subjects()).toEqual(['bob@x.io']);
+  });
+
   it('forgets everything on clear', () => {
     analyticsStorage.set('ann@x.io', [event]);
     analyticsStorage.clear();

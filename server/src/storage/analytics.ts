@@ -28,6 +28,9 @@ export const analyticsStorage = {
   set: (subject: string, events: AnalyticsEvent[]) => {
     analytics[subject] = events;
   },
+  remove: (subject: string) => {
+    delete analytics[subject];
+  },
   clear: () => {
     for (const subject of Object.keys(analytics)) {
       delete analytics[subject];
