@@ -14,10 +14,10 @@ describe('FavoriteStar usePresenter', () => {
   it('shows whether the show is a favorite, with the click of this star', () => {
     vi.mocked(useFavoriteClick).mockReturnValue(click);
     const store = createStore();
-    const { result } = renderHookWithStore(() => usePresenter({ show }), store);
+    const { result } = renderHookWithStore(() => usePresenter({ show, place: 'results' }), store);
 
     expect(result.current).toEqual({ isFavorite: false, label: 'Add Lost to favorites', ...click });
-    expect(useFavoriteClick).toHaveBeenCalledWith(show);
+    expect(useFavoriteClick).toHaveBeenCalledWith(show, 'results');
 
     act(() => {
       store.dispatch(favoritesSet({ items: [show], status: 'loaded' }));

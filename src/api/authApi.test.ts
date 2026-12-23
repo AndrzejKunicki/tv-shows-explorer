@@ -1,8 +1,10 @@
+import { flushAnalytics } from './analyticsApi';
 import { fetchCurrentUser, hasSavedSession, requestLogin, requestLogout } from './authApi';
 import { request } from './request';
 import { clearToken, getToken, saveToken } from './token';
 
 vi.mock('./request', () => ({ request: vi.fn() }));
+vi.mock('./analyticsApi', () => ({ flushAnalytics: vi.fn().mockResolvedValue(undefined) }));
 const requestMock = vi.mocked(request);
 
 describe('auth api', () => {
@@ -52,5 +54,20 @@ describe('auth api', () => {
     await expect(requestLogout()).rejects.toThrow('offline');
     expect(requestMock).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
     expect(hasSavedSession()).toBe(false);
+  });
+
+  it('sends the queued analytics before the server forgets the session', async () => {
+    saveToken('t1');
+    const order: string[] = [];
+    vi.mocked(flushAnalytics).mockImplementationOnce(async () => {
+      order.push('flush');
+    });
+    requestMock.mockImplementationOnce(async () => {
+      order.push('logout');
+    });
+
+    await requestLogout();
+
+    expect(order).toEqual(['flush', 'logout']);
   });
 });

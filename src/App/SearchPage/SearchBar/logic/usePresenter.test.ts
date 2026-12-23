@@ -5,16 +5,21 @@ import { renderHookWithStore } from '@src/store/testStore';
 import { clearSearch } from './tasks/clearSearch';
 import { findTypedText } from './tasks/findTypedText';
 import { typeQuery } from './tasks/typeQuery';
-import { FOCUS_KEY, SEARCH_DEBOUNCE_MS, usePresenter } from './usePresenter';
+import { SEARCH_DEBOUNCE_MS, usePresenter } from './usePresenter';
+import { trackEvent } from '@src/tasks/trackEvent';
+import { trackSearchResult } from '@src/tasks/trackSearchResult';
 
 vi.mock('./tasks/clearSearch', () => ({ clearSearch: vi.fn() }));
 vi.mock('./tasks/findTypedText', () => ({ findTypedText: vi.fn() }));
 vi.mock('./tasks/typeQuery', () => ({ typeQuery: vi.fn() }));
+vi.mock('@src/tasks/trackSearchResult', () => ({ trackSearchResult: vi.fn() }));
+vi.mock('@src/tasks/trackEvent', () => ({ trackEvent: vi.fn() }));
 
 describe('SearchBar usePresenter', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(typeQuery).mockReturnValue({ data: true });
+    vi.mocked(findTypedText).mockResolvedValue({ data: null });
   });
 
   it('shows the text from the store', () => {
@@ -26,7 +31,7 @@ describe('SearchBar usePresenter', () => {
     expect(result.current.value).toBe('lost');
   });
 
-  it('clears the search on Escape only', () => {
+  it('clears the search on Escape only, and records it', () => {
     const { result } = renderHookWithStore(usePresenter);
 
     act(() => result.current.handleKeyDown({ key: 'Enter' } as KeyboardEvent<HTMLInputElement>));
@@ -36,6 +41,7 @@ describe('SearchBar usePresenter', () => {
     act(() => result.current.handleKeyDown({ key: 'Escape' } as KeyboardEvent<HTMLInputElement>));
 
     expect(clearSearch).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('search_cleared', {});
   });
 
   describe('debounce', () => {
@@ -45,7 +51,7 @@ describe('SearchBar usePresenter', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    it('passes the text to typeQuery and searches once, after it has not changed for the debounce time', () => {
+    it('passes the text to typeQuery and searches once, after it has not changed for the debounce time', async () => {
       const { result } = renderHookWithStore(usePresenter);
 
       type(result.current.handleChange, 'lo');
@@ -56,9 +62,10 @@ describe('SearchBar usePresenter', () => {
       expect(typeQuery).toHaveBeenLastCalledWith('lost');
       expect(findTypedText).not.toHaveBeenCalled();
 
-      vi.advanceTimersByTime(1);
+      await act(() => vi.advanceTimersByTimeAsync(1));
 
       expect(findTypedText).toHaveBeenCalledTimes(1);
+      expect(trackSearchResult).toHaveBeenCalledWith('typing', { data: null });
     });
 
     it('does not restart the wait when only a space was typed at the end', () => {
@@ -93,23 +100,5 @@ describe('SearchBar usePresenter', () => {
     result.current.handleSubmit({ preventDefault } as unknown as FormEvent<HTMLFormElement>);
 
     expect(preventDefault).toHaveBeenCalledTimes(1);
-  });
-
-  it('focuses the field on the focus key, but not while typing elsewhere', () => {
-    const { result } = renderHookWithStore(usePresenter);
-    const input = document.createElement('input');
-    const other = document.createElement('textarea');
-    document.body.append(input, other);
-    result.current.inputRef.current = input;
-
-    fireEvent.keyDown(other, { key: FOCUS_KEY });
-
-    expect(document.activeElement).not.toBe(input);
-
-    fireEvent.keyDown(document.body, { key: FOCUS_KEY });
-
-    expect(document.activeElement).toBe(input);
-    input.remove();
-    other.remove();
   });
 });

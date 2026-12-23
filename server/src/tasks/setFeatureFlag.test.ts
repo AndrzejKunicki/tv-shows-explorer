@@ -15,8 +15,10 @@ describe('setFeatureFlag', () => {
     expect(featureFlagStorage.find('card-design')?.value).toBe('poster');
   });
 
-  it('uses "admin" as the admin key when FEATURE_FLAGS_KEY is not set', () => {
-    expect(setFeatureFlag('card-design', 'poster', 'admin').ok).toBe(process.env.FEATURE_FLAGS_KEY === undefined);
+  it('uses "admin" as the admin key when no key is configured', () => {
+    const isConfigured = process.env.ADMIN_KEY !== undefined || process.env.FEATURE_FLAGS_KEY !== undefined;
+
+    expect(setFeatureFlag('card-design', 'poster', 'admin').ok).toBe(!isConfigured);
   });
 
   it('refuses a wrong key, an unknown flag and a value the flag does not have', () => {

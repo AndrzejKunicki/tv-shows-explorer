@@ -3,10 +3,12 @@ import { useLocation } from 'react-router';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet } from '@src/store/user/userSlice';
 import { createStore } from '@src/store/store';
+import { trackEvent } from '@src/tasks/trackEvent';
 import { logIn } from './tasks/logIn';
 import { usePresenter } from './usePresenter';
 
 vi.mock('./tasks/logIn', () => ({ logIn: vi.fn() }));
+vi.mock('@src/tasks/trackEvent', () => ({ trackEvent: vi.fn() }));
 
 /** The presenter together with the current address, to see where it navigates. */
 const renderPage = (store = createStore()) =>
@@ -51,5 +53,20 @@ describe('LoginPage usePresenter', () => {
     const { result } = renderPage(store);
 
     expect(result.current.page.currentEmail).toBe('bob@x.io');
+  });
+
+  it('records the page view and how the login ended', async () => {
+    vi.mocked(logIn).mockResolvedValueOnce({ error: 'Enter a valid email' }).mockResolvedValueOnce({});
+    const { result } = renderPage();
+    const submit = () => result.current.page.handleSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+
+    await act(submit);
+    await act(submit);
+
+    expect(vi.mocked(trackEvent).mock.calls).toEqual([
+      ['page_viewed', { page: 'login' }],
+      ['login_failed', { error: 'Enter a valid email' }],
+      ['login_succeeded', {}],
+    ]);
   });
 });

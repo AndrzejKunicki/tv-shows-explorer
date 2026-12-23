@@ -92,4 +92,12 @@ describe('request', () => {
 
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ headers: { Authorization: 'Bearer old' } });
   });
+
+  it('asks the browser to finish the request after the page is closed when told to', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await request('/api/analytics/events', { method: 'POST', body: {}, keepalive: true });
+
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ keepalive: true });
+  });
 });

@@ -1,15 +1,33 @@
 import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import { analyticsRouter } from '#src/routes/analytics.ts';
 import { authRouter } from '#src/routes/auth.ts';
 import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
 import { featureFlagsRouter } from '#src/routes/featureFlags.ts';
 import { showsRouter } from '#src/routes/shows.ts';
 
-/** Turns a failed TVmaze request (or any other error) into a JSON 502 response. */
-const handleError = (error: unknown, _request: Request, response: Response, _next: NextFunction) => {
-  const message = error instanceof Error ? error.message : 'Unknown error';
+/** A client error found by Express itself: a body that is not JSON (400) or too big (413). */
+const getClientErrorStatus = (error: unknown) => {
+  const status = (error as { status?: unknown } | null)?.status;
+  const isClientError = typeof status === 'number' && status >= 400 && status < 500;
 
+  return isClientError ? status : null;
+};
+
+/**
+ * Turns a failed TVmaze request (or any other error) into a JSON 502 response. A bad request stays a 4xx with
+ * a plain message: the parser's own text tells the client about the server's internals.
+ */
+const handleError = (error: unknown, _request: Request, response: Response, _next: NextFunction) => {
+  const clientStatus = getClientErrorStatus(error);
+  if (clientStatus !== null) {
+    response.status(clientStatus).json({ error: 'The request body is not valid JSON or is too big' });
+
+    return;
+  }
+
+  const message = error instanceof Error ? error.message : 'Unknown error';
   response.status(502).json({ error: message });
 };
 
@@ -29,6 +47,7 @@ export const createApp = () => {
   app.use('/api/auth', authRouter);
   app.use('/api/favorites', favoritesRouter);
   app.use('/api/feature-flags', featureFlagsRouter);
+  app.use('/api/analytics', analyticsRouter);
   app.use(handleError);
 
   return app;

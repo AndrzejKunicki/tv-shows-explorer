@@ -1,7 +1,9 @@
+import { trackEvent } from '@src/tasks/trackEvent';
 import { wakeUpServer } from './tasks/wakeUpServer';
 import { COLD_START_DELAY_MS, OPENING_MS, useServerWarmup } from './useServerWarmup';
 
 vi.mock('./tasks/wakeUpServer', () => ({ wakeUpServer: vi.fn() }));
+vi.mock('@src/tasks/trackEvent', () => ({ trackEvent: vi.fn() }));
 const wakeMock = vi.mocked(wakeUpServer);
 
 /** A wakeUpServer that answers only when `answer` is called. */
@@ -16,6 +18,7 @@ describe('useServerWarmup', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     wakeMock.mockReset();
+    vi.mocked(trackEvent).mockClear();
   });
 
   afterEach(() => vi.useRealTimers());
@@ -39,6 +42,7 @@ describe('useServerWarmup', () => {
     await act(() => vi.advanceTimersByTimeAsync(COLD_START_DELAY_MS * 2));
 
     expect(result.current.state).toBe('ready');
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 
   it('shows the stand-by screen for a cold start, then the flash, then the app', async () => {
@@ -54,6 +58,7 @@ describe('useServerWarmup', () => {
     await act(async () => answer({}));
 
     expect(result.current.state).toBe('opening');
+    expect(trackEvent).toHaveBeenCalledWith('server_woke_up', { waitedSeconds: 2 });
 
     await act(() => vi.advanceTimersByTimeAsync(OPENING_MS));
 
@@ -77,5 +82,10 @@ describe('useServerWarmup', () => {
     await act(() => vi.advanceTimersByTimeAsync(OPENING_MS));
 
     expect(result.current.state).toBe('ready');
+    expect(vi.mocked(trackEvent).mock.calls).toEqual([
+      ['server_wake_failed', { waitedSeconds: 0 }],
+      ['server_wake_retried', {}],
+      ['server_woke_up', { waitedSeconds: 0 }],
+    ]);
   });
 });

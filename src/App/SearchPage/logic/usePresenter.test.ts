@@ -4,6 +4,9 @@ import { makeResults, makeShow } from '@src/store/shows/testShows';
 import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { usePresenter } from './usePresenter';
+import { trackEvent } from '@src/tasks/trackEvent';
+
+vi.mock('@src/tasks/trackEvent', () => ({ trackEvent: vi.fn() }));
 
 const withResults = (items: Show[]) => {
   const store = createStore();
@@ -53,5 +56,13 @@ describe('SearchPage usePresenter', () => {
       hasResults: false,
       showDiscover: true,
     });
+  });
+
+  it('records the page view once', () => {
+    const { rerender } = renderHookWithStore(usePresenter);
+    rerender();
+
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('page_viewed', { page: 'search' });
   });
 });

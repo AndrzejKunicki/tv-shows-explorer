@@ -2,6 +2,7 @@ import { useAppSelector } from '@src/store/hooks';
 import { selectPage, selectPageCount } from '@src/store/shows/selectors';
 import { goToNextPage } from './tasks/goToNextPage';
 import { goToPreviousPage } from './tasks/goToPreviousPage';
+import { trackSearchResult } from '@src/tasks/trackSearchResult';
 
 /** What the `Pagination` view gets: the label, which buttons work and their handlers. */
 export interface PaginationPresenter {
@@ -9,8 +10,8 @@ export interface PaginationPresenter {
   label: string;
   canGoPrev: boolean;
   canGoNext: boolean;
-  handlePrev: () => void;
-  handleNext: () => void;
+  handlePrev: () => Promise<void>;
+  handleNext: () => Promise<void>;
 }
 
 export const usePresenter = (): PaginationPresenter => {
@@ -21,11 +22,13 @@ export const usePresenter = (): PaginationPresenter => {
   const label = `Page ${page} of ${pageCount}`;
   const canGoPrev = page > 1;
   const canGoNext = page < pageCount;
-  const handlePrev = () => {
-    goToPreviousPage();
+  const handlePrev = async () => {
+    const result = await goToPreviousPage();
+    trackSearchResult('previous_page', result);
   };
-  const handleNext = () => {
-    goToNextPage();
+  const handleNext = async () => {
+    const result = await goToNextPage();
+    trackSearchResult('next_page', result);
   };
 
   return { isVisible, label, canGoPrev, canGoNext, handlePrev, handleNext };

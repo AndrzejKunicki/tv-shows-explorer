@@ -39,7 +39,9 @@ describe('loadResults', () => {
 
     const result = await loadResults();
 
-    expect(result).toEqual({});
+    expect(result).toEqual({
+      data: { query: 'lost', genre: null, sort: 'relevance', page: 2, pageCount: 3, total: page.total },
+    });
     expect(store.getState().shows).toMatchObject({
       status: 'succeeded',
       items: page.items,
@@ -64,7 +66,7 @@ describe('loadResults', () => {
 
     const result = await loadResults();
 
-    expect(result).toEqual({});
+    expect(result).toEqual({ data: null });
     expect(store.getState().shows).toMatchObject({ status: 'loading', error: null });
   });
 });

@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useAppSelector } from '@src/store/hooks';
 import { selectError, selectItems, selectQuery, selectStatus } from '@src/store/shows/selectors';
+import { trackEvent } from '@src/tasks/trackEvent';
 import { getSearchMessage } from './utils/getSearchMessage';
 
 /** What the `SearchPage` view gets: which parts of the page to show and the status message. */
@@ -11,6 +13,10 @@ export interface SearchPagePresenter {
 }
 
 export const usePresenter = (): SearchPagePresenter => {
+  useEffect(() => {
+    trackEvent('page_viewed', { page: 'search' });
+  }, []);
+
   const status = useAppSelector(selectStatus);
   const query = useAppSelector(selectQuery);
   const error = useAppSelector(selectError);

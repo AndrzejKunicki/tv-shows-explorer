@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { selectFavoriteCount } from '@src/store/favorites/selectors';
 import { useAppSelector } from '@src/store/hooks';
+import { trackEvent } from '@src/tasks/trackEvent';
 
 /** What the `Favorites` view gets: the counter button and whether its list is open. */
 export interface FavoritesPresenter {
@@ -40,7 +41,12 @@ export const usePresenter = (): FavoritesPresenter => {
     return () => window.removeEventListener('keydown', handleKey);
   }, [isOpen]);
 
-  const handleToggle = () => setIsOpen((open) => !open);
+  const handleToggle = () => {
+    if (!isOpen) {
+      trackEvent('favorites_opened', { count });
+    }
+    setIsOpen(!isOpen);
+  };
   const handleClose = close;
   const buttonLabel = `Favorites: ${count} ${count === 1 ? 'show' : 'shows'}`;
 

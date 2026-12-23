@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { WarmupState } from '@src/App/ServerWarmup/logic/usePresenter';
+import { trackEvent } from '@src/tasks/trackEvent';
 import { wakeUpServer } from './tasks/wakeUpServer';
 
 /** A server that answers within this time is awake: the screen is not shown at all (no flash). */
@@ -19,7 +20,13 @@ export const useServerWarmup = () => {
   useEffect(() => {
     let isCurrent = true;
     let openTimer: ReturnType<typeof setTimeout> | undefined;
-    const showTimer = setTimeout(() => setState((current) => (current === 'checking' ? 'waking' : current)), COLD_START_DELAY_MS);
+    // Analytics: how long people wait for a cold server, and whether it woke up at all
+    const startedAt = Date.now();
+    let isCold = attempt > 0;
+    const showTimer = setTimeout(() => {
+      isCold = true;
+      setState((current) => (current === 'checking' ? 'waking' : current));
+    }, COLD_START_DELAY_MS);
 
     wakeUpServer(() => !isCurrent).then(({ error }) => {
       if (!isCurrent) {
@@ -27,12 +34,17 @@ export const useServerWarmup = () => {
       }
 
       clearTimeout(showTimer);
+      const waitedSeconds = Math.round((Date.now() - startedAt) / 1000);
       if (error !== undefined) {
         setState('failed');
+        trackEvent('server_wake_failed', { waitedSeconds });
 
         return;
       }
 
+      if (isCold) {
+        trackEvent('server_woke_up', { waitedSeconds });
+      }
       // An awake server: straight to the app; a woken one: the projector flash first
       setState((current) => (current === 'checking' ? 'ready' : 'opening'));
       openTimer = setTimeout(() => setState('ready'), OPENING_MS);
@@ -46,6 +58,7 @@ export const useServerWarmup = () => {
   }, [attempt]);
 
   const retry = () => {
+    trackEvent('server_wake_retried', {});
     setState('waking');
     setAttempt((count) => count + 1);
   };

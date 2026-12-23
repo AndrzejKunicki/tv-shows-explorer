@@ -1,7 +1,8 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserEmail } from '@src/store/user/selectors';
+import { trackEvent } from '@src/tasks/trackEvent';
 import { logIn } from './tasks/logIn';
 
 /** What the `LoginPage` view gets: the field, the error and the submit handler. */
@@ -22,6 +23,10 @@ export const usePresenter = (): LoginPagePresenter => {
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
+  useEffect(() => {
+    trackEvent('page_viewed', { page: 'login' });
+  }, []);
+
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     setEmail(event.target.value);
     setError(null);
@@ -38,9 +43,12 @@ export const usePresenter = (): LoginPagePresenter => {
     setIsPending(false);
     if (result.error !== undefined) {
       setError(result.error);
+      trackEvent('login_failed', { error: result.error });
 
       return;
     }
+
+    trackEvent('login_succeeded', {});
 
     // Back to the search (its query and results are kept in the store). The login page is replaced in the history,
     // so the browser's Back button does not return to the form
