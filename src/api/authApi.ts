@@ -5,6 +5,8 @@ import { clearToken, getToken, saveToken } from './token';
 /** Who is logged in. The token is not part of it: it stays inside `src/api/`. */
 export interface CurrentUser {
   email: string;
+  /** An admin sees the way to the analytics (reading them still needs the admin key). */
+  isAdmin: boolean;
 }
 
 /** Ends a session on the server; a failure only means the server forgets it on restart. */
@@ -30,7 +32,7 @@ export const requestLogin = async (email: string): Promise<CurrentUser> => {
   if (previousToken && previousToken !== response.token) {
     await endServerSession(previousToken);
   }
-  const user = { email: response.email };
+  const user = { email: response.email, isAdmin: response.isAdmin };
 
   return user;
 };

@@ -11,7 +11,7 @@ describe('requireUser (through GET /api/auth/me)', () => {
     const response = await request('/api/auth/me', { headers: { Authorization: 'Bearer t1' } });
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ email: 'ann@x.io' });
+    expect(response.body).toEqual({ email: 'ann@x.io', isAdmin: false });
   });
 
   it.each([

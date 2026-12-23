@@ -9,7 +9,7 @@ describe('endSession', () => {
   it('makes the user a guest without favorites', () => {
     endSession();
 
-    expect(userStore.set).toHaveBeenCalledWith({ email: null, status: 'guest' });
+    expect(userStore.set).toHaveBeenCalledWith({ email: null, status: 'guest', isAdmin: false });
     expect(favoritesStore.set).toHaveBeenCalledWith({ items: [], status: 'idle' });
   });
 });

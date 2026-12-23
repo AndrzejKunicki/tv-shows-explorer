@@ -17,12 +17,12 @@ describe('UserBadge usePresenter', () => {
 
   it('shows the email of the logged-in user and logs out', () => {
     const store = createStore();
-    store.dispatch(userSet({ email: 'ann@x.io', status: 'authorized' }));
+    store.dispatch(userSet({ email: 'ann@x.io', status: 'authorized', isAdmin: true }));
     const { result } = renderHookWithStore(usePresenter, store);
 
     act(() => result.current.handleLogout());
 
-    expect(result.current).toMatchObject({ isVisible: true, email: 'ann@x.io' });
+    expect(result.current).toMatchObject({ isVisible: true, email: 'ann@x.io', isAdmin: true });
     expect(logOut).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith('logged_out', {});
   });

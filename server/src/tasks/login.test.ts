@@ -9,7 +9,7 @@ describe('login', () => {
   it('starts a session for the email, trimmed and lower-cased', () => {
     const result = login('  Ann@Example.COM ', () => 'token-1');
 
-    expect(result).toEqual({ ok: true, token: 'token-1', email: 'ann@example.com' });
+    expect(result).toEqual({ ok: true, token: 'token-1', email: 'ann@example.com', isAdmin: false });
     expect(tokenStorage.find('token-1')).toBe('ann@example.com');
   });
 

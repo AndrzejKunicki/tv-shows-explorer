@@ -11,7 +11,7 @@ import type { TaskResult } from '@src/tasks/types';
 export const logIn = async (email: string): Promise<TaskResult> => {
   try {
     const user = await requestLogin(email);
-    userStore.set({ email: user.email, status: 'authorized' });
+    userStore.set({ email: user.email, status: 'authorized', isAdmin: user.isAdmin });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
 

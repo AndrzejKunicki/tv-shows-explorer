@@ -17,13 +17,13 @@ describe('auth routes', () => {
     vi.clearAllMocks();
   });
 
-  it('POST /api/auth/login starts a session and answers the token and the email', async () => {
-    vi.mocked(login).mockReturnValue({ ok: true, token: 't1', email: 'ann@x.io' });
+  it('POST /api/auth/login starts a session and answers the token, the email and whether it is an admin', async () => {
+    vi.mocked(login).mockReturnValue({ ok: true, token: 't1', email: 'ann@x.io', isAdmin: true });
 
     const response = await post('/api/auth/login', { email: 'Ann@x.io' });
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ token: 't1', email: 'ann@x.io' });
+    expect(response.body).toEqual({ token: 't1', email: 'ann@x.io', isAdmin: true });
     expect(login).toHaveBeenCalledWith('Ann@x.io');
   });
 
