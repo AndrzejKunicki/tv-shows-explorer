@@ -18,7 +18,7 @@ describe('userStore', () => {
   it('writes the user and reads it back', () => {
     userStore.set({ email: 'a@x.io', status: 'authorized' });
 
-    expect(store.getState().user).toEqual({ email: 'a@x.io', status: 'authorized' });
+    expect(store.getState().user).toEqual({ email: 'a@x.io', status: 'authorized', isAdmin: false });
     expect(userStore.get().email).toBe('a@x.io');
   });
 });

@@ -48,3 +48,33 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/*
+ * A narrow screen leaves the badge about 175 px: with the email, an admin's two buttons do not fit in one row.
+ * Then a logged-in user's badge puts the email on its own line and joins the page flow at its top, so it
+ * pushes the logo down instead of covering it (it scrolls away with the page). A guest's single button
+ * stays a fixed pill
+ */
+@media (width <= 540px) {
+  .badge:has(.email) {
+    position: static;
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    row-gap: 6px;
+    justify-content: start;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 16px;
+  }
+
+  .email {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding-inline: 8px;
+  }
+
+  .action {
+    padding-inline: 10px;
+  }
+}

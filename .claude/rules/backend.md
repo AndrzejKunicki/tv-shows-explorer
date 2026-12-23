@@ -63,8 +63,8 @@ server/src/
   и создаёт сессию: случайный токен (`randomUUID`) → email.
 - Сессии — обычный объект `const session = {}` в `storage/token.ts`; живут до перезапуска процесса.
   После перезапуска все токены недействительны: клиент получает `401` и заканчивает сессию у себя.
-- API: `POST /api/auth/login { email }` → `{ token, email }` (`400` для неверного email),
-  `GET /api/auth/me` → `{ email }` (`401` без сессии), `POST /api/auth/logout` → `204` (идемпотентен).
+- API: `POST /api/auth/login { email }` → `{ token, email, isAdmin }` (`400` для неверного email),
+  `GET /api/auth/me` → `{ email, isAdmin }` (`401` без сессии), `POST /api/auth/logout` → `204` (идемпотентен).
 - Токен приходит в заголовке `Authorization: Bearer <token>`. Middleware `routes/requireUser.ts` находит
   пользователя через задачу `findSessionUser`, кладёт email в `response.locals.email` или отвечает `401`.
   Задачи об HTTP не знают: получают email параметром.
@@ -92,6 +92,9 @@ server/src/
 - Ключ администратора — задача `isAdminKey`: переменная окружения `ADMIN_KEY` (старое имя `FEATURE_FLAGS_KEY` тоже
   работает; на Render задаём свой), без неё — `admin`. Проверка ключа,
   флага и значения — в задаче `setFeatureFlag`, роут только читает query и переводит результат в статус.
+
+- `isAdmin` — задача `isAdminEmail`: email из `ADMIN_EMAILS` (через запятую; локально `admin@example.com`).
+  Без пароля это только признак для интерфейса (ссылка на аналитику); чтение аналитики требует ключ.
 
 ## Аналитика
 

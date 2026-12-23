@@ -5,6 +5,7 @@ import { usePresenter } from './logic/usePresenter';
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 vi.mock('./SearchPage/SearchPage', () => ({ SearchPage: () => <p>search page</p> }));
 vi.mock('./LoginPage/LoginPage', () => ({ LoginPage: () => <p>login page</p> }));
+vi.mock('./AnalyticsPage/AnalyticsPage', () => ({ AnalyticsPage: () => <p>analytics page</p> }));
 vi.mock('./FeatureFlagsSync/FeatureFlagsSync', () => ({ FeatureFlagsSync: () => <i>flags sync</i> }));
 vi.mock('./ServerWarmup/ServerWarmup', () => ({ ServerWarmup: ({ state }: { state: string }) => <i>warmup {state}</i> }));
 vi.mock('./Toaster/Toaster', () => ({ Toaster: () => <div>toaster</div> }));
@@ -64,5 +65,11 @@ describe('App', () => {
 
     expect(screen.getByRole('main', { hidden: true }).closest('[inert]')).not.toBeNull();
     expect(screen.getByText('warmup waking').closest('[inert]')).toBeNull();
+  });
+
+  it('shows the analytics page at /analytics', () => {
+    renderAt('/analytics');
+
+    expect(screen.getByRole('main').textContent).toBe('analytics page');
   });
 });

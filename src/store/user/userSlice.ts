@@ -7,8 +7,10 @@ export type UserStatus = 'checking' | 'guest' | 'authorized';
 export interface UserState {
   email: string | null;
   status: UserStatus;
+  /** Whether the server named this user an admin: the header then links to the analytics. */
+  isAdmin: boolean;
 }
 
-export const initialState: UserState = { email: null, status: 'checking' };
+export const initialState: UserState = { email: null, status: 'checking', isAdmin: false };
 
 export const { reducer: userReducer, set: userSet } = createDataSlice('user', initialState);

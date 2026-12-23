@@ -12,7 +12,7 @@ vi.mock('@src/store/favorites/favoritesStore', () => ({ favoritesStore: { get: v
 const store = vi.mocked(favoritesStore);
 const show = makeShow(7, []);
 const other = makeShow(1, []);
-const favorites = (items: Show[]) => ({ items, status: 'loaded' as const });
+const favorites = (items: Show[]) => ({ items, status: 'loaded' as const, pendingFavorite: null });
 
 describe('toggleFavorite', () => {
   beforeEach(() => {

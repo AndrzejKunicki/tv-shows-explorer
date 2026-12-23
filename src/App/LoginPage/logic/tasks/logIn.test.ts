@@ -13,14 +13,14 @@ describe('logIn', () => {
   });
 
   it('logs the user in with the email the server returned and loads their favorites', async () => {
-    vi.mocked(requestLogin).mockResolvedValue({ email: 'ann@x.io' });
+    vi.mocked(requestLogin).mockResolvedValue({ email: 'ann@x.io', isAdmin: true });
     vi.mocked(loadFavorites).mockResolvedValue({ error: 'offline' });
 
     const result = await logIn('Ann@x.io');
 
     expect(result).toEqual({});
     expect(requestLogin).toHaveBeenCalledWith('Ann@x.io');
-    expect(userStore.set).toHaveBeenCalledWith({ email: 'ann@x.io', status: 'authorized' });
+    expect(userStore.set).toHaveBeenCalledWith({ email: 'ann@x.io', status: 'authorized', isAdmin: true });
     expect(loadFavorites).toHaveBeenCalledTimes(1);
   });
 

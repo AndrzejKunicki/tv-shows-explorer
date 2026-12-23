@@ -100,4 +100,12 @@ describe('request', () => {
 
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ keepalive: true });
   });
+
+  it('sends the extra headers', async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({})));
+
+    await request('/api/analytics/subjects', { headers: { 'X-Admin-Key': 'admin' } });
+
+    expect(fetchMock.mock.calls[0][1]?.headers).toEqual({ 'X-Admin-Key': 'admin' });
+  });
 });

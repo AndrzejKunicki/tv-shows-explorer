@@ -9,8 +9,10 @@ export interface FavoritesState {
   /** The most recently added first, like the server sends them. */
   items: Show[];
   status: FavoritesStatus;
+  /** The show whose star a guest clicked: it is added to the favorites right after the login. */
+  pendingFavorite: Show | null;
 }
 
-export const initialState: FavoritesState = { items: [], status: 'idle' };
+export const initialState: FavoritesState = { items: [], status: 'idle', pendingFavorite: null };
 
 export const { reducer: favoritesReducer, set: favoritesSet } = createDataSlice('favorites', initialState);

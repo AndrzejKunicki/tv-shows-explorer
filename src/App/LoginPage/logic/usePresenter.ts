@@ -2,7 +2,9 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserEmail } from '@src/store/user/selectors';
+import { showToast } from '@src/tasks/showToast';
 import { trackEvent } from '@src/tasks/trackEvent';
+import { addPendingFavorite } from './tasks/addPendingFavorite';
 import { logIn } from './tasks/logIn';
 
 /** What the `LoginPage` view gets: the field, the error and the submit handler. */
@@ -32,6 +34,30 @@ export const usePresenter = (): LoginPagePresenter => {
     setError(null);
   };
 
+  // The star the user clicked as a guest brought them here: now it adds the show
+  const addClickedFavorite = async () => {
+    const { error: addError, data: pending } = await addPendingFavorite();
+    if (addError !== undefined) {
+      showToast(`Logged in, but the show was not added to favorites: ${addError}`, 'error');
+
+      return;
+    }
+    if (!pending) {
+      return;
+    }
+
+    const { show, wasAdded } = pending;
+    // A guest sees every star empty: the show may be a favorite already, then nothing was added
+    if (!wasAdded) {
+      showToast(`"${show.name}" is already in your favorites`, 'success');
+
+      return;
+    }
+
+    showToast(`"${show.name}" added to favorites`, 'success');
+    trackEvent('favorite_added', { showId: show.id, showName: show.name, place: 'login' });
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isPending) {
@@ -49,6 +75,7 @@ export const usePresenter = (): LoginPagePresenter => {
     }
 
     trackEvent('login_succeeded', {});
+    await addClickedFavorite();
 
     // Back to the search (its query and results are kept in the store). The login page is replaced in the history,
     // so the browser's Back button does not return to the form

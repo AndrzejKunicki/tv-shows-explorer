@@ -36,7 +36,7 @@ describe('loadFavorites', () => {
     const result = await loadFavorites();
 
     expect(result).toEqual({});
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'loaded' });
+    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'loaded', pendingFavorite: null });
   });
 
   it('returns the error and keeps the favorites as they are', async () => {
@@ -45,7 +45,7 @@ describe('loadFavorites', () => {
     const result = await loadFavorites();
 
     expect(result).toEqual({ error: 'offline' });
-    expect(store.getState().favorites).toEqual({ items: [], status: 'failed' });
+    expect(store.getState().favorites).toEqual({ items: [], status: 'failed', pendingFavorite: null });
   });
 
   it('ends the session when the server has none', async () => {

@@ -17,7 +17,7 @@ export const restoreSession = async (): Promise<TaskResult> => {
 
   try {
     const user = await fetchCurrentUser();
-    userStore.set({ email: user.email, status: 'authorized' });
+    userStore.set({ email: user.email, status: 'authorized', isAdmin: user.isAdmin });
   } catch (error) {
     // 401: the server forgot the session (e.g. it restarted) and the token is already dropped.
     // No connection: a guest for now; the token stays and the next start tries again

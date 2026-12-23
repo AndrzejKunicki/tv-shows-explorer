@@ -26,12 +26,12 @@ describe('restoreSession', () => {
   });
 
   it('restores a live session and loads the favorites', async () => {
-    vi.mocked(fetchCurrentUser).mockResolvedValue({ email: 'ann@x.io' });
+    vi.mocked(fetchCurrentUser).mockResolvedValue({ email: 'ann@x.io', isAdmin: true });
 
     const result = await restoreSession();
 
     expect(result).toEqual({});
-    expect(userStore.set).toHaveBeenCalledWith({ email: 'ann@x.io', status: 'authorized' });
+    expect(userStore.set).toHaveBeenCalledWith({ email: 'ann@x.io', status: 'authorized', isAdmin: true });
     expect(loadFavorites).toHaveBeenCalledTimes(1);
   });
 

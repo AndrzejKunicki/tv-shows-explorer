@@ -3,8 +3,11 @@ import type { SortBy } from '@src/api/types';
 /** What started a search: typing, a suggestion, or a change of the genre, the sort order or the page. */
 export type SearchTrigger = 'typing' | 'suggestion' | 'genre' | 'sort' | 'next_page' | 'previous_page';
 
-/** Where a favorite star was clicked: in the search results, in a discovery row or in the favorites list. */
-export type FavoritePlace = 'results' | 'discover' | 'favorites';
+/**
+ * Where a favorite star was clicked: in the search results, in a discovery row or in the favorites list;
+ * `login` — the show was added right after the login, its star was clicked by the guest.
+ */
+export type FavoritePlace = 'results' | 'discover' | 'favorites' | 'login';
 
 type NoProps = Record<string, never>;
 type ShowProps = { showId: number; showName: string; place: FavoritePlace };

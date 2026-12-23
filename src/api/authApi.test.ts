@@ -13,13 +13,13 @@ describe('auth api', () => {
     clearToken();
   });
 
-  it('requestLogin keeps the token and returns only the email', async () => {
-    requestMock.mockResolvedValue({ token: 't1', email: 'ann@x.io' });
+  it('requestLogin keeps the token and returns only the email and whether it is an admin', async () => {
+    requestMock.mockResolvedValue({ token: 't1', email: 'ann@x.io', isAdmin: false });
 
     const user = await requestLogin('Ann@x.io');
 
     expect(requestMock).toHaveBeenCalledWith('/api/auth/login', { method: 'POST', body: { email: 'Ann@x.io' } });
-    expect(user).toEqual({ email: 'ann@x.io' });
+    expect(user).toEqual({ email: 'ann@x.io', isAdmin: false });
     expect(getToken()).toBe('t1');
     expect(hasSavedSession()).toBe(true);
   });
