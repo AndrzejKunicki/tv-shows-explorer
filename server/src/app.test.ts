@@ -28,11 +28,11 @@ describe('app', () => {
     const headers = { Origin: 'https://example.com' };
 
     const local = await request('/api/health', { headers });
-    vi.stubEnv('CORS_ORIGIN', 'https://andrzejkunicki.github.io');
+    vi.stubEnv('CORS_ORIGIN', 'https://tv-shows-explorer.netlify.app');
     const production = await request('/api/health', { headers });
 
     expect(local.headers.get('access-control-allow-origin')).toBe('https://example.com');
-    expect(production.headers.get('access-control-allow-origin')).toBe('https://andrzejkunicki.github.io');
+    expect(production.headers.get('access-control-allow-origin')).toBe('https://tv-shows-explorer.netlify.app');
   });
 
   it('answers 400 to a body that is not JSON, not 502', async () => {

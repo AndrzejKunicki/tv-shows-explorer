@@ -1,0 +1,14 @@
+# The client on Netlify: built from main, a preview for every pull request
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# SPA fallback: any address (/login, /analytics) gets index.html, the router shows the page.
+# Files that exist (assets) are served first, so this does not hide them
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

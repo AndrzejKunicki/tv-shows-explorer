@@ -35,7 +35,7 @@ const handleError = (error: unknown, _request: Request, response: Response, _nex
 export const createApp = () => {
   const app = express();
 
-  // In production only the client domain (GitHub Pages) may call the API; locally any origin
+  // In production only the client domain (Netlify) may call the API; locally any origin
   app.use(cors({ origin: process.env.CORS_ORIGIN ?? true }));
   app.use(express.json());
 
