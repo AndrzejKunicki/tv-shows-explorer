@@ -62,8 +62,10 @@ src/
 
 - **`App` только собирает приложение:** оболочка (фон, уведомления, экран холодного старта) и внутри —
   компонент `Routes` (`src/App/Routes/Routes.tsx`) с `<Routes>` и `<Route path="…">` из `react-router`
-  (в v7 `react-router-dom` — лишь его реэкспорт). Провайдер адресов — `HashRouter` в `main.tsx`:
-  GitHub Pages отдаёт только `index.html`, и с `BrowserRouter` обновление страницы на `/login` дало бы 404.
+  (в v7 `react-router-dom` — лишь его реэкспорт). Провайдер адресов — `BrowserRouter` в `main.tsx`: обычные
+  адреса (`/login`, а не `/#/login`). Для них хостинг должен на любой неизвестный адрес отдавать `index.html`
+  (SPA fallback: в Netlify — правило в `netlify.toml`), иначе обновление страницы на `/login` даст 404;
+  GitHub Pages так не умеет.
 - **Страница — каталог в `src/routes/`** с именем маршрута: `routes/Home/Home.tsx`, рядом её `logic/` и её дети
   (`Header`, `Footer`) — дерево вниз, как в §3. Страница, которой нужна своя таблица вложенных адресов,
   держит её у себя.
