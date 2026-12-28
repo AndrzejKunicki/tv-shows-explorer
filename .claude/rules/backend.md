@@ -134,4 +134,5 @@ server/src/
 ## Деплой
 
 - Render по `render.yaml`: каталог `server`, `npm ci`, `npm start`, health check `/api/health`.
-- В production CORS разрешён только домену клиента (`CORS_ORIGIN`), локально — любой источник.
+- В production CORS разрешён только домену клиента (`CORS_ORIGIN`: адреса через запятую, `*` — часть имени хоста,
+  для превью Pull Request на Netlify; `utils/parseCorsOrigin.ts`), локально — любой источник.

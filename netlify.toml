@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "24"
+  # The backend on Render; not a secret: the address ends up in the built JavaScript anyway
+  VITE_API_URL = "https://tv-shows-explorer-api-9dv0.onrender.com"
 
 # SPA fallback: any address (/login, /analytics) gets index.html, the router shows the page.
 # Files that exist (assets) are served first, so this does not hide them

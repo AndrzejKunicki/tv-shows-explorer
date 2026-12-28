@@ -25,14 +25,17 @@ describe('app', () => {
   });
 
   it('allows any origin locally and only CORS_ORIGIN in production', async () => {
-    const headers = { Origin: 'https://example.com' };
+    const from = (origin: string) => request('/api/health', { headers: { Origin: origin } });
+    const allowed = (response: { headers: Headers }) => response.headers.get('access-control-allow-origin');
 
-    const local = await request('/api/health', { headers });
-    vi.stubEnv('CORS_ORIGIN', 'https://tv-shows-explorer.netlify.app');
-    const production = await request('/api/health', { headers });
+    const local = await from('https://example.com');
+    vi.stubEnv('CORS_ORIGIN', 'https://app.netlify.app,https://*--app.netlify.app');
+    const stranger = await from('https://example.com');
+    const preview = await from('https://deploy-preview-3--app.netlify.app');
 
-    expect(local.headers.get('access-control-allow-origin')).toBe('https://example.com');
-    expect(production.headers.get('access-control-allow-origin')).toBe('https://tv-shows-explorer.netlify.app');
+    expect(allowed(local)).toBe('https://example.com');
+    expect(allowed(stranger)).toBeNull();
+    expect(allowed(preview)).toBe('https://deploy-preview-3--app.netlify.app');
   });
 
   it('answers 400 to a body that is not JSON, not 502', async () => {

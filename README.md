@@ -56,11 +56,10 @@ npm run dev          # клиент; запросы /api/... Vite проксир
 
 1. На render.com: New → Blueprint → репозиторий `tv-shows-explorer`. Render создаст сервис по `render.yaml`
    и будет деплоить backend при каждом push в `main`.
-2. На netlify.com: Add new site → Import an existing project → GitHub → `tv-shows-explorer`. Сборку Netlify
-   берёт из `netlify.toml`; в Site configuration → Environment variables добавить `VITE_API_URL` = адрес сервиса
-   Render (например, `https://tv-shows-explorer-api.onrender.com`) и запустить деплой заново.
-3. На Render в переменных сервиса: `CORS_ORIGIN` = адрес сайта Netlify (например,
-   `https://tv-shows-explorer.netlify.app`), иначе backend не ответит браузеру с этого адреса.
+2. На netlify.com: Add new site → Import an existing project → GitHub → `tv-shows-explorer`. Сборку и адрес
+   backend (`VITE_API_URL`) Netlify берёт из `netlify.toml`.
+3. На Render в переменных сервиса: `CORS_ORIGIN` = `https://tv-shows-explorer.netlify.app,https://*--tv-shows-explorer.netlify.app`
+   (сайт и превью Pull Request, как в `render.yaml`), иначе backend не ответит браузеру с этих адресов.
 
 Адреса обычные (`/login`, `/analytics`), без `#`: на любой адрес Netlify отдаёт `index.html` (правило в `netlify.toml`).
 
