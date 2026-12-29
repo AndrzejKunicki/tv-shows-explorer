@@ -1,9 +1,9 @@
 import { fetchFeatureFlags } from '@src/api/featureFlagsApi';
-import { featureFlagsStore } from '@src/store/featureFlags/featureFlagsStore';
-import { loadFeatureFlags } from './loadFeatureFlags';
+import { loadFeatureFlags } from './actions';
+import { featureFlagsStore } from './store';
 
 vi.mock('@src/api/featureFlagsApi', () => ({ fetchFeatureFlags: vi.fn() }));
-vi.mock('@src/store/featureFlags/featureFlagsStore', () => ({ featureFlagsStore: { get: vi.fn(), set: vi.fn() } }));
+vi.mock('./store', () => ({ featureFlagsStore: { get: vi.fn(), set: vi.fn() } }));
 const store = vi.mocked(featureFlagsStore);
 
 describe('loadFeatureFlags', () => {

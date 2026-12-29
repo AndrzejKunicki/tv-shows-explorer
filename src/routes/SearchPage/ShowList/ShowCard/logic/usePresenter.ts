@@ -1,7 +1,6 @@
 import type { Show } from '@src/api/types';
+import { useFeatureFlag } from '@src/features/feature-flags';
 import { getTextFromHtml } from '@src/lib/html-text';
-import { selectFeatureFlag } from '@src/store/featureFlags/selectors';
-import { useAppSelector } from '@src/store/hooks';
 import { formatRating, getPosterUrl, getPremiereYear, joinMeta } from '@src/utils/show';
 
 /** The feature flag that switches the card design (see `server/src/storage/featureFlags.ts`). */
@@ -28,7 +27,7 @@ export interface ShowCardPresenter {
 
 export const usePresenter = ({ show }: ShowCardProps): ShowCardPresenter => {
   // Until the flags arrive (or for a value this client does not know yet) the card stays classic
-  const designFlag = useAppSelector((state) => selectFeatureFlag(state, CARD_DESIGN_FLAG));
+  const designFlag = useFeatureFlag(CARD_DESIGN_FLAG);
   const design: CardDesign = designFlag === 'poster' ? 'poster' : 'classic';
   const { name, url } = show;
   const rating = formatRating(show);

@@ -1,5 +1,5 @@
 import { fetchFeatureFlags } from '@src/api/featureFlagsApi';
-import { featureFlagsStore } from '@src/store/featureFlags/featureFlagsStore';
+import { featureFlagsStore } from './store';
 import type { TaskResult } from '@src/tasks/types';
 
 /** Takes the feature flags from the server; the store changes only when a value did (no re-render every poll). */

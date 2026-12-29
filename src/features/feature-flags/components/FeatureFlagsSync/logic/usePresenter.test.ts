@@ -1,9 +1,9 @@
 import { usePageVisibility } from '@src/lib/page-visibility';
-import { loadFeatureFlags } from './tasks/loadFeatureFlags';
+import { loadFeatureFlags } from '@src/features/feature-flags/store/actions';
 import { POLL_INTERVAL_MS, usePresenter } from './usePresenter';
 
 vi.mock('@src/lib/page-visibility', () => ({ usePageVisibility: vi.fn() }));
-vi.mock('./tasks/loadFeatureFlags', () => ({ loadFeatureFlags: vi.fn() }));
+vi.mock('@src/features/feature-flags/store/actions', () => ({ loadFeatureFlags: vi.fn() }));
 const isVisibleMock = vi.mocked(usePageVisibility);
 
 describe('FeatureFlagsSync usePresenter', () => {

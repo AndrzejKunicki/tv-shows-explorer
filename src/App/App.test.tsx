@@ -3,7 +3,7 @@ import { usePresenter } from './logic/usePresenter';
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 vi.mock('./Routes/Routes', () => ({ Routes: () => <p>pages</p> }));
-vi.mock('./FeatureFlagsSync/FeatureFlagsSync', () => ({ FeatureFlagsSync: () => <i>flags sync</i> }));
+vi.mock('@src/features/feature-flags', () => ({ FeatureFlagsSync: () => <i>flags sync</i> }));
 vi.mock('./ServerWarmup/ServerWarmup', () => ({ ServerWarmup: ({ state }: { state: string }) => <i>warmup {state}</i> }));
 vi.mock('@src/features/toasts', () => ({ Toaster: () => <div>toaster</div> }));
 
