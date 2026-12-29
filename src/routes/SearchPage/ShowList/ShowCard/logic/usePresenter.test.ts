@@ -2,7 +2,8 @@ import type { Show } from '@src/api/types';
 import { useFeatureFlag } from '@src/features/feature-flags';
 import { withPoster } from '@src/store/discover/testState';
 import { makeShow } from '@src/store/shows/testShows';
-import { CARD_DESIGN_FLAG, usePresenter } from './usePresenter';
+import { CARD_DESIGN_FLAG } from '@src/utils/cardDesign';
+import { usePresenter } from './usePresenter';
 
 vi.mock('@src/features/feature-flags', () => ({ useFeatureFlag: vi.fn() }));
 

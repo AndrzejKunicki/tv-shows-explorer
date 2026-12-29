@@ -395,9 +395,10 @@ export const goToNextPage = async () => {
   (`lib/page-visibility`): скрытая вкладка не опрашивает, при возврате спрашивает сразу. Флаги — в feature
   `src/features/feature-flags` (свой маленький store, `values`); `loadFeatureFlags` (`store/actions.ts`) пишет их,
   только если значение изменилось. Опрос — компонент-слушатель `FeatureFlagsSync`, его ставит `App`.
-- **Что переключает флаг, знает только presenter того компонента:** `ShowCard` читает `card-design` хуком
-  `useFeatureFlag` из `@src/features/feature-flags` и отдаёт view `design`; неизвестное значение и «флаги ещё не пришли» — вариант
-  по умолчанию (`classic`). View ставит `data-design`, оба вида — в одном CSS-модуле.
+- **Что переключает флаг, знает только presenter того компонента:** карточки результатов (`ShowCard`) и рядов
+  (`PosterCard`) читают `card-design` хуком `useFeatureFlag` из `@src/features/feature-flags` и отдают view `design`
+  (`toCardDesign` из `src/utils/cardDesign.ts`); неизвестное значение и «флаги ещё не пришли» — вариант
+  по умолчанию (`classic`). View ставит `data-design`, оба вида — в CSS-модуле карточки.
 
 ### Аналитика
 

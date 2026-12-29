@@ -1,13 +1,8 @@
 import type { Show } from '@src/api/types';
 import { useFeatureFlag } from '@src/features/feature-flags';
 import { getTextFromHtml } from '@src/lib/html-text';
+import { CARD_DESIGN_FLAG, type CardDesign, toCardDesign } from '@src/utils/cardDesign';
 import { formatRating, getPosterUrl, getPremiereYear, joinMeta } from '@src/utils/show';
-
-/** The feature flag that switches the card design (see `server/src/storage/featureFlags.ts`). */
-export const CARD_DESIGN_FLAG = 'card-design';
-
-/** `classic`: poster on top, text below; `poster`: the whole card is the poster, the text lies on it. */
-export type CardDesign = 'classic' | 'poster';
 
 export interface ShowCardProps {
   show: Show;
@@ -27,8 +22,7 @@ export interface ShowCardPresenter {
 
 export const usePresenter = ({ show }: ShowCardProps): ShowCardPresenter => {
   // Until the flags arrive (or for a value this client does not know yet) the card stays classic
-  const designFlag = useFeatureFlag(CARD_DESIGN_FLAG);
-  const design: CardDesign = designFlag === 'poster' ? 'poster' : 'classic';
+  const design = toCardDesign(useFeatureFlag(CARD_DESIGN_FLAG));
   const { name, url } = show;
   const rating = formatRating(show);
   const imageUrl = getPosterUrl(show);
