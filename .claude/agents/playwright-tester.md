@@ -1,7 +1,7 @@
 ---
 name: playwright-tester
 color: green
-description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное, feature flags, сбор аналитики и страницу аналитики (`#/analytics`) и экран холодного старта сервера. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
+description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное, feature flags, сбор аналитики и страницу аналитики (`/analytics`) и экран холодного старта сервера. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
 tools: Read, Glob, Grep, PowerShell, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_find, mcp__playwright__browser_wait_for, mcp__playwright__browser_tabs, mcp__playwright__browser_resize, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_network_request, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_close
 ---
 
@@ -93,11 +93,11 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
 **J. Вход и выход**
 Вход только по email, без пароля. Сессии и избранное — в памяти backend; перезапуск backend их очищает.
 1. Гость: в левом верхнем углу ссылка «Log in», поиск работает. Клик по звёздочке не отправляет `PUT`,
-   показывает toast `Log in to add shows to your favorites` и открывает `#/login`. Панель избранного
+   показывает toast `Log in to add shows to your favorites` и открывает `/login`. Панель избранного
    гостя показывает «Log in to keep your favorite shows.» и ссылку «Log in».
-2. `#/login`: поле Email, кнопка «Log in», ссылка «← Back to search». Неверный email (`ann`) — сообщение
+2. `/login`: поле Email, кнопка «Log in», ссылка «← Back to search». Неверный email (`ann`) — сообщение
    `Enter a valid email` под полем (`role=alert`), страница не меняется.
-3. Верный email (`Ann@Example.com`) отправляет `POST /api/auth/login`, открывает `#/`; в углу виден email
+3. Верный email (`Ann@Example.com`) отправляет `POST /api/auth/login`, открывает `/`; в углу виден email
    в нижнем регистре и кнопка «Log out». Запросы к `/api/favorites` идут с `Authorization: Bearer …`.
 4. После перезагрузки страницы пользователь остаётся вошедшим (`GET /api/auth/me`), избранное восстанавливается.
 5. «Log out» (`POST /api/auth/logout`): снова «Log in», счётчик 0, звёздочки неактивны.

@@ -12,6 +12,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
-      # Only the GitHub Pages client may call the API
+      # Only the client on Netlify and its previews of pull requests may call the API
       - key: CORS_ORIGIN
-        value: https://andrzejkunicki.github.io
+        value: https://tv-shows-explorer.netlify.app,https://*--tv-shows-explorer.netlify.app

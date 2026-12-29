@@ -4,7 +4,7 @@ import { AdminKeyForm } from './AdminKeyForm/AdminKeyForm';
 import { AnalyticsReport } from './AnalyticsReport/AnalyticsReport';
 import { usePresenter } from './logic/usePresenter';
 
-/** The admin page of the analytics (#/analytics): who used the app and what they did, visit by visit. */
+/** The admin page of the analytics (/analytics): who used the app and what they did, visit by visit. */
 export const AnalyticsPage = () => {
   const { isChecking, isLocked, isUnlocking, keyError, subjects, isRefreshing, refreshError, handleUnlock, handleRefresh } =
     usePresenter();

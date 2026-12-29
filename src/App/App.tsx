@@ -9,7 +9,7 @@ import { ServerWarmup } from './ServerWarmup/ServerWarmup';
 import { Toaster } from './Toaster/Toaster';
 import { usePresenter } from './logic/usePresenter';
 
-/** The app shell: the pages by address (#/, #/login and #/analytics), the toasts over them and the cold start screen over all. */
+/** The app shell: the pages by address (/, /login and /analytics), the toasts over them and the cold start screen over all. */
 export const App = () => {
   const { isAppBlocked, warmupState, handleRetry } = usePresenter();
 

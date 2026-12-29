@@ -6,6 +6,7 @@ import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
 import { featureFlagsRouter } from '#src/routes/featureFlags.ts';
 import { showsRouter } from '#src/routes/shows.ts';
+import { parseCorsOrigin } from '#src/utils/parseCorsOrigin.ts';
 
 /** A client error found by Express itself: a body that is not JSON (400) or too big (413). */
 const getClientErrorStatus = (error: unknown) => {
@@ -35,8 +36,8 @@ const handleError = (error: unknown, _request: Request, response: Response, _nex
 export const createApp = () => {
   const app = express();
 
-  // In production only the client domain (GitHub Pages) may call the API; locally any origin
-  app.use(cors({ origin: process.env.CORS_ORIGIN ?? true }));
+  // In production only the client's site (and its previews on Netlify) may call the API; locally any origin
+  app.use(cors({ origin: parseCorsOrigin(process.env.CORS_ORIGIN) }));
   app.use(express.json());
 
   app.get('/api/health', (_request, response) => {
