@@ -80,6 +80,29 @@ server/src/
 - Клиент присылает только id: данные шоу сервер берёт у TVmaze сам (через кэш), поэтому сохранить выдуманные
   данные нельзя. Неизвестное шоу — `404`, неверный id — `400`.
 
+## Билеты в кино
+
+- **Каталог — mock data** (`storage/cinema.ts`): кинозалы, их залы (`rowCount × seatsPerRow`), часовой пояс и время
+  сеансов, одинаковое каждый день. Настоящей системы бронирования нет (так сформулирована задача).
+- **Сеансы считаются от «сейчас»** (`tasks/utils/cinemaSchedule.ts`, `buildShowtimes`): время сеансов на ближайшие
+  `SHOWTIME_DAYS` дней, без уже начавшихся. Время — по часам кинозала (`timeZone`), а не сервера
+  (`tasks/utils/zonedTime.ts`): «20:00» — вечер в кино, где бы ни работал сервер. Id сеанса — `YYYY-MM-DDTHH:mm`.
+- **Занятые места — mock:** одинаковые для одного сеанса при каждом запросе (хеш `кинозал|сеанс|место`,
+  около 30 %). Купленные билеты места не занимают: проверку доступности задача не требует.
+- **Покупка** (`tasks/buyTicket.ts`) проверяет всё сама: кинозал, сеанс ещё впереди (`findScreening`), место есть
+  в зале и не занято; данные шоу берёт у TVmaze через кэш, как избранное. Оплаты нет.
+- Билеты — обычный объект `const ticket = {}` в `storage/ticket.ts`: список для каждого пользователя (ключ — email).
+  Живёт до перезапуска процесса; после повторного входа под тем же email пользователь видит свои билеты.
+- API:
+  - `GET /api/cinemas` → `[{ id, name, address }]`; `GET /api/cinemas/:cinemaId/showtimes` → сеансы, ближайшие
+    первыми; `GET /api/cinemas/:cinemaId/showtimes/:showtimeId/seats` → ряды с местами (`isTaken`).
+    Без сессии (каталог открыт, как поиск); неизвестный кинозал или сеанс — `404`.
+  - `GET /api/tickets` → предстоящие билеты пользователя, ближайшие первыми (прошедшие не показываем);
+    `POST /api/tickets { showId, cinemaId, showtimeId, seatId }` → `201` и билет. Тело проверяет
+    `routes/utils/parseTicketOrder` (`400`); неизвестный кинозал, сеанс или место — `400`, занятое место — `409`,
+    неизвестное шоу — `404`. Оба маршрута — только с сессией (`requireUser`, `401`).
+- Кнопку и сценарий покупки на клиенте включает флаг `buy-ticket` (`off | on`, по умолчанию `off`).
+
 ## Feature flags
 
 - Обычный объект `const featureFlags = {}` в `storage/featureFlags.ts`: для каждого флага — допустимые значения
@@ -127,7 +150,7 @@ server/src/
   Исключения из «у каждого файла свой тест»: `index.ts` и хелперы `test*.ts` (`testServer.ts`, `api/testShows.ts`).
 - Роуты тестируем через `request()` из `testServer.ts` (настоящий HTTP на свободном порту) с замоканными задачами.
 - Задачи — с замоканным `api/tvmaze.ts` (или замоканными задачами нижнего уровня) и очищенным storage
-  (`cacheStorage.clear()`, `favoriteStorage.clear()`, `tokenStorage.clear()`, `featureFlagStorage.reset()`) в `beforeEach`.
+  (`cacheStorage.clear()`, `favoriteStorage.clear()`, `ticketStorage.clear()`, `tokenStorage.clear()`, `featureFlagStorage.reset()`) в `beforeEach`.
 - Роуты с сессией: в `beforeEach` сохраняем токен (`tokenStorage.save('t1', 'ann@x.io')`) и шлём
   `Authorization: Bearer t1`.
 
