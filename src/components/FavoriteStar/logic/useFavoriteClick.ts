@@ -5,7 +5,7 @@ import { useAppSelector } from '@src/store/hooks';
 import { selectUserStatus } from '@src/store/user/selectors';
 import type { FavoritePlace } from '@src/tasks/analyticsEvents';
 import { SESSION_ENDED } from '@src/tasks/endSession';
-import { showToast } from '@src/tasks/showToast';
+import { showToast } from '@src/features/toasts';
 import { rememberPendingFavorite } from './tasks/rememberPendingFavorite';
 import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
