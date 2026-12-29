@@ -18,41 +18,39 @@ const renderWithResults = () => {
   return renderHookWithStore(usePresenter, store);
 };
 
-describe('GenreChips usePresenter', () => {
-  it('returns the genres sent by the server and no selection', () => {
-    const { result } = renderWithResults();
+it('returns the genres sent by the server and no selection', () => {
+  const { result } = renderWithResults();
 
-    expect(result.current.genres).toEqual(['Comedy', 'Crime', 'Drama']);
-    expect(result.current.selectedGenre).toBeNull();
+  expect(result.current.genres).toEqual(['Comedy', 'Crime', 'Drama']);
+  expect(result.current.selectedGenre).toBeNull();
+});
+
+it('returns the selected genre', () => {
+  const { result, store } = renderWithResults();
+
+  act(() => {
+    store.dispatch(showsSet({ selectedGenre: 'Drama' }));
   });
 
-  it('returns the selected genre', () => {
-    const { result, store } = renderWithResults();
+  expect(result.current.selectedGenre).toBe('Drama');
+});
 
-    act(() => {
-      store.dispatch(showsSet({ selectedGenre: 'Drama' }));
-    });
+it('toggles the clicked genre and records what it showed', async () => {
+  vi.mocked(toggleGenre).mockResolvedValue({ data: null });
+  const { result } = renderWithResults();
 
-    expect(result.current.selectedGenre).toBe('Drama');
-  });
+  await act(() => result.current.handleSelect('Drama'));
 
-  it('toggles the clicked genre and records what it showed', async () => {
-    vi.mocked(toggleGenre).mockResolvedValue({ data: null });
-    const { result } = renderWithResults();
+  expect(toggleGenre).toHaveBeenCalledWith('Drama');
+  expect(trackSearchResult).toHaveBeenCalledWith('genre', { data: null });
+});
 
-    await act(() => result.current.handleSelect('Drama'));
+it('shows all genres on reset and records what it showed', async () => {
+  vi.mocked(showAllGenres).mockResolvedValue({ error: 'offline' });
+  const { result } = renderWithResults();
 
-    expect(toggleGenre).toHaveBeenCalledWith('Drama');
-    expect(trackSearchResult).toHaveBeenCalledWith('genre', { data: null });
-  });
+  await act(() => result.current.handleReset());
 
-  it('shows all genres on reset and records what it showed', async () => {
-    vi.mocked(showAllGenres).mockResolvedValue({ error: 'offline' });
-    const { result } = renderWithResults();
-
-    await act(() => result.current.handleReset());
-
-    expect(showAllGenres).toHaveBeenCalledTimes(1);
-    expect(trackSearchResult).toHaveBeenCalledWith('genre', { error: 'offline' });
-  });
+  expect(showAllGenres).toHaveBeenCalledTimes(1);
+  expect(trackSearchResult).toHaveBeenCalledWith('genre', { error: 'offline' });
 });

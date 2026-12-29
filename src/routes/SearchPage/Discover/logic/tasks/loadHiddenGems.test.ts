@@ -10,24 +10,22 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('loadHiddenGems', () => {
-  it('stores the shows sent by the server as the hiddenGems feed', async () => {
-    vi.mocked(fetchHiddenGems).mockResolvedValue(testShows);
-    const store = resetAppStore();
+it('stores the shows sent by the server as the hiddenGems feed', async () => {
+  vi.mocked(fetchHiddenGems).mockResolvedValue(testShows);
+  const store = resetAppStore();
 
-    const result = await loadHiddenGems();
+  const result = await loadHiddenGems();
 
-    expect(result).toEqual({});
-    expect(store.getState().discover.hiddenGems).toEqual({ status: 'succeeded', shows: testShows });
-  });
+  expect(result).toEqual({});
+  expect(store.getState().discover.hiddenGems).toEqual({ status: 'succeeded', shows: testShows });
+});
 
-  it('returns the error and marks the feed as failed', async () => {
-    vi.mocked(fetchHiddenGems).mockRejectedValue(new Error('TVmaze API error: 503'));
-    const store = resetAppStore();
+it('returns the error and marks the feed as failed', async () => {
+  vi.mocked(fetchHiddenGems).mockRejectedValue(new Error('TVmaze API error: 503'));
+  const store = resetAppStore();
 
-    const result = await loadHiddenGems();
+  const result = await loadHiddenGems();
 
-    expect(result).toEqual({ error: 'TVmaze API error: 503' });
-    expect(store.getState().discover.hiddenGems.status).toBe('failed');
-  });
+  expect(result).toEqual({ error: 'TVmaze API error: 503' });
+  expect(store.getState().discover.hiddenGems.status).toBe('failed');
 });

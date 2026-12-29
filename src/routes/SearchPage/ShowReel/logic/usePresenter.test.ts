@@ -17,44 +17,42 @@ const storeWithIndex = () => {
   return store;
 };
 
-describe('ShowReel usePresenter', () => {
-  it('loads the show index on mount', () => {
-    renderHookWithStore(usePresenter);
+it('loads the show index on mount', () => {
+  renderHookWithStore(usePresenter);
 
-    expect(loadTopRated).toHaveBeenCalled();
-  });
+  expect(loadTopRated).toHaveBeenCalled();
+});
 
-  it('has no rows before the index is loaded', () => {
-    const { result } = renderHookWithStore(usePresenter);
+it('has no rows before the index is loaded', () => {
+  const { result } = renderHookWithStore(usePresenter);
 
-    expect(result.current.hasRows).toBe(false);
-  });
+  expect(result.current.hasRows).toBe(false);
+});
 
-  it('returns rows of not yet loaded screens, visible on the start page', () => {
-    const { result } = renderHookWithStore(usePresenter, storeWithIndex());
-    const posters = result.current.rows.flatMap((row) => row.posters);
+it('returns rows of not yet loaded screens, visible on the start page', () => {
+  const { result } = renderHookWithStore(usePresenter, storeWithIndex());
+  const posters = result.current.rows.flatMap((row) => row.posters);
 
-    expect(result.current.rows).toHaveLength(REEL_ROWS);
-    expect(result.current.isHidden).toBe(false);
-    expect(posters.every((poster) => !poster.isLoaded)).toBe(true);
-  });
+  expect(result.current.rows).toHaveLength(REEL_ROWS);
+  expect(result.current.isHidden).toBe(false);
+  expect(posters.every((poster) => !poster.isLoaded)).toBe(true);
+});
 
-  it('marks every copy of a poster as loaded once its image loads', () => {
-    const { result } = renderHookWithStore(usePresenter, storeWithIndex());
+it('marks every copy of a poster as loaded once its image loads', () => {
+  const { result } = renderHookWithStore(usePresenter, storeWithIndex());
 
-    act(() => result.current.handleImageLoad('medium-1.jpg'));
-    const loaded = result.current.rows.flatMap((row) => row.posters).filter((poster) => poster.isLoaded);
+  act(() => result.current.handleImageLoad('medium-1.jpg'));
+  const loaded = result.current.rows.flatMap((row) => row.posters).filter((poster) => poster.isLoaded);
 
-    expect(loaded).toHaveLength(2);
-    expect(loaded.every((poster) => poster.imageUrl === 'medium-1.jpg')).toBe(true);
-  });
+  expect(loaded).toHaveLength(2);
+  expect(loaded.every((poster) => poster.imageUrl === 'medium-1.jpg')).toBe(true);
+});
 
-  it('hides the wall once a search has started', () => {
-    const store = storeWithIndex();
-    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
+it('hides the wall once a search has started', () => {
+  const store = storeWithIndex();
+  store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    expect(result.current.isHidden).toBe(true);
-  });
+  expect(result.current.isHidden).toBe(true);
 });

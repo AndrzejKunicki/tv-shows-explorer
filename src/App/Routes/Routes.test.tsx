@@ -12,15 +12,13 @@ const renderAt = (path: string) =>
     </MemoryRouter>,
   );
 
-describe('Routes', () => {
-  it.each([
-    ['/', 'search page'],
-    ['/login', 'login page'],
-    ['/analytics', 'analytics page'],
-    ['/nothing-here', 'search page'],
-  ])('shows at %s the %s', (path, page) => {
-    renderAt(path);
+it.each([
+  ['/', 'search page'],
+  ['/login', 'login page'],
+  ['/analytics', 'analytics page'],
+  ['/nothing-here', 'search page'],
+])('shows at %s the %s', (path, page) => {
+  renderAt(path);
 
-    expect(screen.getByText(page)).toBeTruthy();
-  });
+  expect(screen.getByText(page)).toBeTruthy();
 });

@@ -5,23 +5,21 @@ const setVisibility = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-describe('page visibility core', () => {
-  afterEach(() => {
-    setVisibility('visible');
-  });
+afterEach(() => {
+  setVisibility('visible');
+});
 
-  it('reads the visibility and reports its changes until unsubscribed', () => {
-    const onChange = vi.fn();
-    const unsubscribe = subscribeToVisibility(onChange);
+it('reads the visibility and reports its changes until unsubscribed', () => {
+  const onChange = vi.fn();
+  const unsubscribe = subscribeToVisibility(onChange);
 
-    setVisibility('hidden');
+  setVisibility('hidden');
 
-    expect(getVisibilityState()).toBe('hidden');
-    expect(onChange).toHaveBeenCalledTimes(1);
+  expect(getVisibilityState()).toBe('hidden');
+  expect(onChange).toHaveBeenCalledTimes(1);
 
-    unsubscribe();
-    setVisibility('visible');
+  unsubscribe();
+  setVisibility('visible');
 
-    expect(onChange).toHaveBeenCalledTimes(1);
-  });
+  expect(onChange).toHaveBeenCalledTimes(1);
 });

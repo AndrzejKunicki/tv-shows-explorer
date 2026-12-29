@@ -1,24 +1,22 @@
 import { Chip } from './Chip';
 
-describe('Chip', () => {
-  it('renders a toggle button reflecting the active state', () => {
-    render(<Chip label="Drama" isActive onClick={() => {}} />);
+it('renders a toggle button reflecting the active state', () => {
+  render(<Chip label="Drama" isActive onClick={() => {}} />);
 
-    expect(screen.getByRole('button', { name: 'Drama' }).getAttribute('aria-pressed')).toBe('true');
-  });
+  expect(screen.getByRole('button', { name: 'Drama' }).getAttribute('aria-pressed')).toBe('true');
+});
 
-  it('is not pressed when inactive', () => {
-    render(<Chip label="Drama" isActive={false} onClick={() => {}} />);
+it('is not pressed when inactive', () => {
+  render(<Chip label="Drama" isActive={false} onClick={() => {}} />);
 
-    expect(screen.getByRole('button', { name: 'Drama' }).getAttribute('aria-pressed')).toBe('false');
-  });
+  expect(screen.getByRole('button', { name: 'Drama' }).getAttribute('aria-pressed')).toBe('false');
+});
 
-  it('calls onClick when clicked', () => {
-    const onClick = vi.fn();
-    render(<Chip label="Drama" isActive={false} onClick={onClick} />);
+it('calls onClick when clicked', () => {
+  const onClick = vi.fn();
+  render(<Chip label="Drama" isActive={false} onClick={onClick} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Drama' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Drama' }));
 
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
+  expect(onClick).toHaveBeenCalledTimes(1);
 });

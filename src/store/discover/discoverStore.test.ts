@@ -8,17 +8,15 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('discoverStore', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  store = resetAppStore();
+});
 
-  it('writes a feed and reads it back', () => {
-    discoverStore.set({ airingToday: { shows: [], status: 'loading' } });
+it('writes a feed and reads it back', () => {
+  discoverStore.set({ airingToday: { shows: [], status: 'loading' } });
 
-    expect(store.getState().discover.airingToday).toEqual({ shows: [], status: 'loading' });
-    expect(discoverStore.get().airingToday.status).toBe('loading');
-  });
+  expect(store.getState().discover.airingToday).toEqual({ shows: [], status: 'loading' });
+  expect(discoverStore.get().airingToday.status).toBe('loading');
 });

@@ -11,38 +11,36 @@ const getMock = vi.mocked(favoritesStore.get);
 const lost = makeShow(1, []);
 const firefly = makeShow(2, []);
 
-describe('addPendingFavorite', () => {
-  beforeEach(() => vi.clearAllMocks());
+beforeEach(() => vi.clearAllMocks());
 
-  it('does nothing without a show clicked as a guest', async () => {
-    getMock.mockReturnValue(initialState);
+it('does nothing without a show clicked as a guest', async () => {
+  getMock.mockReturnValue(initialState);
 
-    expect(await addPendingFavorite()).toEqual({ data: null });
-    expect(addFavorite).not.toHaveBeenCalled();
-  });
+  expect(await addPendingFavorite()).toEqual({ data: null });
+  expect(addFavorite).not.toHaveBeenCalled();
+});
 
-  it('adds the show on the server and puts it first', async () => {
-    getMock.mockReturnValue({ ...initialState, items: [firefly], pendingFavorite: lost });
-    vi.mocked(addFavorite).mockResolvedValue(lost);
+it('adds the show on the server and puts it first', async () => {
+  getMock.mockReturnValue({ ...initialState, items: [firefly], pendingFavorite: lost });
+  vi.mocked(addFavorite).mockResolvedValue(lost);
 
-    expect(await addPendingFavorite()).toEqual({ data: { show: lost, wasAdded: true } });
-    expect(addFavorite).toHaveBeenCalledWith(1);
-    expect(vi.mocked(favoritesStore.set).mock.calls).toEqual([[{ pendingFavorite: null }], [{ items: [lost, firefly] }]]);
-  });
+  expect(await addPendingFavorite()).toEqual({ data: { show: lost, wasAdded: true } });
+  expect(addFavorite).toHaveBeenCalledWith(1);
+  expect(vi.mocked(favoritesStore.set).mock.calls).toEqual([[{ pendingFavorite: null }], [{ items: [lost, firefly] }]]);
+});
 
-  it('sends nothing when the user had the show already', async () => {
-    getMock.mockReturnValue({ ...initialState, items: [firefly, lost], pendingFavorite: lost });
+it('sends nothing when the user had the show already', async () => {
+  getMock.mockReturnValue({ ...initialState, items: [firefly, lost], pendingFavorite: lost });
 
-    expect(await addPendingFavorite()).toEqual({ data: { show: lost, wasAdded: false } });
-    expect(addFavorite).not.toHaveBeenCalled();
-    expect(vi.mocked(favoritesStore.set).mock.calls).toEqual([[{ pendingFavorite: null }]]);
-  });
+  expect(await addPendingFavorite()).toEqual({ data: { show: lost, wasAdded: false } });
+  expect(addFavorite).not.toHaveBeenCalled();
+  expect(vi.mocked(favoritesStore.set).mock.calls).toEqual([[{ pendingFavorite: null }]]);
+});
 
-  it('forgets the show and returns the error when the server refuses', async () => {
-    getMock.mockReturnValue({ ...initialState, pendingFavorite: lost });
-    vi.mocked(addFavorite).mockRejectedValue(new Error('offline'));
+it('forgets the show and returns the error when the server refuses', async () => {
+  getMock.mockReturnValue({ ...initialState, pendingFavorite: lost });
+  vi.mocked(addFavorite).mockRejectedValue(new Error('offline'));
 
-    expect(await addPendingFavorite()).toEqual({ error: 'offline' });
-    expect(favoritesStore.set).toHaveBeenCalledTimes(1);
-  });
+  expect(await addPendingFavorite()).toEqual({ error: 'offline' });
+  expect(favoritesStore.set).toHaveBeenCalledTimes(1);
 });

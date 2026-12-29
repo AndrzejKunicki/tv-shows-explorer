@@ -10,44 +10,42 @@ vi.mock('@src/tasks/trackSearchResult', () => ({ trackSearchResult: vi.fn() }));
 
 const changeEvent = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLSelectElement>;
 
-describe('SortSelect usePresenter', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+it('starts with the best match order and offers all options', () => {
+  const { result } = renderHookWithStore(usePresenter);
+
+  expect(result.current.value).toBe('relevance');
+  expect(result.current.options).toBe(SORT_OPTIONS);
+});
+
+it('shows the sort order from the store', () => {
+  const { result, store } = renderHookWithStore(usePresenter);
+
+  act(() => {
+    store.dispatch(showsSet({ sortBy: 'rating' }));
   });
 
-  it('starts with the best match order and offers all options', () => {
-    const { result } = renderHookWithStore(usePresenter);
+  expect(result.current.value).toBe('rating');
+});
 
-    expect(result.current.value).toBe('relevance');
-    expect(result.current.options).toBe(SORT_OPTIONS);
-  });
+it('changes the sort order through the task and records what it showed', async () => {
+  vi.mocked(changeSort).mockResolvedValue({ data: null });
+  const { result } = renderHookWithStore(usePresenter);
 
-  it('shows the sort order from the store', () => {
-    const { result, store } = renderHookWithStore(usePresenter);
+  await act(() => result.current.handleChange(changeEvent('rating')));
 
-    act(() => {
-      store.dispatch(showsSet({ sortBy: 'rating' }));
-    });
+  expect(changeSort).toHaveBeenCalledWith('rating');
+  expect(trackSearchResult).toHaveBeenCalledWith('sort', { data: null });
+});
 
-    expect(result.current.value).toBe('rating');
-  });
+it('ignores unknown values', async () => {
+  vi.mocked(changeSort).mockClear();
+  const { result } = renderHookWithStore(usePresenter);
 
-  it('changes the sort order through the task and records what it showed', async () => {
-    vi.mocked(changeSort).mockResolvedValue({ data: null });
-    const { result } = renderHookWithStore(usePresenter);
+  await act(() => result.current.handleChange(changeEvent('name')));
 
-    await act(() => result.current.handleChange(changeEvent('rating')));
-
-    expect(changeSort).toHaveBeenCalledWith('rating');
-    expect(trackSearchResult).toHaveBeenCalledWith('sort', { data: null });
-  });
-
-  it('ignores unknown values', async () => {
-    vi.mocked(changeSort).mockClear();
-    const { result } = renderHookWithStore(usePresenter);
-
-    await act(() => result.current.handleChange(changeEvent('name')));
-
-    expect(changeSort).not.toHaveBeenCalled();
-  });
+  expect(changeSort).not.toHaveBeenCalled();
 });

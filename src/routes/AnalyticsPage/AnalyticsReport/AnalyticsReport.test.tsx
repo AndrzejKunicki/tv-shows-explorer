@@ -29,18 +29,16 @@ const presenter = {
 };
 const props = { subjects, isRefreshing: false, refreshError: null, onRefresh: vi.fn() };
 
-describe('AnalyticsReport', () => {
-  it('shows the list, the timeline of the chosen subject and the refresh button', () => {
-    vi.mocked(usePresenter).mockReturnValue(presenter);
-    render(<AnalyticsReport {...props} />);
+it('shows the list, the timeline of the chosen subject and the refresh button', () => {
+  vi.mocked(usePresenter).mockReturnValue(presenter);
+  render(<AnalyticsReport {...props} />);
 
-    expect(screen.getByRole('navigation').textContent).toBe('list guests');
-    expect(screen.getByText('timeline ready true')).toBeTruthy();
-    expect(screen.getByRole('alert').textContent).toBe('offline');
+  expect(screen.getByRole('navigation').textContent).toBe('list guests');
+  expect(screen.getByText('timeline ready true')).toBeTruthy();
+  expect(screen.getByRole('alert').textContent).toBe('offline');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
 
-    expect(presenter.handleRefresh).toHaveBeenCalled();
-    expect(usePresenter).toHaveBeenCalledWith(props);
-  });
+  expect(presenter.handleRefresh).toHaveBeenCalled();
+  expect(usePresenter).toHaveBeenCalledWith(props);
 });

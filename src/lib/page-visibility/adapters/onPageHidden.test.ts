@@ -5,23 +5,21 @@ const setVisibility = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-describe('onPageHidden', () => {
-  afterEach(() => {
-    setVisibility('visible');
-  });
+afterEach(() => {
+  setVisibility('visible');
+});
 
-  it('calls back only when the page gets hidden, until unsubscribed', () => {
-    const callback = vi.fn();
-    const unsubscribe = onPageHidden(callback);
+it('calls back only when the page gets hidden, until unsubscribed', () => {
+  const callback = vi.fn();
+  const unsubscribe = onPageHidden(callback);
 
-    setVisibility('hidden');
-    setVisibility('visible');
+  setVisibility('hidden');
+  setVisibility('visible');
 
-    expect(callback).toHaveBeenCalledTimes(1);
+  expect(callback).toHaveBeenCalledTimes(1);
 
-    unsubscribe();
-    setVisibility('hidden');
+  unsubscribe();
+  setVisibility('hidden');
 
-    expect(callback).toHaveBeenCalledTimes(1);
-  });
+  expect(callback).toHaveBeenCalledTimes(1);
 });

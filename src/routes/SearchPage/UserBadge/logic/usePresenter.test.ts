@@ -8,22 +8,20 @@ import { usePresenter } from './usePresenter';
 vi.mock('./tasks/logOut', () => ({ logOut: vi.fn() }));
 vi.mock('@src/tasks/trackEvent', () => ({ trackEvent: vi.fn() }));
 
-describe('UserBadge usePresenter', () => {
-  it('is hidden while the saved session is being checked', () => {
-    const { result } = renderHookWithStore(usePresenter);
+it('is hidden while the saved session is being checked', () => {
+  const { result } = renderHookWithStore(usePresenter);
 
-    expect(result.current).toMatchObject({ isVisible: false, email: null });
-  });
+  expect(result.current).toMatchObject({ isVisible: false, email: null });
+});
 
-  it('shows the email of the logged-in user and logs out', () => {
-    const store = createStore();
-    store.dispatch(userSet({ email: 'ann@x.io', status: 'authorized', isAdmin: true }));
-    const { result } = renderHookWithStore(usePresenter, store);
+it('shows the email of the logged-in user and logs out', () => {
+  const store = createStore();
+  store.dispatch(userSet({ email: 'ann@x.io', status: 'authorized', isAdmin: true }));
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    act(() => result.current.handleLogout());
+  act(() => result.current.handleLogout());
 
-    expect(result.current).toMatchObject({ isVisible: true, email: 'ann@x.io', isAdmin: true });
-    expect(logOut).toHaveBeenCalledTimes(1);
-    expect(trackEvent).toHaveBeenCalledWith('logged_out', {});
-  });
+  expect(result.current).toMatchObject({ isVisible: true, email: 'ann@x.io', isAdmin: true });
+  expect(logOut).toHaveBeenCalledTimes(1);
+  expect(trackEvent).toHaveBeenCalledWith('logged_out', {});
 });

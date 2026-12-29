@@ -1,6 +1,8 @@
 import { SCROLL_STEP, usePresenter } from './usePresenter';
 
-const renderPresenter = () => renderHook(() => usePresenter({ id: 'gems', title: 'Hidden gems' }));
+const ROW_ID = 'u8jzPde0IgxLd6G';
+
+const renderPresenter = () => renderHook(() => usePresenter({ id: ROW_ID, title: 'Hidden gems' }));
 
 const attachTrack = (result: ReturnType<typeof renderPresenter>['result']) => {
   const track = document.createElement('ul');
@@ -12,31 +14,29 @@ const attachTrack = (result: ReturnType<typeof renderPresenter>['result']) => {
   return scrollBy;
 };
 
-describe('DiscoverRow usePresenter', () => {
-  it('builds the title id and arrow labels', () => {
-    const { result } = renderPresenter();
+it('builds the title id and arrow labels', () => {
+  const { result } = renderPresenter();
 
-    expect(result.current).toMatchObject({
-      titleId: 'gems-title',
-      prevLabel: 'Scroll Hidden gems back',
-      nextLabel: 'Scroll Hidden gems forward',
-    });
+  expect(result.current).toMatchObject({
+    titleId: `${ROW_ID}-title`,
+    prevLabel: 'Scroll Hidden gems back',
+    nextLabel: 'Scroll Hidden gems forward',
   });
+});
 
-  it('scrolls the track forward and back by a share of its width', () => {
-    const { result } = renderPresenter();
-    const scrollBy = attachTrack(result);
+it('scrolls the track forward and back by a share of its width', () => {
+  const { result } = renderPresenter();
+  const scrollBy = attachTrack(result);
 
-    act(() => result.current.handleNext());
-    act(() => result.current.handlePrev());
+  act(() => result.current.handleNext());
+  act(() => result.current.handlePrev());
 
-    expect(scrollBy).toHaveBeenNthCalledWith(1, { left: 1000 * SCROLL_STEP, behavior: 'smooth' });
-    expect(scrollBy).toHaveBeenNthCalledWith(2, { left: -1000 * SCROLL_STEP, behavior: 'smooth' });
-  });
+  expect(scrollBy).toHaveBeenNthCalledWith(1, { left: 1000 * SCROLL_STEP, behavior: 'smooth' });
+  expect(scrollBy).toHaveBeenNthCalledWith(2, { left: -1000 * SCROLL_STEP, behavior: 'smooth' });
+});
 
-  it('does nothing when the track is not mounted', () => {
-    const { result } = renderPresenter();
+it('does nothing when the track is not mounted', () => {
+  const { result } = renderPresenter();
 
-    expect(() => result.current.handleNext()).not.toThrow();
-  });
+  expect(() => result.current.handleNext()).not.toThrow();
 });

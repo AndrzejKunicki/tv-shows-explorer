@@ -14,38 +14,36 @@ const rows = [
   },
 ];
 
-describe('ShowReel', () => {
-  it('renders nothing without rows', () => {
-    usePresenterMock.mockReturnValue({ rows: [], hasRows: false, isHidden: false, handleImageLoad: vi.fn() });
-    const { container } = render(<ShowReel />);
+it('renders nothing without rows', () => {
+  usePresenterMock.mockReturnValue({ rows: [], hasRows: false, isHidden: false, handleImageLoad: vi.fn() });
+  const { container } = render(<ShowReel />);
 
-    expect(container.innerHTML).toBe('');
-  });
+  expect(container.innerHTML).toBe('');
+});
 
-  it('renders a decorative wall of screens with their state', () => {
-    usePresenterMock.mockReturnValue({ rows, hasRows: true, isHidden: false, handleImageLoad: vi.fn() });
-    const { container } = render(<ShowReel />);
+it('renders a decorative wall of screens with their state', () => {
+  usePresenterMock.mockReturnValue({ rows, hasRows: true, isHidden: false, handleImageLoad: vi.fn() });
+  const { container } = render(<ShowReel />);
 
-    const screens = [...container.querySelectorAll<HTMLElement>('[data-playing]')];
-    const states = screens.map((screen) => [screen.dataset.playing, screen.dataset.loaded]);
+  const screens = [...container.querySelectorAll<HTMLElement>('[data-playing]')];
+  const states = screens.map((screen) => [screen.dataset.playing, screen.dataset.loaded]);
 
-    expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
-    expect(states).toEqual([
-      ['true', 'true'],
-      ['false', 'false'],
-    ]);
-  });
+  expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+  expect(states).toEqual([
+    ['true', 'true'],
+    ['false', 'false'],
+  ]);
+});
 
-  it('reports loaded images to the presenter', () => {
-    const handleImageLoad = vi.fn();
-    usePresenterMock.mockReturnValue({ rows, hasRows: true, isHidden: false, handleImageLoad });
-    const { container } = render(<ShowReel />);
+it('reports loaded images to the presenter', () => {
+  const handleImageLoad = vi.fn();
+  usePresenterMock.mockReturnValue({ rows, hasRows: true, isHidden: false, handleImageLoad });
+  const { container } = render(<ShowReel />);
 
-    const image = container.querySelector('img[src="b.jpg"]');
-    if (image) {
-      fireEvent.load(image);
-    }
+  const image = container.querySelector('img[src="b.jpg"]');
+  if (image) {
+    fireEvent.load(image);
+  }
 
-    expect(handleImageLoad).toHaveBeenCalledWith('b.jpg');
-  });
+  expect(handleImageLoad).toHaveBeenCalledWith('b.jpg');
 });

@@ -18,35 +18,33 @@ const mockPresenter = () => {
   return presenter;
 };
 
-describe('SearchBar', () => {
-  it('renders the search field with the current value', () => {
-    mockPresenter();
-    render(<SearchBar />);
+it('renders the search field with the current value', () => {
+  mockPresenter();
+  render(<SearchBar />);
 
-    const input = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search TV shows by title' });
+  const input = screen.getByRole<HTMLInputElement>('searchbox', { name: 'Search TV shows by title' });
 
-    expect(input.value).toBe('lost');
-    expect(screen.getByRole('search')).toBeTruthy();
-  });
+  expect(input.value).toBe('lost');
+  expect(screen.getByRole('search')).toBeTruthy();
+});
 
-  it('connects the input ref', () => {
-    const presenter = mockPresenter();
-    render(<SearchBar />);
+it('connects the input ref', () => {
+  const presenter = mockPresenter();
+  render(<SearchBar />);
 
-    expect(presenter.inputRef.current).toBe(screen.getByRole('searchbox'));
-  });
+  expect(presenter.inputRef.current).toBe(screen.getByRole('searchbox'));
+});
 
-  it('wires the field and the form to the presenter handlers', () => {
-    const presenter = mockPresenter();
-    render(<SearchBar />);
-    const input = screen.getByRole('searchbox');
+it('wires the field and the form to the presenter handlers', () => {
+  const presenter = mockPresenter();
+  render(<SearchBar />);
+  const input = screen.getByRole('searchbox');
 
-    fireEvent.change(input, { target: { value: 'lo' } });
-    fireEvent.keyDown(input, { key: 'Escape' });
-    fireEvent.submit(screen.getByRole('search'));
+  fireEvent.change(input, { target: { value: 'lo' } });
+  fireEvent.keyDown(input, { key: 'Escape' });
+  fireEvent.submit(screen.getByRole('search'));
 
-    expect(presenter.handleChange).toHaveBeenCalledTimes(1);
-    expect(presenter.handleKeyDown).toHaveBeenCalledTimes(1);
-    expect(presenter.handleSubmit).toHaveBeenCalledTimes(1);
-  });
+  expect(presenter.handleChange).toHaveBeenCalledTimes(1);
+  expect(presenter.handleKeyDown).toHaveBeenCalledTimes(1);
+  expect(presenter.handleSubmit).toHaveBeenCalledTimes(1);
 });

@@ -13,51 +13,49 @@ vi.mock('./tasks/loadHiddenGems', () => ({ loadHiddenGems: vi.fn() }));
 
 const gems = [1, 2, 3, 4, 5, 6].map((id) => withPoster(100 + id, 8, 50));
 
-describe('Discover usePresenter', () => {
-  it('loads the schedule, the index and the gems on mount', () => {
-    renderHookWithStore(usePresenter);
+it('loads the schedule, the index and the gems on mount', () => {
+  renderHookWithStore(usePresenter);
 
-    expect(loadAiringToday).toHaveBeenCalled();
-    expect(loadTopRated).toHaveBeenCalled();
-    expect(loadHiddenGems).toHaveBeenCalled();
-  });
+  expect(loadAiringToday).toHaveBeenCalled();
+  expect(loadTopRated).toHaveBeenCalled();
+  expect(loadHiddenGems).toHaveBeenCalled();
+});
 
-  it('has no rows while nothing is loaded', () => {
-    const { result } = renderHookWithStore(usePresenter);
+it('has no rows while nothing is loaded', () => {
+  const { result } = renderHookWithStore(usePresenter);
 
-    expect(result.current).toEqual({ rows: [], hasRows: false });
-  });
+  expect(result.current).toEqual({ rows: [], hasRows: false });
+});
 
-  it('returns only rows that have shows, in a fixed order', () => {
-    const store = createStore();
-    store.dispatch(discoverSet({ topRated: { shows: [withPoster(2, 9)], status: 'succeeded' } }));
-    store.dispatch(discoverSet({ hiddenGems: { shows: gems, status: 'succeeded' } }));
+it('returns only rows that have shows, in a fixed order', () => {
+  const store = createStore();
+  store.dispatch(discoverSet({ topRated: { shows: [withPoster(2, 9)], status: 'succeeded' } }));
+  store.dispatch(discoverSet({ hiddenGems: { shows: gems, status: 'succeeded' } }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
-    const ids = result.current.rows.map((row) => row.id);
+  const { result } = renderHookWithStore(usePresenter, store);
+  const ids = result.current.rows.map((row) => row.id);
 
-    expect(ids).toEqual(['fan-favorites', 'hidden-gems']);
-    expect(result.current.hasRows).toBe(true);
-  });
+  expect(ids).toEqual(['fan-favorites', 'hidden-gems']);
+  expect(result.current.hasRows).toBe(true);
+});
 
-  it('fills the "Fan favorites" row with the top of the top rated list', () => {
-    const store = createStore();
-    const topRated = Array.from({ length: DISCOVER_ROW_SIZE * 2 }, (_, index) => withPoster(index + 1, 9));
-    store.dispatch(discoverSet({ topRated: { shows: topRated, status: 'succeeded' } }));
+it('fills the "Fan favorites" row with the top of the top rated list', () => {
+  const store = createStore();
+  const topRated = Array.from({ length: DISCOVER_ROW_SIZE * 2 }, (_, index) => withPoster(index + 1, 9));
+  store.dispatch(discoverSet({ topRated: { shows: topRated, status: 'succeeded' } }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    expect(result.current.rows[0].shows).toEqual(topRated.slice(0, DISCOVER_ROW_SIZE));
-  });
+  expect(result.current.rows[0].shows).toEqual(topRated.slice(0, DISCOVER_ROW_SIZE));
+});
 
-  it('shows the airing today row with its shows', () => {
-    const store = createStore();
-    store.dispatch(discoverSet({ airingToday: { shows: [withPoster(1, null)], status: 'succeeded' } }));
+it('shows the airing today row with its shows', () => {
+  const store = createStore();
+  store.dispatch(discoverSet({ airingToday: { shows: [withPoster(1, null)], status: 'succeeded' } }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    expect(result.current.rows).toEqual([
-      { id: 'airing-today', title: 'Airing today', subtitle: 'New episodes on US TV today', shows: [withPoster(1, null)] },
-    ]);
-  });
+  expect(result.current.rows).toEqual([
+    { id: 'airing-today', title: 'Airing today', subtitle: 'New episodes on US TV today', shows: [withPoster(1, null)] },
+  ]);
 });

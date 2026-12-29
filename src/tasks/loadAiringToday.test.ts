@@ -10,25 +10,23 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('loadAiringToday', () => {
-  it('stores the shows sent by the server as the airingToday feed', async () => {
-    vi.mocked(fetchAiringToday).mockResolvedValue(testShows);
-    const store = resetAppStore();
+it('stores the shows sent by the server as the airingToday feed', async () => {
+  vi.mocked(fetchAiringToday).mockResolvedValue(testShows);
+  const store = resetAppStore();
 
-    const result = await loadAiringToday();
+  const result = await loadAiringToday();
 
-    expect(result).toEqual({});
-    expect(fetchAiringToday).toHaveBeenCalledTimes(1);
-    expect(store.getState().discover.airingToday).toEqual({ status: 'succeeded', shows: testShows });
-  });
+  expect(result).toEqual({});
+  expect(fetchAiringToday).toHaveBeenCalledTimes(1);
+  expect(store.getState().discover.airingToday).toEqual({ status: 'succeeded', shows: testShows });
+});
 
-  it('returns the error and marks the feed as failed', async () => {
-    vi.mocked(fetchAiringToday).mockRejectedValue(new Error('TVmaze API error: 503'));
-    const store = resetAppStore();
+it('returns the error and marks the feed as failed', async () => {
+  vi.mocked(fetchAiringToday).mockRejectedValue(new Error('TVmaze API error: 503'));
+  const store = resetAppStore();
 
-    const result = await loadAiringToday();
+  const result = await loadAiringToday();
 
-    expect(result).toEqual({ error: 'TVmaze API error: 503' });
-    expect(store.getState().discover.airingToday.status).toBe('failed');
-  });
+  expect(result).toEqual({ error: 'TVmaze API error: 503' });
+  expect(store.getState().discover.airingToday.status).toBe('failed');
 });

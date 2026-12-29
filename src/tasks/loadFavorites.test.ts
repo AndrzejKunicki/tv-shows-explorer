@@ -14,46 +14,44 @@ vi.mock('@src/store/store', async (importOriginal) => {
 });
 const fetchFavoritesMock = vi.mocked(fetchFavorites);
 
-describe('loadFavorites', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    fetchFavoritesMock.mockReset();
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  fetchFavoritesMock.mockReset();
+  store = resetAppStore();
+});
 
-  it('is loading while the request is in flight', () => {
-    fetchFavoritesMock.mockReturnValue(new Promise(() => {}));
+it('is loading while the request is in flight', () => {
+  fetchFavoritesMock.mockReturnValue(new Promise(() => {}));
 
-    loadFavorites();
+  loadFavorites();
 
-    expect(store.getState().favorites.status).toBe('loading');
-  });
+  expect(store.getState().favorites.status).toBe('loading');
+});
 
-  it('stores the favorites from the server', async () => {
-    fetchFavoritesMock.mockResolvedValue([makeShow(1, [])]);
+it('stores the favorites from the server', async () => {
+  fetchFavoritesMock.mockResolvedValue([makeShow(1, [])]);
 
-    const result = await loadFavorites();
+  const result = await loadFavorites();
 
-    expect(result).toEqual({});
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'loaded', pendingFavorite: null });
-  });
+  expect(result).toEqual({});
+  expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'loaded', pendingFavorite: null });
+});
 
-  it('returns the error and keeps the favorites as they are', async () => {
-    fetchFavoritesMock.mockRejectedValue(new Error('offline'));
+it('returns the error and keeps the favorites as they are', async () => {
+  fetchFavoritesMock.mockRejectedValue(new Error('offline'));
 
-    const result = await loadFavorites();
+  const result = await loadFavorites();
 
-    expect(result).toEqual({ error: 'offline' });
-    expect(store.getState().favorites).toEqual({ items: [], status: 'failed', pendingFavorite: null });
-  });
+  expect(result).toEqual({ error: 'offline' });
+  expect(store.getState().favorites).toEqual({ items: [], status: 'failed', pendingFavorite: null });
+});
 
-  it('ends the session when the server has none', async () => {
-    fetchFavoritesMock.mockRejectedValue(new ApiError('Log in to continue', 401));
+it('ends the session when the server has none', async () => {
+  fetchFavoritesMock.mockRejectedValue(new ApiError('Log in to continue', 401));
 
-    const result = await loadFavorites();
+  const result = await loadFavorites();
 
-    expect(result).toEqual({ error: SESSION_ENDED });
-    expect(store.getState().user.status).toBe('guest');
-  });
+  expect(result).toEqual({ error: SESSION_ENDED });
+  expect(store.getState().user.status).toBe('guest');
 });

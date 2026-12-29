@@ -12,23 +12,21 @@ const renderWith = (state: WarmupState) => {
   return renderHookWithStore(usePresenter);
 };
 
-describe('App usePresenter', () => {
-  it('restores the session once on mount', () => {
-    const { rerender } = renderWith('ready');
-    rerender();
+it('restores the session once on mount', () => {
+  const { rerender } = renderWith('ready');
+  rerender();
 
-    expect(restoreSession).toHaveBeenCalledTimes(1);
-  });
+  expect(restoreSession).toHaveBeenCalledTimes(1);
+});
 
-  it.each([
-    ['checking', false],
-    ['waking', true],
-    ['opening', true],
-    ['failed', true],
-    ['ready', false],
-  ] as const)('with the server %s the app is blocked: %s', (state, isAppBlocked) => {
-    const { result } = renderWith(state);
+it.each([
+  ['checking', false],
+  ['waking', true],
+  ['opening', true],
+  ['failed', true],
+  ['ready', false],
+] as const)('with the server %s the app is blocked: %s', (state, isAppBlocked) => {
+  const { result } = renderWith(state);
 
-    expect(result.current).toMatchObject({ isAppBlocked, warmupState: state });
-  });
+  expect(result.current).toMatchObject({ isAppBlocked, warmupState: state });
 });

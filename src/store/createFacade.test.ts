@@ -9,19 +9,17 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('createFacade', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  store = resetAppStore();
+});
 
-  it('reads the selected domain and writes the given fields to it', () => {
-    const facade = createFacade((state) => state.shows, showsSet);
+it('reads the selected domain and writes the given fields to it', () => {
+  const facade = createFacade((state) => state.shows, showsSet);
 
-    facade.set({ query: 'lost' });
+  facade.set({ query: 'lost' });
 
-    expect(store.getState().shows.query).toBe('lost');
-    expect(facade.get()).toBe(store.getState().shows);
-  });
+  expect(store.getState().shows.query).toBe('lost');
+  expect(facade.get()).toBe(store.getState().shows);
 });

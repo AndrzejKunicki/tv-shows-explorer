@@ -9,17 +9,15 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('favoritesStore', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  store = resetAppStore();
+});
 
-  it('writes the favorites and reads them back', () => {
-    favoritesStore.set({ items: [makeShow(1, [])] });
+it('writes the favorites and reads them back', () => {
+  favoritesStore.set({ items: [makeShow(1, [])] });
 
-    expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'idle', pendingFavorite: null });
-    expect(favoritesStore.get().items).toEqual([makeShow(1, [])]);
-  });
+  expect(store.getState().favorites).toEqual({ items: [makeShow(1, [])], status: 'idle', pendingFavorite: null });
+  expect(favoritesStore.get().items).toEqual([makeShow(1, [])]);
 });

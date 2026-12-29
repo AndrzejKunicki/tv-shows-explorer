@@ -4,12 +4,10 @@ import { rememberPendingFavorite } from './rememberPendingFavorite';
 
 vi.mock('@src/store/favorites/favoritesStore', () => ({ favoritesStore: { get: vi.fn(), set: vi.fn() } }));
 
-describe('rememberPendingFavorite', () => {
-  it('keeps the show for the login', () => {
-    const show = makeShow(7, []);
+it('keeps the show for the login', () => {
+  const show = makeShow(7, []);
 
-    rememberPendingFavorite(show);
+  rememberPendingFavorite(show);
 
-    expect(favoritesStore.set).toHaveBeenCalledWith({ pendingFavorite: show });
-  });
+  expect(favoritesStore.set).toHaveBeenCalledWith({ pendingFavorite: show });
 });

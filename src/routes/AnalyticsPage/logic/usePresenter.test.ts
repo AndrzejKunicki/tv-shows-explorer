@@ -19,48 +19,46 @@ const renderPage = async () => {
   return rendered;
 };
 
-describe('AnalyticsPage usePresenter', () => {
-  beforeEach(() => loadMock.mockReset());
+beforeEach(() => loadMock.mockReset());
 
-  it('asks for the key when none is given, and opens the report with a good one', async () => {
-    loadMock.mockResolvedValue({ data: null });
-    vi.mocked(unlockAnalytics).mockResolvedValueOnce({ error: WRONG_ADMIN_KEY }).mockResolvedValueOnce({ data: subjects });
-    const { result } = await renderPage();
+it('asks for the key when none is given, and opens the report with a good one', async () => {
+  loadMock.mockResolvedValue({ data: null });
+  vi.mocked(unlockAnalytics).mockResolvedValueOnce({ error: WRONG_ADMIN_KEY }).mockResolvedValueOnce({ data: subjects });
+  const { result } = await renderPage();
 
-    expect(result.current).toMatchObject({ isChecking: false, isLocked: true, keyError: null, subjects: null });
+  expect(result.current).toMatchObject({ isChecking: false, isLocked: true, keyError: null, subjects: null });
 
-    await act(() => result.current.handleUnlock('guess'));
+  await act(() => result.current.handleUnlock('guess'));
 
-    expect(result.current).toMatchObject({ isLocked: true, keyError: WRONG_ADMIN_KEY });
+  expect(result.current).toMatchObject({ isLocked: true, keyError: WRONG_ADMIN_KEY });
 
-    await act(() => result.current.handleUnlock('secret'));
+  await act(() => result.current.handleUnlock('secret'));
 
-    expect(result.current).toMatchObject({ isLocked: false, keyError: null, subjects });
-  });
+  expect(result.current).toMatchObject({ isLocked: false, keyError: null, subjects });
+});
 
-  it('opens the report at once with the key given before', async () => {
-    loadMock.mockResolvedValue({ data: subjects });
-    const { result } = await renderPage();
+it('opens the report at once with the key given before', async () => {
+  loadMock.mockResolvedValue({ data: subjects });
+  const { result } = await renderPage();
 
-    expect(result.current).toMatchObject({ isLocked: false, subjects });
-  });
+  expect(result.current).toMatchObject({ isLocked: false, subjects });
+});
 
-  it('refreshes the list, keeps the old one on an error and closes on a refused key', async () => {
-    loadMock.mockResolvedValueOnce({ data: subjects }).mockResolvedValueOnce({ data: newer });
-    const { result } = await renderPage();
+it('refreshes the list, keeps the old one on an error and closes on a refused key', async () => {
+  loadMock.mockResolvedValueOnce({ data: subjects }).mockResolvedValueOnce({ data: newer });
+  const { result } = await renderPage();
 
-    await act(() => result.current.handleRefresh());
+  await act(() => result.current.handleRefresh());
 
-    expect(result.current).toMatchObject({ subjects: newer, refreshError: null, isRefreshing: false });
+  expect(result.current).toMatchObject({ subjects: newer, refreshError: null, isRefreshing: false });
 
-    loadMock.mockResolvedValueOnce({ error: 'offline' });
-    await act(() => result.current.handleRefresh());
+  loadMock.mockResolvedValueOnce({ error: 'offline' });
+  await act(() => result.current.handleRefresh());
 
-    expect(result.current).toMatchObject({ subjects: newer, refreshError: 'offline' });
+  expect(result.current).toMatchObject({ subjects: newer, refreshError: 'offline' });
 
-    loadMock.mockResolvedValueOnce({ error: WRONG_ADMIN_KEY });
-    await act(() => result.current.handleRefresh());
+  loadMock.mockResolvedValueOnce({ error: WRONG_ADMIN_KEY });
+  await act(() => result.current.handleRefresh());
 
-    expect(result.current).toMatchObject({ isLocked: true, keyError: WRONG_ADMIN_KEY, subjects: null });
-  });
+  expect(result.current).toMatchObject({ isLocked: true, keyError: WRONG_ADMIN_KEY, subjects: null });
 });
