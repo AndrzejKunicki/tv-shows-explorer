@@ -5,17 +5,19 @@ import { type PosterCardProps, usePresenter } from './logic/usePresenter';
 
 /** Compact show card for the discovery rows; opens the show page on TVMaze. */
 export const PosterCard = (props: PosterCardProps) => {
-  const { name, url, imageUrl, rating, meta } = usePresenter(props);
+  const { design, name, url, imageUrl, rating, meta } = usePresenter(props);
 
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-design={design}>
       <a className={styles.link} href={url} target="_blank" rel="noreferrer">
         <div className={styles.media}>
           {rating && <RatingBadge rating={rating} />}
           {imageUrl && <img className={styles.image} src={imageUrl} alt="" loading="lazy" />}
         </div>
-        <h3 className={styles.name}>{name}</h3>
-        {meta && <p className={styles.meta}>{meta}</p>}
+        <div className={styles.body}>
+          <h3 className={styles.name}>{name}</h3>
+          {meta && <p className={styles.meta}>{meta}</p>}
+        </div>
       </a>
       {/* Outside the link: a button inside a link is not allowed */}
       <div className={styles.star}>

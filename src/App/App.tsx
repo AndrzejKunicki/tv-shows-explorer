@@ -1,7 +1,7 @@
+import { FeatureFlagsSync } from '@src/features/feature-flags';
 import { Toaster } from '@src/features/toasts';
 import styles from './App.module.css';
 import { Backdrop } from './Backdrop/Backdrop';
-import { FeatureFlagsSync } from './FeatureFlagsSync/FeatureFlagsSync';
 import { Routes } from './Routes/Routes';
 import { ServerWarmup } from './ServerWarmup/ServerWarmup';
 import { usePresenter } from './logic/usePresenter';

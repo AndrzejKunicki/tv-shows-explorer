@@ -69,6 +69,14 @@ src/
 - **Страница — каталог в `src/routes/`** с именем маршрута: `routes/Home/Home.tsx`, рядом её `logic/` и её дети
   (`Header`, `Footer`) — дерево вниз, как в §3. Страница, которой нужна своя таблица вложенных адресов,
   держит её у себя.
+- **Ленивая загрузка страниц (`lazy`) — только когда она окупается.** Страница грузится отдельным файлом
+  (`const AnalyticsPage = lazy(() => import(...))` в `Routes.tsx`), если её открывают немногие (админ-панель)
+  и её код заметен на фоне всего бандла (десятки кБ после gzip — например, тяжёлая библиотека графиков).
+  Стартовую страницу и страницы, на которые попадают по клику в обычном сценарии (вход по звёздочке гостя),
+  не делаем ленивыми: лишний запрос задерживает старт или показывает «Loading…» на ровном месте.
+  Ленивая страница — вместе с `Suspense` (что видно, пока файл грузится) и обработкой ошибки загрузки:
+  после нового деплоя старый файл исчезает с хостинга, и открытая старая вкладка должна перезагрузиться,
+  а не упасть. Решение принимаем по размерам из `npm run build`, а не заранее.
 - **Мобильная и настольная версии почти одинаковые** — один маршрут, варианты внутри страницы:
   ```
   routes/Apartments/
@@ -117,10 +125,14 @@ src/
 - Внутри feature — те же правила: компоненты с view и presenter, тесты рядом, 120 строк на файл. Внутри feature
   файлы импортируют друг друга по алиасу (`@src/features/toasts/store/actions`), снаружи — только
   `@src/features/<feature>` (lint).
-- **Пример — `src/features/toasts`:** `store/store.ts` — свой маленький store (не часть Redux: `get`, `set`,
-  `subscribe`), `store/actions.ts` — `showToast`, `hideToast`, `resetToasts`, `store/selectors.ts` — `useToasts`
+- **Маленький store feature** создаёт `createSmallStore(initialState)` из `src/store/` (`get`, `set(fields)`,
+  `subscribe` — то, что берёт `useSyncExternalStore`); это не часть Redux, его используют только `actions`
+  и `selectors` своего feature.
+- **Пример — `src/features/toasts`:** `store/store.ts` — свой маленький store, `store/actions.ts` — `showToast`, `hideToast`, `resetToasts`, `store/selectors.ts` — `useToasts`
   (через `useSyncExternalStore`) и `getToasts`, `components/Toaster` — угол с уведомлениями. `FavoriteStar`
   и страница входа вызывают `showToast` и не знают, где лежат уведомления.
+- **Второй пример — `src/features/feature-flags`** (§3 «Feature flags»): флагами пользуются `ShowCard`
+  (`useFeatureFlag`) и `trackEvent` (`getFeatureFlags`), а опрашивает их `FeatureFlagsSync` в `App`.
 
 ### Flows: сценарий из нескольких экранов
 
@@ -380,11 +392,13 @@ export const goToNextPage = async () => {
   `GET`, меняющий состояние, — осознанное исключение; поэтому нужен ключ администратора (`ADMIN_KEY`
   на сервере, локально `admin`), неизвестный флаг или значение отклоняются, ответы не кешируются.
 - **Клиент опрашивает флаги** (`GET /api/feature-flags`) при старте и каждые 5 с, пока страница видна
-  (`lib/page-visibility`): скрытая вкладка не опрашивает, при возврате спрашивает сразу. Флаги — в store
-  (`featureFlags.values`); задача `loadFeatureFlags` пишет их, только если значение изменилось.
-- **Что переключает флаг, знает только presenter того компонента:** `ShowCard` читает `card-design` селектором
-  `selectFeatureFlag` и отдаёт view `design`; неизвестное значение и «флаги ещё не пришли» — вариант
-  по умолчанию (`classic`). View ставит `data-design`, оба вида — в одном CSS-модуле.
+  (`lib/page-visibility`): скрытая вкладка не опрашивает, при возврате спрашивает сразу. Флаги — в feature
+  `src/features/feature-flags` (свой маленький store, `values`); `loadFeatureFlags` (`store/actions.ts`) пишет их,
+  только если значение изменилось. Опрос — компонент-слушатель `FeatureFlagsSync`, его ставит `App`.
+- **Что переключает флаг, знает только presenter того компонента:** карточки результатов (`ShowCard`) и рядов
+  (`PosterCard`) читают `card-design` хуком `useFeatureFlag` из `@src/features/feature-flags` и отдают view `design`
+  (`toCardDesign` из `src/utils/cardDesign.ts`); неизвестное значение и «флаги ещё не пришли» — вариант
+  по умолчанию (`classic`). View ставит `data-design`, оба вида — в CSS-модуле карточки.
 
 ### Аналитика
 
@@ -449,8 +463,8 @@ export const goToNextPage = async () => {
 
 - Хук, который держит своё состояние и меняется независимо от интерфейса (видимость страницы, таймер опроса),
   не вызываем в presenter большого компонента: его изменения перерисуют весь компонент со всеми детьми.
-  Для него — отдельный компонент-слушатель, который ничего не показывает: `App/FeatureFlagsSync`
-  (view: `usePresenter(); return null;`). Его перерисовка изолирована.
+  Для него — отдельный компонент-слушатель, который ничего не показывает: `FeatureFlagsSync`
+  из `features/feature-flags` (view: `usePresenter(); return null;`), его ставит `App`. Его перерисовка изолирована.
 - Хук без своего состояния (вызов задачи при монтировании, как `restoreSession`) остаётся в presenter:
   он ничего не перерисовывает.
 
@@ -517,7 +531,7 @@ src/lib/<module>/            ← один модуль на одну внешн�
 - Store глобальный и лежит в `src/store/` (feature может держать свой маленький store рядом с собой, §1):
   - `store.ts` — конфигурация и типы `RootState`, `AppDispatch`,
   - `hooks.ts` — типизированный `useAppSelector` (presenter только читает),
-  - `<domain>/` (`shows`, `discover`, `favorites`, `user`, `featureFlags`) — slice, `selectors.ts` и фасад для задач
+  - `<domain>/` (`shows`, `discover`, `favorites`, `user`) — slice, `selectors.ts` и фасад для задач
     `<domain>Store.ts`.
 - Store — это база данных: только данные, без логики. Сценариев, вычислений и правил в store нет — они в задачах.
 - **Одна запись на домен:** у slice один reducer `<domain>Set`, который присваивает переданные поля как есть

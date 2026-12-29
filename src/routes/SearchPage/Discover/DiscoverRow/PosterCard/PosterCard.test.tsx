@@ -8,6 +8,7 @@ vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 const usePresenterMock = vi.mocked(usePresenter);
 
 const presenter = {
+  design: 'classic' as const,
   name: 'Lost',
   url: 'https://www.tvmaze.com/shows/1',
   imageUrl: 'lost.jpg',
@@ -43,5 +44,12 @@ describe('PosterCard', () => {
     expect(container.querySelector('p')).toBeNull();
     expect(container.textContent).toBe('Lost');
     expect(screen.getByRole('button', { name: 'star' })).toBeTruthy();
+  });
+
+  it('marks the card with its design for the styles', () => {
+    usePresenterMock.mockReturnValue({ ...presenter, design: 'poster' });
+    const { container } = render(<PosterCard show={makeShow(1, [])} />);
+
+    expect(container.querySelector('article')?.dataset.design).toBe('poster');
   });
 });

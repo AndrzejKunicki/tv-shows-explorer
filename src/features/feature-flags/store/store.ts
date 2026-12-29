@@ -1,5 +1,5 @@
 import type { FeatureFlags } from '@src/api/featureFlagsApi';
-import { createDataSlice } from '@src/store/createDataSlice';
+import { createSmallStore } from '@src/store/createSmallStore';
 
 /** The feature flags from the server; any flag, the store does not know what they switch. */
 export interface FeatureFlagsState {
@@ -9,4 +9,5 @@ export interface FeatureFlagsState {
 
 export const initialState: FeatureFlagsState = { values: {} };
 
-export const { reducer: featureFlagsReducer, set: featureFlagsSet } = createDataSlice('featureFlags', initialState);
+/** The feature's own small store (not a part of Redux): only `actions` and `selectors` use it. */
+export const featureFlagsStore = createSmallStore(initialState);

@@ -1,16 +1,16 @@
 import type { Show } from '@src/api/types';
+import { useFeatureFlag } from '@src/features/feature-flags';
 import { withPoster } from '@src/store/discover/testState';
-import { featureFlagsSet } from '@src/store/featureFlags/featureFlagsSlice';
 import { makeShow } from '@src/store/shows/testShows';
-import { createStore } from '@src/store/store';
-import { renderHookWithStore } from '@src/store/testStore';
-import { CARD_DESIGN_FLAG, usePresenter } from './usePresenter';
+import { CARD_DESIGN_FLAG } from '@src/utils/cardDesign';
+import { usePresenter } from './usePresenter';
+
+vi.mock('@src/features/feature-flags', () => ({ useFeatureFlag: vi.fn() }));
 
 const renderPresenter = (show: Show, flags: Record<string, string> = {}) => {
-  const store = createStore();
-  store.dispatch(featureFlagsSet({ values: flags }));
+  vi.mocked(useFeatureFlag).mockImplementation((name) => flags[name]);
 
-  return renderHookWithStore(() => usePresenter({ show }), store).result.current;
+  return renderHook(() => usePresenter({ show })).result.current;
 };
 
 describe('ShowCard usePresenter', () => {
