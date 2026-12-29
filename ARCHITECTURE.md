@@ -114,7 +114,13 @@ src/
 - **Store feature — рядом с ним:** свой маленький store или часть общего, а кто пользуется feature, не знает,
   что внутри — Redux или Zustand: у него есть только `actions` и `selectors`. Сменить хранилище — переписать
   `store/` внутри feature, снаружи ничего не меняется. `actions` — то же, что задачи (§3): обычные функции без React.
-- Внутри feature — те же правила: компоненты с view и presenter, тесты рядом, 120 строк на файл.
+- Внутри feature — те же правила: компоненты с view и presenter, тесты рядом, 120 строк на файл. Внутри feature
+  файлы импортируют друг друга по алиасу (`@src/features/toasts/store/actions`), снаружи — только
+  `@src/features/<feature>` (lint).
+- **Пример — `src/features/toasts`:** `store/store.ts` — свой маленький store (не часть Redux: `get`, `set`,
+  `subscribe`), `store/actions.ts` — `showToast`, `hideToast`, `resetToasts`, `store/selectors.ts` — `useToasts`
+  (через `useSyncExternalStore`) и `getToasts`, `components/Toaster` — угол с уведомлениями. `FavoriteStar`
+  и страница входа вызывают `showToast` и не знают, где лежат уведомления.
 
 ### Flows: сценарий из нескольких экранов
 
@@ -188,7 +194,7 @@ ComponentName/
   Пауза перед поиском (debounce) — реакция интерфейса на ввод, её таймер живёт в presenter и исчезает вместе
   с компонентом. Отмена устаревшего запроса — свойство канала связи, её делает `src/api/` (§4).
 - **Со store задача работает напрямую через фасад домена** (`showsStore`, `discoverStore`, `favoritesStore`,
-  `toastsStore`): у фасада две операции — `get()` и `set(fields)`. Задача сама решает, что записать:
+  `userStore`): у фасада две операции — `get()` и `set(fields)`. Задача сама решает, что записать:
   `showsStore.set({ selectedGenre, page: 1 })`. Задача — контроллер:
   ей доступен любой домен. `redux-thunk`, `createAsyncThunk`, `redux-saga` не используем: они мешают `await`
   и возврату результата.
@@ -405,7 +411,7 @@ export const goToNextPage = async () => {
   отличаются друг от друга по `visitorId`.
 - **Читать аналитику может только администратор** (`X-Admin-Key`): в ней email и тексты поиска всех пользователей.
   Страница просмотра аналитики сама события не пишет.
-- **Страница `/analytics`** (`App/AnalyticsPage`) — для администратора:
+- **Страница `/analytics`** (`routes/AnalyticsPage`) — для администратора:
   - администратор — пользователь, чей email сервер знает как email админа (`ADMIN_EMAILS`, локально
     `admin@example.com`): вход и `/api/auth/me` отвечают `isAdmin`, он лежит в `src/store/user/`, и в шапке
     (`UserBadge`) у админа есть ссылка «Analytics». Пароля при входе нет, поэтому email админа — только путь
@@ -452,8 +458,8 @@ export const goToNextPage = async () => {
 
 - **Чтение** store из presenter — через `useAppSelector`: он подписывает компонент на store, и view
   перерисовывается при изменении. `store.getState()` — разовый снимок без подписки, для отображения не подходит.
-- **Записи** из presenter нет: presenter вызывает задачу, а задача пишет через фасад. Даже показать toast —
-  задача (`showToast`): новый id и добавление в конец списка — это логика, а не запись.
+- **Записи** из presenter нет: presenter вызывает задачу, а задача пишет через фасад. Показать toast —
+  `showToast` из `@src/features/toasts`: обычная функция feature, а не запись в store.
 - **Loading и error** одного действия, нужные только этому компоненту, держим в presenter (`useState`).
   Например, загрузку избранного показывают кнопка `Favorites` и её панель: статус в presenter `Favorites`,
   панель получает его пропсом.
@@ -511,7 +517,7 @@ src/lib/<module>/            ← один модуль на одну внешн�
 - Store глобальный и лежит в `src/store/` (feature может держать свой маленький store рядом с собой, §1):
   - `store.ts` — конфигурация и типы `RootState`, `AppDispatch`,
   - `hooks.ts` — типизированный `useAppSelector` (presenter только читает),
-  - `<domain>/` (`shows`, `discover`, `favorites`, `toasts`, `user`, `featureFlags`) — slice, `selectors.ts` и фасад для задач
+  - `<domain>/` (`shows`, `discover`, `favorites`, `user`, `featureFlags`) — slice, `selectors.ts` и фасад для задач
     `<domain>Store.ts`.
 - Store — это база данных: только данные, без логики. Сценариев, вычислений и правил в store нет — они в задачах.
 - **Одна запись на домен:** у slice один reducer `<domain>Set`, который присваивает переданные поля как есть
@@ -531,8 +537,9 @@ src/lib/<module>/            ← один модуль на одну внешн�
   берёт из него своё. Тяжёлое вычисление для анимации — в `useMemo`.
 - Локальное состояние UI, которое не нужно другим компонентам (значение инпута, loading/error одного
   действия, открыт ли список), остаётся в presenter (`useState`).
-- Уведомления (toast) — общее состояние UI в `src/store/toasts/`: показать его может любой presenter,
-  отображает `App/Toaster`. Задача уведомлений не показывает: она возвращает результат.
+- Уведомления (toast) — feature `src/features/toasts` со своим маленьким store (§1 «Features»): показать его
+  может любой presenter (`showToast`), отображает `Toaster` в `App`. Задача уведомлений не показывает:
+  она возвращает результат.
 
 ## 6. Стили и тесты
 

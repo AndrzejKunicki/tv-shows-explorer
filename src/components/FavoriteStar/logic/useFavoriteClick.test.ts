@@ -4,14 +4,14 @@ import { createStore } from '@src/store/store';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet, type UserStatus } from '@src/store/user/userSlice';
 import { SESSION_ENDED } from '@src/tasks/endSession';
-import { showToast } from '@src/tasks/showToast';
+import { showToast } from '@src/features/toasts';
 import { rememberPendingFavorite } from './tasks/rememberPendingFavorite';
 import { trackFavoriteClick } from './tasks/trackFavoriteClick';
 import { toggleFavorite } from './tasks/toggleFavorite';
 import { flyToFavorites } from './flyToFavorites';
 import { useFavoriteClick } from './useFavoriteClick';
 
-vi.mock('@src/tasks/showToast', () => ({ showToast: vi.fn() }));
+vi.mock('@src/features/toasts', () => ({ showToast: vi.fn() }));
 vi.mock('./tasks/toggleFavorite', () => ({ toggleFavorite: vi.fn() }));
 vi.mock('./tasks/trackFavoriteClick', () => ({ trackFavoriteClick: vi.fn() }));
 vi.mock('./tasks/rememberPendingFavorite', () => ({ rememberPendingFavorite: vi.fn() }));
