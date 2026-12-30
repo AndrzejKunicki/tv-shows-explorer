@@ -6,7 +6,7 @@ beforeEach(() => {
 
 it('knows the flags with their values and defaults', () => {
   expect(featureFlagStorage.find('card-design')).toEqual({ values: ['classic', 'poster'], value: 'classic' });
-  expect(featureFlagStorage.find('buy-ticket')).toEqual({ values: ['off', 'on'], value: 'off' });
+  expect(featureFlagStorage.find('buy-ticket')).toEqual({ values: ['off', 'on'], value: 'on' });
   expect(featureFlagStorage.find('unknown')).toBeUndefined();
 });
 

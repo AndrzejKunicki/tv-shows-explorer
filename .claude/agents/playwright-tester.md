@@ -123,7 +123,7 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
 
 **K. Feature flags**
 Флаги — в памяти backend; ключ администратора локально — `admin`.
-1. `GET /api/feature-flags` возвращает `{"flags":{"card-design":"classic","buy-ticket":"off"}}` (или текущие значения).
+1. `GET /api/feature-flags` возвращает `{"flags":{"card-design":"classic","buy-ticket":"on"}}` (или текущие значения).
 2. Неверный ключ (`/api/feature-flags/set?name=card-design&value=poster&key=x`) → `403`, неизвестный флаг → `404`,
    значение не из списка → `400`; значение флага не меняется.
 3. Открой две вкладки с результатами поиска. В третьей вызови
@@ -136,10 +136,10 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
 5. Звёздочка и ссылка на TVmaze работают в обоих видах; ширина 390 px без горизонтальной прокрутки.
 
 **N. Билеты в кино** (флаг `buy-ticket`; каталог кинозалов, сеансов и мест — mock data на backend)
-1. При `buy-ticket=off` (по умолчанию) на карточках результатов и рядов нет «Buy ticket», в шапке нет «My tickets»;
-   `/buy-ticket/<id>/cinema` открывает `/`. Включи флаг (`/api/feature-flags/set?name=buy-ticket&value=on&key=admin`):
-   в течение ~5 с без перезагрузки на карточках появляется ссылка «Buy ticket» (`Buy a ticket for <name>`), у вошедшего
-   пользователя — «My tickets» в шапке. Клик по «Buy ticket» не открывает TVmaze.
+1. При `buy-ticket=on` (по умолчанию) на карточках результатов и рядов есть ссылка «Buy ticket» (`Buy a ticket for <name>`),
+   у вошедшего пользователя — «My tickets» в шапке. Клик по «Buy ticket» не открывает TVmaze. Выключи флаг
+   (`/api/feature-flags/set?name=buy-ticket&value=off&key=admin`): в течение ~5 с без перезагрузки кнопки и ссылка
+   исчезают, `/buy-ticket/<id>/cinema` открывает `/`. `value=on` возвращает их.
 2. Гость: «Buy ticket» открывает `/login` с текстом «Log in to continue: you will come back to where you were.»;
    после входа — шаг выбора кинозала этого сериала (`/buy-ticket/<id>/cinema`).
 3. Шаги: «Choose a cinema» (3 кинозала с адресом) → `/time` «Choose a showtime at <кинозал>» (дни и время, только
