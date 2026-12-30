@@ -9,17 +9,15 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('showsStore', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  store = resetAppStore();
+});
 
-  it('writes the given fields and reads them back', () => {
-    showsStore.set({ query: 'lost', status: 'loading' });
+it('writes the given fields and reads them back', () => {
+  showsStore.set({ query: 'lost', status: 'loading' });
 
-    expect(store.getState().shows).toEqual({ ...initialState, query: 'lost', status: 'loading' });
-    expect(showsStore.get()).toBe(store.getState().shows);
-  });
+  expect(store.getState().shows).toEqual({ ...initialState, query: 'lost', status: 'loading' });
+  expect(showsStore.get()).toBe(store.getState().shows);
 });

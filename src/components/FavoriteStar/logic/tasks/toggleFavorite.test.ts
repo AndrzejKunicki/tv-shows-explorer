@@ -14,89 +14,87 @@ const show = makeShow(7, []);
 const other = makeShow(1, []);
 const favorites = (items: Show[]) => ({ items, status: 'loaded' as const, pendingFavorite: null });
 
-describe('toggleFavorite', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+beforeEach(() => {
+  vi.clearAllMocks();
+});
+
+it('adds a show on the server and puts the show sent back first', async () => {
+  store.get.mockReturnValue(favorites([other]));
+  const saved = { ...show, name: 'From server' };
+  vi.mocked(addFavorite).mockResolvedValue(saved);
+
+  const result = await toggleFavorite(show);
+
+  expect(result).toEqual({ data: true });
+  expect(addFavorite).toHaveBeenCalledWith(7);
+  expect(store.set).toHaveBeenCalledWith({ items: [saved, other] });
+});
+
+it('removes a favorite on the server, then from the list', async () => {
+  store.get.mockReturnValue(favorites([other, show]));
+  vi.mocked(removeFavorite).mockResolvedValue(undefined);
+
+  const result = await toggleFavorite(show);
+
+  expect(result).toEqual({ data: false });
+  expect(removeFavorite).toHaveBeenCalledWith(7);
+  expect(store.set).toHaveBeenCalledWith({ items: [other] });
+});
+
+it('after a confirmed add, waits for the given step before adding locally', async () => {
+  store.get.mockReturnValue(favorites([]));
+  vi.mocked(addFavorite).mockResolvedValue(show);
+  let addedWhileWaiting = true;
+  const waitBeforeAdding = vi.fn(async () => {
+    addedWhileWaiting = store.set.mock.calls.length > 0;
   });
 
-  it('adds a show on the server and puts the show sent back first', async () => {
-    store.get.mockReturnValue(favorites([other]));
-    const saved = { ...show, name: 'From server' };
-    vi.mocked(addFavorite).mockResolvedValue(saved);
+  await toggleFavorite(show, waitBeforeAdding);
 
-    const result = await toggleFavorite(show);
+  expect(waitBeforeAdding).toHaveBeenCalledTimes(1);
+  expect(addedWhileWaiting).toBe(false);
+  expect(store.set).toHaveBeenCalledWith({ items: [show] });
+});
 
-    expect(result).toEqual({ data: true });
-    expect(addFavorite).toHaveBeenCalledWith(7);
-    expect(store.set).toHaveBeenCalledWith({ items: [saved, other] });
-  });
+it('does not run the step on remove or when the server fails', async () => {
+  const waitBeforeAdding = vi.fn(async () => {});
+  store.get.mockReturnValueOnce(favorites([show])).mockReturnValue(favorites([]));
+  vi.mocked(removeFavorite).mockResolvedValue(undefined);
+  vi.mocked(addFavorite).mockRejectedValue(new Error('API error: 502'));
 
-  it('removes a favorite on the server, then from the list', async () => {
-    store.get.mockReturnValue(favorites([other, show]));
-    vi.mocked(removeFavorite).mockResolvedValue(undefined);
+  await toggleFavorite(show, waitBeforeAdding);
+  await toggleFavorite(show, waitBeforeAdding);
 
-    const result = await toggleFavorite(show);
+  expect(waitBeforeAdding).not.toHaveBeenCalled();
+});
 
-    expect(result).toEqual({ data: false });
-    expect(removeFavorite).toHaveBeenCalledWith(7);
-    expect(store.set).toHaveBeenCalledWith({ items: [other] });
-  });
+it('does not add the show twice when another star added it meanwhile', async () => {
+  store.get.mockReturnValueOnce(favorites([])).mockReturnValue(favorites([show]));
+  vi.mocked(addFavorite).mockResolvedValue(show);
 
-  it('after a confirmed add, waits for the given step before adding locally', async () => {
-    store.get.mockReturnValue(favorites([]));
-    vi.mocked(addFavorite).mockResolvedValue(show);
-    let addedWhileWaiting = true;
-    const waitBeforeAdding = vi.fn(async () => {
-      addedWhileWaiting = store.set.mock.calls.length > 0;
-    });
+  const result = await toggleFavorite(show);
 
-    await toggleFavorite(show, waitBeforeAdding);
+  expect(result).toEqual({ data: true });
+  expect(store.set).not.toHaveBeenCalled();
+});
 
-    expect(waitBeforeAdding).toHaveBeenCalledTimes(1);
-    expect(addedWhileWaiting).toBe(false);
-    expect(store.set).toHaveBeenCalledWith({ items: [show] });
-  });
+it('changes nothing locally when the server fails', async () => {
+  store.get.mockReturnValue(favorites([]));
+  vi.mocked(addFavorite).mockRejectedValue(new Error('API error: 502'));
 
-  it('does not run the step on remove or when the server fails', async () => {
-    const waitBeforeAdding = vi.fn(async () => {});
-    store.get.mockReturnValueOnce(favorites([show])).mockReturnValue(favorites([]));
-    vi.mocked(removeFavorite).mockResolvedValue(undefined);
-    vi.mocked(addFavorite).mockRejectedValue(new Error('API error: 502'));
+  const result = await toggleFavorite(show);
 
-    await toggleFavorite(show, waitBeforeAdding);
-    await toggleFavorite(show, waitBeforeAdding);
+  expect(result).toEqual({ error: 'API error: 502' });
+  expect(store.set).not.toHaveBeenCalled();
+});
 
-    expect(waitBeforeAdding).not.toHaveBeenCalled();
-  });
+it('ends the session when the server has none', async () => {
+  store.get.mockReturnValue(favorites([]));
+  vi.mocked(addFavorite).mockRejectedValue(new ApiError('Log in to continue', 401));
 
-  it('does not add the show twice when another star added it meanwhile', async () => {
-    store.get.mockReturnValueOnce(favorites([])).mockReturnValue(favorites([show]));
-    vi.mocked(addFavorite).mockResolvedValue(show);
+  const result = await toggleFavorite(show);
 
-    const result = await toggleFavorite(show);
-
-    expect(result).toEqual({ data: true });
-    expect(store.set).not.toHaveBeenCalled();
-  });
-
-  it('changes nothing locally when the server fails', async () => {
-    store.get.mockReturnValue(favorites([]));
-    vi.mocked(addFavorite).mockRejectedValue(new Error('API error: 502'));
-
-    const result = await toggleFavorite(show);
-
-    expect(result).toEqual({ error: 'API error: 502' });
-    expect(store.set).not.toHaveBeenCalled();
-  });
-
-  it('ends the session when the server has none', async () => {
-    store.get.mockReturnValue(favorites([]));
-    vi.mocked(addFavorite).mockRejectedValue(new ApiError('Log in to continue', 401));
-
-    const result = await toggleFavorite(show);
-
-    expect(result).toEqual({ error: SESSION_ENDED });
-    expect(endSession).toHaveBeenCalledTimes(1);
-    expect(store.set).not.toHaveBeenCalled();
-  });
+  expect(result).toEqual({ error: SESSION_ENDED });
+  expect(endSession).toHaveBeenCalledTimes(1);
+  expect(store.set).not.toHaveBeenCalled();
 });

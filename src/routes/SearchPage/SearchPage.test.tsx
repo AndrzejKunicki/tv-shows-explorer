@@ -17,30 +17,28 @@ const usePresenterMock = vi.mocked(usePresenter);
 
 const presenter = { message: null, isError: false, hasResults: false, showDiscover: false };
 
-describe('SearchPage', () => {
-  it('always renders the header part of the page', () => {
-    usePresenterMock.mockReturnValue(presenter);
-    const { container } = render(<SearchPage />);
+it('always renders the header part of the page', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  const { container } = render(<SearchPage />);
 
-    expect(container.textContent).toBe('UserBadgeFavoritesShowReelHeroSearchBarPopularToday');
-  });
+  expect(container.textContent).toBe('UserBadgeFavoritesShowReelHeroSearchBarPopularToday');
+});
 
-  it('renders the results with their toolbar', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, hasResults: true });
-    render(<SearchPage />);
+it('renders the results with their toolbar', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, hasResults: true });
+  render(<SearchPage />);
 
-    for (const part of ['GenreChips', 'SortSelect', 'ShowList', 'Pagination']) {
-      expect(screen.getByText(part)).toBeTruthy();
-    }
-    expect(screen.queryByText('Discover')).toBeNull();
-  });
+  for (const part of ['GenreChips', 'SortSelect', 'ShowList', 'Pagination']) {
+    expect(screen.getByText(part)).toBeTruthy();
+  }
+  expect(screen.queryByText('Discover')).toBeNull();
+});
 
-  it('renders the discovery rows and a message', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, message: 'No shows found', showDiscover: true });
-    render(<SearchPage />);
+it('renders the discovery rows and a message', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, message: 'No shows found', showDiscover: true });
+  render(<SearchPage />);
 
-    expect(screen.getByText('No shows found')).toBeTruthy();
-    expect(screen.getByText('Discover')).toBeTruthy();
-    expect(screen.queryByText('ShowList')).toBeNull();
-  });
+  expect(screen.getByText('No shows found')).toBeTruthy();
+  expect(screen.getByText('Discover')).toBeTruthy();
+  expect(screen.queryByText('ShowList')).toBeNull();
 });

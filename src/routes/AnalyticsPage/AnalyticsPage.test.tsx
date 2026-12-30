@@ -26,29 +26,27 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-describe('AnalyticsPage', () => {
-  it('asks for the admin key while the analytics are locked', () => {
-    vi.mocked(usePresenter).mockReturnValue({ ...presenter, isLocked: true, keyError: 'Wrong admin key' });
-    renderPage();
+it('asks for the admin key while the analytics are locked', () => {
+  vi.mocked(usePresenter).mockReturnValue({ ...presenter, isLocked: true, keyError: 'Wrong admin key' });
+  renderPage();
 
-    expect(screen.getByRole('heading', { name: 'Analytics' })).toBeTruthy();
-    expect(screen.getByRole('form', { name: 'key' }).textContent).toBe('key form Wrong admin key');
-    expect(screen.queryByText('report')).toBeNull();
-    expect(screen.getByRole('link', { name: '← Back to search' }).getAttribute('href')).toBe('/');
-  });
+  expect(screen.getByRole('heading', { name: 'Analytics' })).toBeTruthy();
+  expect(screen.getByRole('form', { name: 'key' }).textContent).toBe('key form Wrong admin key');
+  expect(screen.queryByText('report')).toBeNull();
+  expect(screen.getByRole('link', { name: '← Back to search' }).getAttribute('href')).toBe('/');
+});
 
-  it('shows the report once the key opened it', () => {
-    vi.mocked(usePresenter).mockReturnValue({ ...presenter, subjects: { users: [], guests: null } });
-    renderPage();
+it('shows the report once the key opened it', () => {
+  vi.mocked(usePresenter).mockReturnValue({ ...presenter, subjects: { users: [], guests: null } });
+  renderPage();
 
-    expect(screen.getByText('report')).toBeTruthy();
-    expect(screen.queryByRole('form')).toBeNull();
-  });
+  expect(screen.getByText('report')).toBeTruthy();
+  expect(screen.queryByRole('form')).toBeNull();
+});
 
-  it('says it is loading while it checks a key given before', () => {
-    vi.mocked(usePresenter).mockReturnValue({ ...presenter, isChecking: true });
-    renderPage();
+it('says it is loading while it checks a key given before', () => {
+  vi.mocked(usePresenter).mockReturnValue({ ...presenter, isChecking: true });
+  renderPage();
 
-    expect(screen.getByText('Loading…')).toBeTruthy();
-  });
+  expect(screen.getByText('Loading…')).toBeTruthy();
 });

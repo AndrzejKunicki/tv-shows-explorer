@@ -20,34 +20,32 @@ const renderPage = () =>
     </MemoryRouter>,
   );
 
-describe('LoginPage', () => {
-  it('shows the email field, submits the form and links back to the search', () => {
-    usePresenterMock.mockReturnValue(presenter);
-    renderPage();
+it('shows the email field, submits the form and links back to the search', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  renderPage();
 
-    const field = screen.getByLabelText('Email') as HTMLInputElement;
-    fireEvent.change(field, { target: { value: 'bob@x.io' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+  const field = screen.getByLabelText('Email') as HTMLInputElement;
+  fireEvent.change(field, { target: { value: 'bob@x.io' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
 
-    expect(field.value).toBe('ann@x.io');
-    expect(presenter.handleChange).toHaveBeenCalled();
-    expect(presenter.handleSubmit).toHaveBeenCalled();
-    expect(screen.getByRole('link', { name: '← Back to search' }).getAttribute('href')).toBe('/');
-  });
+  expect(field.value).toBe('ann@x.io');
+  expect(presenter.handleChange).toHaveBeenCalled();
+  expect(presenter.handleSubmit).toHaveBeenCalled();
+  expect(screen.getByRole('link', { name: '← Back to search' }).getAttribute('href')).toBe('/');
+});
 
-  it('shows the error next to the field and who is logged in already', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, error: 'Enter a valid email', currentEmail: 'bob@x.io' });
-    renderPage();
+it('shows the error next to the field and who is logged in already', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, error: 'Enter a valid email', currentEmail: 'bob@x.io' });
+  renderPage();
 
-    expect(screen.getByRole('alert').textContent).toBe('Enter a valid email');
-    expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByText('You are logged in as bob@x.io.')).toBeTruthy();
-  });
+  expect(screen.getByRole('alert').textContent).toBe('Enter a valid email');
+  expect(screen.getByLabelText('Email').getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByText('You are logged in as bob@x.io.')).toBeTruthy();
+});
 
-  it('shows that it is logging in', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, isPending: true });
-    renderPage();
+it('shows that it is logging in', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, isPending: true });
+  renderPage();
 
-    expect(screen.getByRole('button', { name: 'Logging in…' }).getAttribute('aria-disabled')).toBe('true');
-  });
+  expect(screen.getByRole('button', { name: 'Logging in…' }).getAttribute('aria-disabled')).toBe('true');
 });

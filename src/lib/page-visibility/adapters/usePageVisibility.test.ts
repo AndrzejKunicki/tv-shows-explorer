@@ -5,18 +5,16 @@ const setVisibility = (state: DocumentVisibilityState) => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-describe('usePageVisibility', () => {
-  afterEach(() => {
-    setVisibility('visible');
-  });
+afterEach(() => {
+  setVisibility('visible');
+});
 
-  it('follows whether the page is shown', () => {
-    const { result } = renderHook(usePageVisibility);
+it('follows whether the page is shown', () => {
+  const { result } = renderHook(usePageVisibility);
 
-    expect(result.current).toBe(true);
+  expect(result.current).toBe(true);
 
-    act(() => setVisibility('hidden'));
+  act(() => setVisibility('hidden'));
 
-    expect(result.current).toBe(false);
-  });
+  expect(result.current).toBe(false);
 });

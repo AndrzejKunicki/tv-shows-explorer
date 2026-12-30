@@ -1,26 +1,27 @@
 import { tokenStorage } from './token.ts';
 
-describe('tokenStorage', () => {
-  beforeEach(() => {
-    tokenStorage.clear();
-  });
+const TOKEN = 'dc32ae96-0737-4e2b-aec2-d64ea0ecdfce';
+const OTHER_TOKEN = 'ed0dbe14-f6b9-4fe2-b708-0dad59eda887';
 
-  it('saves, finds and removes a session', () => {
-    tokenStorage.save('t1', 'a@x.io');
+beforeEach(() => {
+  tokenStorage.clear();
+});
 
-    expect(tokenStorage.find('t1')).toBe('a@x.io');
+it('saves, finds and removes a session', () => {
+  tokenStorage.save(TOKEN, 'a@x.io');
 
-    tokenStorage.remove('t1');
+  expect(tokenStorage.find(TOKEN)).toBe('a@x.io');
 
-    expect(tokenStorage.find('t1')).toBeUndefined();
-  });
+  tokenStorage.remove(TOKEN);
 
-  it('clears all sessions', () => {
-    tokenStorage.save('t1', 'a@x.io');
-    tokenStorage.save('t2', 'b@x.io');
+  expect(tokenStorage.find(TOKEN)).toBeUndefined();
+});
 
-    tokenStorage.clear();
+it('clears all sessions', () => {
+  tokenStorage.save(TOKEN, 'a@x.io');
+  tokenStorage.save(OTHER_TOKEN, 'b@x.io');
 
-    expect(tokenStorage.find('t2')).toBeUndefined();
-  });
+  tokenStorage.clear();
+
+  expect(tokenStorage.find(OTHER_TOKEN)).toBeUndefined();
 });

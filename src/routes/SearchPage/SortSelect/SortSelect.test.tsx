@@ -10,25 +10,23 @@ const options: { value: SortBy; label: string }[] = [
   { value: 'rating', label: 'Highest rated' },
 ];
 
-describe('SortSelect', () => {
-  it('renders the options with the current value selected', () => {
-    usePresenterMock.mockReturnValue({ value: 'rating', options, handleChange: vi.fn() });
-    render(<SortSelect />);
+it('renders the options with the current value selected', () => {
+  usePresenterMock.mockReturnValue({ value: 'rating', options, handleChange: vi.fn() });
+  render(<SortSelect />);
 
-    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Sort by' });
-    const labels = [...select.options].map((option) => option.textContent);
+  const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Sort by' });
+  const labels = [...select.options].map((option) => option.textContent);
 
-    expect(labels).toEqual(['Best match', 'Highest rated']);
-    expect(select.value).toBe('rating');
-  });
+  expect(labels).toEqual(['Best match', 'Highest rated']);
+  expect(select.value).toBe('rating');
+});
 
-  it('passes changes to the presenter', () => {
-    const handleChange = vi.fn();
-    usePresenterMock.mockReturnValue({ value: 'relevance', options, handleChange });
-    render(<SortSelect />);
+it('passes changes to the presenter', () => {
+  const handleChange = vi.fn();
+  usePresenterMock.mockReturnValue({ value: 'relevance', options, handleChange });
+  render(<SortSelect />);
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'rating' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Sort by' }), { target: { value: 'rating' } });
 
-    expect(handleChange).toHaveBeenCalledTimes(1);
-  });
+  expect(handleChange).toHaveBeenCalledTimes(1);
 });

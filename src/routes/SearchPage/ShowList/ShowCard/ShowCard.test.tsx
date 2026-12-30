@@ -18,42 +18,40 @@ const presenter = {
   summary: 'Survivors of a plane crash.',
 };
 
-describe('ShowCard', () => {
-  it('renders the name as a link to the show page', () => {
-    usePresenterMock.mockReturnValue(presenter);
-    render(<ShowCard show={makeShow(1, [])} />);
+it('renders the name as a link to the show page', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  render(<ShowCard show={makeShow(1, [])} />);
 
-    const link = screen.getByRole('link', { name: 'Lost' });
+  const link = screen.getByRole('link', { name: 'Lost' });
 
-    expect(link.getAttribute('href')).toBe('https://www.tvmaze.com/shows/1');
-    expect(link.getAttribute('target')).toBe('_blank');
-  });
+  expect(link.getAttribute('href')).toBe('https://www.tvmaze.com/shows/1');
+  expect(link.getAttribute('target')).toBe('_blank');
+});
 
-  it('renders the poster, rating and details', () => {
-    usePresenterMock.mockReturnValue(presenter);
-    const { container } = render(<ShowCard show={makeShow(1, [])} />);
+it('renders the poster, rating and details', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  const { container } = render(<ShowCard show={makeShow(1, [])} />);
 
-    expect(screen.getByRole('img', { name: 'Lost' }).getAttribute('src')).toBe('lost.jpg');
-    expect(container.textContent).toContain('Rated 8.4 out of 10');
-    expect(container.textContent).toContain('2004 · English');
-    expect(container.textContent).toContain('Drama, Mystery');
-    expect(container.textContent).toContain('Survivors of a plane crash.');
-  });
+  expect(screen.getByRole('img', { name: 'Lost' }).getAttribute('src')).toBe('lost.jpg');
+  expect(container.textContent).toContain('Rated 8.4 out of 10');
+  expect(container.textContent).toContain('2004 · English');
+  expect(container.textContent).toContain('Drama, Mystery');
+  expect(container.textContent).toContain('Survivors of a plane crash.');
+});
 
-  it('shows a placeholder and skips empty details', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, imageUrl: null, rating: null, meta: '', genres: '', summary: null });
-    const { container } = render(<ShowCard show={makeShow(1, [])} />);
+it('shows a placeholder and skips empty details', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, imageUrl: null, rating: null, meta: '', genres: '', summary: null });
+  const { container } = render(<ShowCard show={makeShow(1, [])} />);
 
-    expect(screen.queryByRole('img')).toBeNull();
-    expect(container.querySelectorAll('p')).toHaveLength(0);
-    expect(container.textContent).toBe('No imageLost');
-    expect(screen.getByRole('button', { name: 'star' })).toBeTruthy();
-  });
+  expect(screen.queryByRole('img')).toBeNull();
+  expect(container.querySelectorAll('p')).toHaveLength(0);
+  expect(container.textContent).toBe('No imageLost');
+  expect(screen.getByRole('button', { name: 'star' })).toBeTruthy();
+});
 
-  it('marks the card with its design for the styles', () => {
-    usePresenterMock.mockReturnValue({ ...presenter, design: 'poster' });
-    render(<ShowCard show={makeShow(1, [])} />);
+it('marks the card with its design for the styles', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, design: 'poster' });
+  render(<ShowCard show={makeShow(1, [])} />);
 
-    expect(screen.getByRole('article').getAttribute('data-design')).toBe('poster');
-  });
+  expect(screen.getByRole('article').getAttribute('data-design')).toBe('poster');
 });

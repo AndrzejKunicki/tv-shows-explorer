@@ -11,18 +11,16 @@ const run = (key: string | undefined) => {
   return { response, json, next };
 };
 
-describe('requireAdmin', () => {
-  it('lets the admin through', () => {
-    const { next } = run('admin');
+it('lets the admin through', () => {
+  const { next } = run('admin');
 
-    expect(next).toHaveBeenCalled();
-  });
+  expect(next).toHaveBeenCalled();
+});
 
-  it('answers 403 without the admin key', () => {
-    const { response, json, next } = run('guess');
+it('answers 403 without the admin key', () => {
+  const { response, json, next } = run('guess');
 
-    expect(response.status).toHaveBeenCalledWith(403);
-    expect(json).toHaveBeenCalledWith({ error: 'Wrong admin key' });
-    expect(next).not.toHaveBeenCalled();
-  });
+  expect(response.status).toHaveBeenCalledWith(403);
+  expect(json).toHaveBeenCalledWith({ error: 'Wrong admin key' });
+  expect(next).not.toHaveBeenCalled();
 });

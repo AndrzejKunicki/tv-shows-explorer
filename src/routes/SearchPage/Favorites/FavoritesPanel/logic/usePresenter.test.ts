@@ -15,22 +15,20 @@ const renderWith = (userStatus: UserStatus, status: FavoritesStatus, items = [ma
   return renderHookWithStore(usePresenter, store).result.current;
 };
 
-describe('FavoritesPanel usePresenter', () => {
-  it('returns the favorite shows without a message', () => {
-    expect(renderWith('authorized', 'loaded')).toMatchObject({ shows: [makeShow(1, [])], message: null, isGuest: false });
-  });
+it('returns the favorite shows without a message', () => {
+  expect(renderWith('authorized', 'loaded')).toMatchObject({ shows: [makeShow(1, [])], message: null, isGuest: false });
+});
 
-  it('explains how to add favorites when there are none', () => {
-    expect(renderWith('authorized', 'loaded', []).message).toBe('No favorites yet. Tap the star on any show to add it.');
-  });
+it('explains how to add favorites when there are none', () => {
+  expect(renderWith('authorized', 'loaded', []).message).toBe('No favorites yet. Tap the star on any show to add it.');
+});
 
-  it('shows loading and failure messages', () => {
-    expect(renderWith('authorized', 'loading', []).message).toBe('Loading favorites…');
-    expect(renderWith('checking', 'idle', []).message).toBe('Loading favorites…');
-    expect(renderWith('authorized', 'failed').message).toBe('Could not load favorites. Try again later.');
-  });
+it('shows loading and failure messages', () => {
+  expect(renderWith('authorized', 'loading', []).message).toBe('Loading favorites…');
+  expect(renderWith('checking', 'idle', []).message).toBe('Loading favorites…');
+  expect(renderWith('authorized', 'failed').message).toBe('Could not load favorites. Try again later.');
+});
 
-  it('offers a guest to log in', () => {
-    expect(renderWith('guest', 'idle', [])).toMatchObject({ message: 'Log in to keep your favorite shows.', isGuest: true });
-  });
+it('offers a guest to log in', () => {
+  expect(renderWith('guest', 'idle', [])).toMatchObject({ message: 'Log in to keep your favorite shows.', isGuest: true });
 });

@@ -18,36 +18,34 @@ const renderOnPage = (page: number, pageCount: number) => {
   return renderHookWithStore(usePresenter, store);
 };
 
-describe('Pagination usePresenter', () => {
-  it('is hidden when everything fits on one page', () => {
-    const { result } = renderOnPage(1, 1);
+it('is hidden when everything fits on one page', () => {
+  const { result } = renderOnPage(1, 1);
 
-    expect(result.current.isVisible).toBe(false);
-  });
+  expect(result.current.isVisible).toBe(false);
+});
 
-  it('describes the first of several pages', () => {
-    const { result } = renderOnPage(1, 3);
+it('describes the first of several pages', () => {
+  const { result } = renderOnPage(1, 3);
 
-    expect(result.current).toMatchObject({ isVisible: true, label: 'Page 1 of 3', canGoPrev: false, canGoNext: true });
-  });
+  expect(result.current).toMatchObject({ isVisible: true, label: 'Page 1 of 3', canGoPrev: false, canGoNext: true });
+});
 
-  it('describes the last page', () => {
-    const { result } = renderOnPage(2, 2);
+it('describes the last page', () => {
+  const { result } = renderOnPage(2, 2);
 
-    expect(result.current).toMatchObject({ label: 'Page 2 of 2', canGoPrev: true, canGoNext: false });
-  });
+  expect(result.current).toMatchObject({ label: 'Page 2 of 2', canGoPrev: true, canGoNext: false });
+});
 
-  it('calls the tasks for the next and previous page and records what they showed', async () => {
-    vi.mocked(goToNextPage).mockResolvedValue({ data: null });
-    vi.mocked(goToPreviousPage).mockResolvedValue({ error: 'offline' });
-    const { result } = renderOnPage(2, 3);
+it('calls the tasks for the next and previous page and records what they showed', async () => {
+  vi.mocked(goToNextPage).mockResolvedValue({ data: null });
+  vi.mocked(goToPreviousPage).mockResolvedValue({ error: 'offline' });
+  const { result } = renderOnPage(2, 3);
 
-    await act(() => result.current.handleNext());
-    await act(() => result.current.handlePrev());
+  await act(() => result.current.handleNext());
+  await act(() => result.current.handlePrev());
 
-    expect(goToNextPage).toHaveBeenCalledTimes(1);
-    expect(goToPreviousPage).toHaveBeenCalledTimes(1);
-    expect(trackSearchResult).toHaveBeenCalledWith('next_page', { data: null });
-    expect(trackSearchResult).toHaveBeenCalledWith('previous_page', { error: 'offline' });
-  });
+  expect(goToNextPage).toHaveBeenCalledTimes(1);
+  expect(goToPreviousPage).toHaveBeenCalledTimes(1);
+  expect(trackSearchResult).toHaveBeenCalledWith('next_page', { data: null });
+  expect(trackSearchResult).toHaveBeenCalledWith('previous_page', { error: 'offline' });
 });

@@ -19,52 +19,50 @@ const storeWithSchedule = () => {
   return store;
 };
 
-describe('PopularToday usePresenter', () => {
-  it("loads today's schedule on mount", () => {
-    renderHookWithStore(usePresenter);
+it("loads today's schedule on mount", () => {
+  renderHookWithStore(usePresenter);
 
-    expect(loadAiringToday).toHaveBeenCalled();
-  });
+  expect(loadAiringToday).toHaveBeenCalled();
+});
 
-  it('is hidden while there are no names', () => {
-    const { result } = renderHookWithStore(usePresenter);
+it('is hidden while there are no names', () => {
+  const { result } = renderHookWithStore(usePresenter);
 
-    expect(result.current.isVisible).toBe(false);
-  });
+  expect(result.current.isVisible).toBe(false);
+});
 
-  it('offers the most popular names on the start page', () => {
-    const { result } = renderHookWithStore(usePresenter, storeWithSchedule());
+it('offers the most popular names on the start page', () => {
+  const { result } = renderHookWithStore(usePresenter, storeWithSchedule());
 
-    expect(result.current.names).toEqual(['Show 1', 'Show 2']);
-    expect(result.current.isVisible).toBe(true);
-  });
+  expect(result.current.names).toEqual(['Show 1', 'Show 2']);
+  expect(result.current.isVisible).toBe(true);
+});
 
-  it('offers at most a few names, the most popular first', () => {
-    const store = createStore();
-    const shows = Array.from({ length: POPULAR_TODAY_COUNT + 3 }, (_, index) => withPoster(index + 1, 8));
-    store.dispatch(discoverSet({ airingToday: { shows: shows, status: 'succeeded' } }));
+it('offers at most a few names, the most popular first', () => {
+  const store = createStore();
+  const shows = Array.from({ length: POPULAR_TODAY_COUNT + 3 }, (_, index) => withPoster(index + 1, 8));
+  store.dispatch(discoverSet({ airingToday: { shows: shows, status: 'succeeded' } }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    expect(result.current.names).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5']);
-  });
+  expect(result.current.names).toEqual(['Show 1', 'Show 2', 'Show 3', 'Show 4', 'Show 5']);
+});
 
-  it('is hidden once a search has started', () => {
-    const store = storeWithSchedule();
-    store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
+it('is hidden once a search has started', () => {
+  const store = storeWithSchedule();
+  store.dispatch(showsSet({ query: 'lost', status: 'loading' }));
 
-    const { result } = renderHookWithStore(usePresenter, store);
+  const { result } = renderHookWithStore(usePresenter, store);
 
-    expect(result.current.isVisible).toBe(false);
-  });
+  expect(result.current.isVisible).toBe(false);
+});
 
-  it('picks the selected name as the search and records what it showed', async () => {
-    vi.mocked(pickSuggestion).mockResolvedValue({ data: null });
-    const { result } = renderHookWithStore(usePresenter, storeWithSchedule());
+it('picks the selected name as the search and records what it showed', async () => {
+  vi.mocked(pickSuggestion).mockResolvedValue({ data: null });
+  const { result } = renderHookWithStore(usePresenter, storeWithSchedule());
 
-    await act(() => result.current.handleSelect('Show 2'));
+  await act(() => result.current.handleSelect('Show 2'));
 
-    expect(pickSuggestion).toHaveBeenCalledWith('Show 2');
-    expect(trackSearchResult).toHaveBeenCalledWith('suggestion', { data: null });
-  });
+  expect(pickSuggestion).toHaveBeenCalledWith('Show 2');
+  expect(trackSearchResult).toHaveBeenCalledWith('suggestion', { data: null });
 });

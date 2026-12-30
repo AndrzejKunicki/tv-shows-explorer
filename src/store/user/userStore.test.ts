@@ -8,17 +8,15 @@ vi.mock('@src/store/store', async (importOriginal) => {
   return mockStoreModule(importOriginal);
 });
 
-describe('userStore', () => {
-  let store: AppStore;
+let store: AppStore;
 
-  beforeEach(() => {
-    store = resetAppStore();
-  });
+beforeEach(() => {
+  store = resetAppStore();
+});
 
-  it('writes the user and reads it back', () => {
-    userStore.set({ email: 'a@x.io', status: 'authorized' });
+it('writes the user and reads it back', () => {
+  userStore.set({ email: 'a@x.io', status: 'authorized' });
 
-    expect(store.getState().user).toEqual({ email: 'a@x.io', status: 'authorized', isAdmin: false });
-    expect(userStore.get().email).toBe('a@x.io');
-  });
+  expect(store.getState().user).toEqual({ email: 'a@x.io', status: 'authorized', isAdmin: false });
+  expect(userStore.get().email).toBe('a@x.io');
 });

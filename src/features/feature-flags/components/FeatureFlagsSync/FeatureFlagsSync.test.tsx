@@ -3,11 +3,9 @@ import { usePresenter } from './logic/usePresenter';
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
 
-describe('FeatureFlagsSync', () => {
-  it('runs its presenter and renders nothing', () => {
-    const { container } = render(<FeatureFlagsSync />);
+it('runs its presenter and renders nothing', () => {
+  const { container } = render(<FeatureFlagsSync />);
 
-    expect(usePresenter).toHaveBeenCalled();
-    expect(container.innerHTML).toBe('');
-  });
+  expect(usePresenter).toHaveBeenCalled();
+  expect(container.innerHTML).toBe('');
 });

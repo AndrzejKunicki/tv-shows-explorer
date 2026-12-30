@@ -1,17 +1,15 @@
 import { resetToasts, showToast } from './actions';
 import { getToasts, useToasts } from './selectors';
 
-describe('toast selectors', () => {
-  beforeEach(() => resetToasts());
+beforeEach(() => resetToasts());
 
-  it('give the toasts, and useToasts redraws when they change', () => {
-    const { result } = renderHook(useToasts);
+it('give the toasts, and useToasts redraws when they change', () => {
+  const { result } = renderHook(useToasts);
 
-    expect(result.current).toEqual([]);
+  expect(result.current).toEqual([]);
 
-    act(() => showToast('Saved', 'success'));
+  act(() => showToast('Saved', 'success'));
 
-    expect(result.current).toMatchObject([{ message: 'Saved', tone: 'success' }]);
-    expect(getToasts()).toBe(result.current);
-  });
+  expect(result.current).toMatchObject([{ message: 'Saved', tone: 'success' }]);
+  expect(getToasts()).toBe(result.current);
 });

@@ -21,94 +21,92 @@ const renderPage = (store = createStore()) =>
 const submit = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>;
 const type = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
 
-describe('LoginPage usePresenter', () => {
-  beforeEach(() => {
-    vi.mocked(logIn).mockReset();
-    vi.mocked(trackEvent).mockReset();
-    vi.mocked(showToast).mockReset();
-    vi.mocked(addPendingFavorite).mockReset().mockResolvedValue({ data: null });
-  });
+beforeEach(() => {
+  vi.mocked(logIn).mockReset();
+  vi.mocked(trackEvent).mockReset();
+  vi.mocked(showToast).mockReset();
+  vi.mocked(addPendingFavorite).mockReset().mockResolvedValue({ data: null });
+});
 
-  it('logs in with the typed email and goes back to the search', async () => {
-    vi.mocked(logIn).mockResolvedValue({});
-    const { result } = renderPage();
+it('logs in with the typed email and goes back to the search', async () => {
+  vi.mocked(logIn).mockResolvedValue({});
+  const { result } = renderPage();
 
-    act(() => result.current.page.handleChange(type('ann@x.io')));
-    await act(() => result.current.page.handleSubmit(submit));
+  act(() => result.current.page.handleChange(type('ann@x.io')));
+  await act(() => result.current.page.handleSubmit(submit));
 
-    expect(logIn).toHaveBeenCalledWith('ann@x.io');
-    expect(result.current.path).toBe('/');
-    expect(result.current.page.isPending).toBe(false);
-  });
+  expect(logIn).toHaveBeenCalledWith('ann@x.io');
+  expect(result.current.path).toBe('/');
+  expect(result.current.page.isPending).toBe(false);
+});
 
-  it('shows the error, stays on the page and clears the error when the email changes', async () => {
-    vi.mocked(logIn).mockResolvedValue({ error: 'Enter a valid email' });
-    const { result } = renderPage();
+it('shows the error, stays on the page and clears the error when the email changes', async () => {
+  vi.mocked(logIn).mockResolvedValue({ error: 'Enter a valid email' });
+  const { result } = renderPage();
 
-    await act(() => result.current.page.handleSubmit(submit));
+  await act(() => result.current.page.handleSubmit(submit));
 
-    expect(result.current.page.error).toBe('Enter a valid email');
+  expect(result.current.page.error).toBe('Enter a valid email');
 
-    act(() => result.current.page.handleChange(type('ann@x.io')));
+  act(() => result.current.page.handleChange(type('ann@x.io')));
 
-    expect(result.current.page.error).toBeNull();
-  });
+  expect(result.current.page.error).toBeNull();
+});
 
-  it('tells who is logged in already', () => {
-    const store = createStore();
-    store.dispatch(userSet({ email: 'bob@x.io', status: 'authorized', isAdmin: false }));
+it('tells who is logged in already', () => {
+  const store = createStore();
+  store.dispatch(userSet({ email: 'bob@x.io', status: 'authorized', isAdmin: false }));
 
-    const { result } = renderPage(store);
+  const { result } = renderPage(store);
 
-    expect(result.current.page.currentEmail).toBe('bob@x.io');
-  });
+  expect(result.current.page.currentEmail).toBe('bob@x.io');
+});
 
-  it('records the page view and how the login ended', async () => {
-    vi.mocked(logIn).mockResolvedValueOnce({ error: 'Enter a valid email' }).mockResolvedValueOnce({});
-    const { result } = renderPage();
-    const submit = () => result.current.page.handleSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
+it('records the page view and how the login ended', async () => {
+  vi.mocked(logIn).mockResolvedValueOnce({ error: 'Enter a valid email' }).mockResolvedValueOnce({});
+  const { result } = renderPage();
+  const submit = () => result.current.page.handleSubmit({ preventDefault: () => {} } as FormEvent<HTMLFormElement>);
 
-    await act(submit);
-    await act(submit);
+  await act(submit);
+  await act(submit);
 
-    expect(vi.mocked(trackEvent).mock.calls).toEqual([
-      ['page_viewed', { page: 'login' }],
-      ['login_failed', { error: 'Enter a valid email' }],
-      ['login_succeeded', {}],
-    ]);
-  });
+  expect(vi.mocked(trackEvent).mock.calls).toEqual([
+    ['page_viewed', { page: 'login' }],
+    ['login_failed', { error: 'Enter a valid email' }],
+    ['login_succeeded', {}],
+  ]);
+});
 
-  it('adds the show whose star the user clicked as a guest, and says so', async () => {
-    vi.mocked(logIn).mockResolvedValue({});
-    vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: true } });
-    const { result } = renderPage();
+it('adds the show whose star the user clicked as a guest, and says so', async () => {
+  vi.mocked(logIn).mockResolvedValue({});
+  vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: true } });
+  const { result } = renderPage();
 
-    await act(() => result.current.page.handleSubmit(submit));
+  await act(() => result.current.page.handleSubmit(submit));
 
-    expect(showToast).toHaveBeenCalledWith('"Lost" added to favorites', 'success');
-    expect(trackEvent).toHaveBeenCalledWith('favorite_added', { showId: 4, showName: 'Lost', place: 'login' });
-    expect(result.current.path).toBe('/');
-  });
+  expect(showToast).toHaveBeenCalledWith('"Lost" added to favorites', 'success');
+  expect(trackEvent).toHaveBeenCalledWith('favorite_added', { showId: 4, showName: 'Lost', place: 'login' });
+  expect(result.current.path).toBe('/');
+});
 
-  it('tells when the clicked show could not be added, and still goes back to the search', async () => {
-    vi.mocked(logIn).mockResolvedValue({});
-    vi.mocked(addPendingFavorite).mockResolvedValueOnce({ error: 'offline' });
-    const { result } = renderPage();
+it('tells when the clicked show could not be added, and still goes back to the search', async () => {
+  vi.mocked(logIn).mockResolvedValue({});
+  vi.mocked(addPendingFavorite).mockResolvedValueOnce({ error: 'offline' });
+  const { result } = renderPage();
 
-    await act(() => result.current.page.handleSubmit(submit));
+  await act(() => result.current.page.handleSubmit(submit));
 
-    expect(showToast).toHaveBeenCalledWith('Logged in, but the show was not added to favorites: offline', 'error');
-    expect(result.current.path).toBe('/');
-  });
+  expect(showToast).toHaveBeenCalledWith('Logged in, but the show was not added to favorites: offline', 'error');
+  expect(result.current.path).toBe('/');
+});
 
-  it('says the show clicked as a guest is a favorite already, and does not count it as added', async () => {
-    vi.mocked(logIn).mockResolvedValue({});
-    vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: false } });
-    const { result } = renderPage();
+it('says the show clicked as a guest is a favorite already, and does not count it as added', async () => {
+  vi.mocked(logIn).mockResolvedValue({});
+  vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: false } });
+  const { result } = renderPage();
 
-    await act(() => result.current.page.handleSubmit(submit));
+  await act(() => result.current.page.handleSubmit(submit));
 
-    expect(showToast).toHaveBeenCalledWith('"Lost" is already in your favorites', 'success');
-    expect(trackEvent).not.toHaveBeenCalledWith('favorite_added', expect.anything());
-  });
+  expect(showToast).toHaveBeenCalledWith('"Lost" is already in your favorites', 'success');
+  expect(trackEvent).not.toHaveBeenCalledWith('favorite_added', expect.anything());
 });
