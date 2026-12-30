@@ -23,15 +23,6 @@
   outline-offset: 2px;
 }
 
-.icon {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: none;

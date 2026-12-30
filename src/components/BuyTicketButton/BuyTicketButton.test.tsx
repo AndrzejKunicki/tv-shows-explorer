@@ -4,6 +4,7 @@ import { BuyTicketButton } from './BuyTicketButton';
 import { usePresenter } from './logic/usePresenter';
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
+vi.mock('./TicketIcon/TicketIcon', () => ({ TicketIcon: () => <svg data-testid="ticket-icon" /> }));
 
 const presenter = { isVisible: true, path: '/buy-ticket/7', label: 'Buy a ticket for Lost', handleClick: vi.fn() };
 
@@ -23,6 +24,7 @@ it('links to the purchase and reports the click', () => {
 
   expect(link.getAttribute('href')).toBe('/buy-ticket/7');
   expect(link.textContent).toBe('Buy ticket');
+  expect(screen.getByTestId('ticket-icon')).toBeTruthy();
   expect(presenter.handleClick).toHaveBeenCalled();
 });
 
