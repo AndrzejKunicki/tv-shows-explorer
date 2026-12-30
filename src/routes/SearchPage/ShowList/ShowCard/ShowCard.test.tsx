@@ -2,6 +2,9 @@ import { makeShow } from '@src/store/shows/testShows';
 import { ShowCard } from './ShowCard';
 import { usePresenter } from './logic/usePresenter';
 
+vi.mock('@src/components/BuyTicketButton/BuyTicketButton', () => ({
+  BuyTicketButton: ({ place }: { place: string }) => <a href="/buy-ticket">ticket from {place}</a>,
+}));
 vi.mock('@src/components/FavoriteStar/FavoriteStar', () => ({ FavoriteStar: () => <button aria-label="star" /> }));
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
@@ -45,7 +48,7 @@ it('shows a placeholder and skips empty details', () => {
 
   expect(screen.queryByRole('img')).toBeNull();
   expect(container.querySelectorAll('p')).toHaveLength(0);
-  expect(container.textContent).toBe('No imageLost');
+  expect(container.textContent).toBe('No imageLostticket from results');
   expect(screen.getByRole('button', { name: 'star' })).toBeTruthy();
 });
 
@@ -54,4 +57,11 @@ it('marks the card with its design for the styles', () => {
   render(<ShowCard show={makeShow(1, [])} />);
 
   expect(screen.getByRole('article').getAttribute('data-design')).toBe('poster');
+});
+
+it('has the "Buy ticket" button for the show', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  render(<ShowCard show={makeShow(1, [])} />);
+
+  expect(screen.getByRole('link', { name: 'ticket from results' })).toBeTruthy();
 });

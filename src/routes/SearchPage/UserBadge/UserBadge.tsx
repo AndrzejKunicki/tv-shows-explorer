@@ -2,9 +2,12 @@ import { Link } from 'react-router';
 import styles from './UserBadge.module.css';
 import { usePresenter } from './logic/usePresenter';
 
-/** The current user's email with "Log out" (and "Analytics" for an admin), or "Log in" for a guest. */
+/**
+ * The current user's email with "My tickets" (while tickets are on), "Analytics" (for an admin) and "Log out",
+ * or "Log in" for a guest.
+ */
 export const UserBadge = () => {
-  const { isVisible, email, isAdmin, handleLogout } = usePresenter();
+  const { isVisible, email, isAdmin, hasTickets, handleLogout } = usePresenter();
 
   if (!isVisible) {
     return null;
@@ -17,6 +20,11 @@ export const UserBadge = () => {
           <span className={styles.email} title={email}>
             {email}
           </span>
+          {hasTickets && (
+            <Link to="/tickets" className={styles.action}>
+              My tickets
+            </Link>
+          )}
           {isAdmin && (
             <Link to="/analytics" className={styles.action}>
               Analytics

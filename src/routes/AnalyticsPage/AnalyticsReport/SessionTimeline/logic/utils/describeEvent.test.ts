@@ -8,6 +8,7 @@ const show = { showId: 1, showName: 'Lost' };
 it.each([
   [event('page_viewed', { page: 'search' }), 'Opened the search page'],
   [event('page_viewed', { page: 'login' }), 'Opened the login page'],
+  [event('page_viewed', { page: 'tickets' }), 'Opened the tickets page'],
   [event('server_woke_up', { waitedSeconds: 41 }), 'Waited 41 s for the sleeping server'],
   [event('server_wake_failed', { waitedSeconds: 90 }), 'Gave up: the server did not wake up in 90 s'],
   [event('server_wake_retried'), 'Tried to wake the server again'],
@@ -25,6 +26,13 @@ it.each([
   [event('login_failed', { error: 'Enter a valid email' }), 'Could not log in: Enter a valid email'],
   [event('logged_out'), 'Logged out'],
   [event('session_ended'), 'The session had ended: asked to log in again'],
+  [event('ticket_flow_started', { ...show, place: 'results' }), 'Started buying a ticket for "Lost" from the search results'],
+  [event('ticket_step_completed', { showId: 1, step: 'time', choice: '2030-01-07T19:30' }), 'Chose the showtime: 2030-01-07T19:30'],
+  [
+    event('ticket_purchased', { ...show, cinemaId: 'luna', showtimeId: '2030-01-07T19:30', seatId: 'C4' }),
+    'Bought a ticket for "Lost": luna, 2030-01-07T19:30, seat C4',
+  ],
+  [event('ticket_purchase_failed', { showId: 1, error: 'The seat is already taken' }), 'Could not buy a ticket: The seat is already taken'],
 ])('describes %s', (item, text) => {
   expect(describeEvent(item)).toBe(text);
 });

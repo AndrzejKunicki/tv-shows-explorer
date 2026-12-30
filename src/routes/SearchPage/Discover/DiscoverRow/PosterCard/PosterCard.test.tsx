@@ -2,6 +2,9 @@ import { makeShow } from '@src/store/shows/testShows';
 import { PosterCard } from './PosterCard';
 import { usePresenter } from './logic/usePresenter';
 
+vi.mock('@src/components/BuyTicketButton/BuyTicketButton', () => ({
+  BuyTicketButton: ({ place }: { place: string }) => <a href="/buy-ticket">ticket from {place}</a>,
+}));
 vi.mock('@src/components/FavoriteStar/FavoriteStar', () => ({ FavoriteStar: () => <button aria-label="star" /> }));
 
 vi.mock('./logic/usePresenter', () => ({ usePresenter: vi.fn() }));
@@ -41,7 +44,7 @@ it('skips the optional parts when data is missing', () => {
 
   expect(container.querySelector('img')).toBeNull();
   expect(container.querySelector('p')).toBeNull();
-  expect(container.textContent).toBe('Lost');
+  expect(container.textContent).toBe('Lostticket from discover');
   expect(screen.getByRole('button', { name: 'star' })).toBeTruthy();
 });
 
@@ -50,4 +53,11 @@ it('marks the card with its design for the styles', () => {
   const { container } = render(<PosterCard show={makeShow(1, [])} />);
 
   expect(container.querySelector('article')?.dataset.design).toBe('poster');
+});
+
+it('has the "Buy ticket" button for the show', () => {
+  usePresenterMock.mockReturnValue(presenter);
+  render(<PosterCard show={makeShow(1, [])} />);
+
+  expect(screen.getByRole('link', { name: 'ticket from discover' })).toBeTruthy();
 });

@@ -1,5 +1,5 @@
 import type { ChangeEvent, FormEvent } from 'react';
-import { useLocation } from 'react-router';
+import { useLocation, type InitialEntry } from 'react-router';
 import { makeShow } from '@src/store/shows/testShows';
 import { renderHookWithStore } from '@src/store/testStore';
 import { userSet } from '@src/store/user/userSlice';
@@ -16,20 +16,20 @@ vi.mock('@src/features/toasts', () => ({ showToast: vi.fn() }));
 vi.mock('./tasks/addPendingFavorite', () => ({ addPendingFavorite: vi.fn() }));
 
 /** The presenter together with the current address, to see where it navigates. */
-const renderPage = (store = createStore()) =>
-  renderHookWithStore(() => ({ page: usePresenter(), path: useLocation().pathname }), store);
+const renderPage = (store = createStore(), entry: InitialEntry = '/login') =>
+  renderHookWithStore(() => ({ page: usePresenter(), path: useLocation().pathname }), store, entry);
 const submit = { preventDefault: vi.fn() } as unknown as FormEvent<HTMLFormElement>;
 const type = (value: string) => ({ target: { value } }) as ChangeEvent<HTMLInputElement>;
 
 beforeEach(() => {
-  vi.mocked(logIn).mockReset();
+  // A successful login unless a test says otherwise
+  vi.mocked(logIn).mockReset().mockResolvedValue({});
   vi.mocked(trackEvent).mockReset();
   vi.mocked(showToast).mockReset();
   vi.mocked(addPendingFavorite).mockReset().mockResolvedValue({ data: null });
 });
 
 it('logs in with the typed email and goes back to the search', async () => {
-  vi.mocked(logIn).mockResolvedValue({});
   const { result } = renderPage();
 
   act(() => result.current.page.handleChange(type('ann@x.io')));
@@ -78,7 +78,6 @@ it('records the page view and how the login ended', async () => {
 });
 
 it('adds the show whose star the user clicked as a guest, and says so', async () => {
-  vi.mocked(logIn).mockResolvedValue({});
   vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: true } });
   const { result } = renderPage();
 
@@ -90,7 +89,6 @@ it('adds the show whose star the user clicked as a guest, and says so', async ()
 });
 
 it('tells when the clicked show could not be added, and still goes back to the search', async () => {
-  vi.mocked(logIn).mockResolvedValue({});
   vi.mocked(addPendingFavorite).mockResolvedValueOnce({ error: 'offline' });
   const { result } = renderPage();
 
@@ -101,7 +99,6 @@ it('tells when the clicked show could not be added, and still goes back to the s
 });
 
 it('says the show clicked as a guest is a favorite already, and does not count it as added', async () => {
-  vi.mocked(logIn).mockResolvedValue({});
   vi.mocked(addPendingFavorite).mockResolvedValueOnce({ data: { show: { ...makeShow(4, []), name: 'Lost' }, wasAdded: false } });
   const { result } = renderPage();
 
@@ -109,4 +106,13 @@ it('says the show clicked as a guest is a favorite already, and does not count i
 
   expect(showToast).toHaveBeenCalledWith('"Lost" is already in your favorites', 'success');
   expect(trackEvent).not.toHaveBeenCalledWith('favorite_added', expect.anything());
+});
+
+it('goes back to the page that sent the guest here', async () => {
+  const { result } = renderPage(createStore(), { pathname: '/login', state: { returnTo: '/buy-ticket/7/cinema' } });
+  expect(result.current.page.isReturning).toBe(true);
+
+  await act(() => result.current.page.handleSubmit(submit));
+
+  expect(result.current.path).toBe('/buy-ticket/7/cinema');
 });

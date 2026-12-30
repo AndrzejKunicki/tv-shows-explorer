@@ -9,6 +9,12 @@ export type SearchTrigger = 'typing' | 'suggestion' | 'genre' | 'sort' | 'next_p
  */
 export type FavoritePlace = 'results' | 'discover' | 'favorites' | 'login';
 
+/** Where the "Buy ticket" button was clicked: on a search result or in a discovery row. */
+export type TicketPlace = 'results' | 'discover';
+
+/** The steps of the ticket purchase that end with a choice; the summary ends with the purchase. */
+export type TicketChoiceStep = 'cinema' | 'time' | 'seat';
+
 type NoProps = Record<string, never>;
 type ShowProps = { showId: number; showName: string; place: FavoritePlace };
 
@@ -17,7 +23,7 @@ type ShowProps = { showId: number; showName: string; place: FavoritePlace };
  * A new event is a new line here (and a call to `trackEvent`); the server accepts any name.
  */
 export interface AnalyticsEvents {
-  page_viewed: { page: 'search' | 'login' };
+  page_viewed: { page: 'search' | 'login' | 'tickets' };
   server_woke_up: { waitedSeconds: number };
   server_wake_failed: { waitedSeconds: number };
   server_wake_retried: NoProps;
@@ -42,6 +48,11 @@ export interface AnalyticsEvents {
   login_failed: { error: string };
   logged_out: NoProps;
   session_ended: NoProps;
+  ticket_flow_started: { showId: number; showName: string; place: TicketPlace };
+  /** `choice`: the cinema, showtime or seat id. */
+  ticket_step_completed: { showId: number; step: TicketChoiceStep; choice: string };
+  ticket_purchased: { showId: number; showName: string; cinemaId: string; showtimeId: string; seatId: string };
+  ticket_purchase_failed: { showId: number; error: string };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

@@ -1,0 +1,65 @@
+.map {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+/* Scrolls sideways on a narrow screen instead of squeezing the seats */
+.hall {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 100%;
+  padding: 18px 12px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.screen {
+  margin: 0 auto 14px;
+  width: 80%;
+  padding-bottom: 6px;
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+  text-align: center;
+  text-transform: uppercase;
+  border-bottom: 3px solid var(--marquee);
+  border-radius: 0 0 50% 50% / 0 0 12px 12px;
+  box-shadow: 0 10px 24px -12px var(--marquee);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  list-style: none;
+}
+
+.legend li::before {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  content: '';
+  background: var(--surface-hover);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+
+.legend li[data-kind='taken']::before {
+  background: var(--border);
+  border-color: var(--border);
+}
+
+.legend li[data-kind='chosen']::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}

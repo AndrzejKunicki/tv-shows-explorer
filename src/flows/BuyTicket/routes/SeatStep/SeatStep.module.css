@@ -1,0 +1,44 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.chosen {
+  margin: 0;
+  font-weight: 600;
+}
+
+.continue {
+  padding: 12px 22px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--accent-text);
+  cursor: pointer;
+  background: var(--accent);
+  border: none;
+  border-radius: 10px;
+}
+
+.continue[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.continue:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

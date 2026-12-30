@@ -1,0 +1,20 @@
+.row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter {
+  width: 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (width <= 540px) {
+  .row {
+    gap: 4px;
+  }
+}

@@ -1,3 +1,4 @@
+import { BuyTicketButton } from '@src/components/BuyTicketButton/BuyTicketButton';
 import { FavoriteStar } from '@src/components/FavoriteStar/FavoriteStar';
 import { RatingBadge } from '@src/components/RatingBadge/RatingBadge';
 import styles from './ShowCard.module.css';
@@ -28,6 +29,10 @@ export const ShowCard = (props: ShowCardProps) => {
         {meta && <p className={styles.meta}>{meta}</p>}
         {genres && <p className={styles.genres}>{genres}</p>}
         {summary && <p className={styles.summary}>{summary}</p>}
+        {/* Above the link that covers the whole card, like the star */}
+        <div className={styles.ticket}>
+          <BuyTicketButton show={props.show} place="results" />
+        </div>
       </div>
     </article>
   );

@@ -11,11 +11,15 @@ const PLACES: Record<string, string> = {
   login: 'a star clicked before logging in',
 };
 
+const PAGES: Record<string, string> = { search: 'search', login: 'login', tickets: 'tickets' };
+
+const TICKET_STEPS: Record<string, string> = { cinema: 'the cinema', time: 'the showtime', seat: 'the seat' };
+
 const place = (props: Props) => PLACES[String(props.place)] ?? 'somewhere';
 
 /** Each known event in words; the catalog of events is `AnalyticsEvents` (`src/tasks/analyticsEvents.ts`). */
 const describers: Record<string, (props: Props) => string> = {
-  page_viewed: (props) => `Opened the ${props.page === 'login' ? 'login' : 'search'} page`,
+  page_viewed: (props) => `Opened the ${PAGES[String(props.page)] ?? 'search'} page`,
   server_woke_up: (props) => `Waited ${props.waitedSeconds} s for the sleeping server`,
   server_wake_failed: (props) => `Gave up: the server did not wake up in ${props.waitedSeconds} s`,
   server_wake_retried: () => 'Tried to wake the server again',
@@ -32,6 +36,11 @@ const describers: Record<string, (props: Props) => string> = {
   login_failed: (props) => `Could not log in: ${props.error}`,
   logged_out: () => 'Logged out',
   session_ended: () => 'The session had ended: asked to log in again',
+  ticket_flow_started: (props) => `Started buying a ticket for "${props.showName}" from ${place(props)}`,
+  ticket_step_completed: (props) => `Chose ${TICKET_STEPS[String(props.step)] ?? props.step}: ${props.choice}`,
+  ticket_purchased: (props) =>
+    `Bought a ticket for "${props.showName}": ${props.cinemaId}, ${props.showtimeId}, seat ${props.seatId}`,
+  ticket_purchase_failed: (props) => `Could not buy a ticket: ${props.error}`,
 };
 
 /** An unknown event (e.g. added on the client later): its name and values as they are. */

@@ -144,6 +144,17 @@
   -webkit-box-orient: vertical;
 }
 
+/* "Buy ticket" (only with the buy-ticket flag on): above the stretched title link, so it gets its own clicks */
+.ticket {
+  position: relative;
+  z-index: 2;
+  margin-top: 6px;
+}
+
+.ticket:empty {
+  display: none;
+}
+
 /*
  * The "poster" design (feature flag card-design=poster): the whole card is the poster and the text lies on it.
  * Media and text share one grid cell, so no extra `position` is needed and the title link still stretches

@@ -74,6 +74,10 @@
   background: var(--marquee);
 }
 
+.event[data-kind='ticket']::before {
+  background: #8fd18b;
+}
+
 .event[data-kind='account']::before {
   background: #7cc4ff;
 }

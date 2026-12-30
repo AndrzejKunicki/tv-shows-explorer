@@ -49,3 +49,10 @@ export const fetchHiddenGems = async (): Promise<Show[]> => {
 
   return shows;
 };
+
+/** One show by its TVmaze id. */
+export const fetchShow = async (id: number): Promise<Show> => {
+  const show = await request<Show>(`/api/shows/${id}`);
+
+  return show;
+};
