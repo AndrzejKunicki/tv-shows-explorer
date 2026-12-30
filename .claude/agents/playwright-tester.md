@@ -1,7 +1,7 @@
 ---
 name: playwright-tester
 color: green
-description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное, feature flags, сбор аналитики и страницу аналитики (`/analytics`) и экран холодного старта сервера. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
+description: Запускает приложение TV Shows Explorer (React + Vite) и его backend (Express) на отдельных портах и проверяет основные пользовательские сценарии в браузере через Playwright — стартовую страницу с подборками, поиск с debounce, кэш запросов, пагинацию, фильтр жанров, сортировку, вход по email, личное избранное, feature flags, покупку билетов в кино, сбор аналитики и страницу аналитики (`/analytics`) и экран холодного старта сервера. Используй для E2E-тестов, smoke-тестов и проверки работы функций после изменений. Только сообщает результаты и предлагает исправления, код не меняет.
 tools: Read, Glob, Grep, PowerShell, mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_find, mcp__playwright__browser_wait_for, mcp__playwright__browser_tabs, mcp__playwright__browser_resize, mcp__playwright__browser_emulate_media, mcp__playwright__browser_console_messages, mcp__playwright__browser_network_requests, mcp__playwright__browser_network_request, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_evaluate, mcp__playwright__browser_close
 ---
 
@@ -123,7 +123,7 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
 
 **K. Feature flags**
 Флаги — в памяти backend; ключ администратора локально — `admin`.
-1. `GET /api/feature-flags` возвращает `{"flags":{"card-design":"classic"}}` (или текущее значение).
+1. `GET /api/feature-flags` возвращает `{"flags":{"card-design":"classic","buy-ticket":"off"}}` (или текущие значения).
 2. Неверный ключ (`/api/feature-flags/set?name=card-design&value=poster&key=x`) → `403`, неизвестный флаг → `404`,
    значение не из списка → `400`; значение флага не меняется.
 3. Открой две вкладки с результатами поиска. В третьей вызови
@@ -134,6 +134,27 @@ foreach ($i in 1..30) { try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 
    `value=classic` возвращает прежний вид.
 4. Скрытая вкладка не опрашивает флаги (нет запросов `/api/feature-flags`), при возврате спрашивает сразу.
 5. Звёздочка и ссылка на TVmaze работают в обоих видах; ширина 390 px без горизонтальной прокрутки.
+
+**N. Билеты в кино** (флаг `buy-ticket`; каталог кинозалов, сеансов и мест — mock data на backend)
+1. При `buy-ticket=off` (по умолчанию) на карточках результатов и рядов нет «Buy ticket», в шапке нет «My tickets»;
+   `/buy-ticket/<id>/cinema` открывает `/`. Включи флаг (`/api/feature-flags/set?name=buy-ticket&value=on&key=admin`):
+   в течение ~5 с без перезагрузки на карточках появляется ссылка «Buy ticket» (`Buy a ticket for <name>`), у вошедшего
+   пользователя — «My tickets» в шапке. Клик по «Buy ticket» не открывает TVmaze.
+2. Гость: «Buy ticket» открывает `/login` с текстом «Log in to continue: you will come back to where you were.»;
+   после входа — шаг выбора кинозала этого сериала (`/buy-ticket/<id>/cinema`).
+3. Шаги: «Choose a cinema» (3 кинозала с адресом) → `/time` «Choose a showtime at <кинозал>» (дни и время, только
+   будущие) → `/seat` план зала с экраном, рядами и легендой; занятые места (`… , taken`) не выбираются, выбранное
+   место — `aria-pressed=true` и текст «Row C, seat 4» → «Continue» → `/summary` «Check your ticket» с сериалом,
+   кинозалом, днём, временем и местом → «Buy ticket» отправляет `POST /api/tickets` (201), открывает `/tickets`
+   и показывает toast `Ticket bought: …`. Сверху — шаги 1–4, пройденные шаги — ссылки назад; «Back» браузера
+   возвращает на предыдущий шаг.
+4. Перезагрузка или прямой адрес шага без прежних выборов (`/buy-ticket/<id>/summary`) открывает шаг выбора кинозала.
+5. `/tickets` «My tickets»: купленные билеты, ближайшие первыми, у каждого — постер, кинозал с адресом, день и время,
+   место. Выход и вход под тем же email — билеты на месте; под другим email — «No upcoming tickets yet.».
+   Гость на `/tickets` попадает на `/login` и после входа возвращается на `/tickets`.
+6. Отказ сервера (оберни `window.fetch`, чтобы `POST /api/tickets` вернул 409 `{"error":"The seat is already taken"}`):
+   на итоговом шаге — «Could not buy the ticket: The seat is already taken», страница не меняется.
+7. Ширина 390 px: шаги и план зала без горизонтальной прокрутки страницы (план зала может прокручиваться сам).
 
 **L. Холодный старт сервера**
 Холодный старт имитируй задержкой: подмени `fetch` так, чтобы `/api/health` отвечал через 6–30 с, до запуска

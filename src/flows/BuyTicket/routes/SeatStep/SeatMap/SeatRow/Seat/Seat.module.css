@@ -1,0 +1,44 @@
+.seat {
+  width: 32px;
+  height: 30px;
+  padding: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  background: var(--surface-hover);
+  border: 1px solid var(--border-strong);
+  /* A cinema chair: rounded back, straight seat */
+  border-radius: 8px 8px 4px 4px;
+}
+
+.seat:hover {
+  border-color: var(--accent);
+}
+
+.seat:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.seat[data-taken='true'] {
+  color: transparent;
+  cursor: not-allowed;
+  background: var(--border);
+  border-color: var(--border);
+}
+
+.seat[aria-pressed='true'] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (width <= 540px) {
+  .seat {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+  }
+}

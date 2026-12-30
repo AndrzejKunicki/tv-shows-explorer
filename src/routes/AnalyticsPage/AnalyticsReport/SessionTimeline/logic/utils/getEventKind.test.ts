@@ -5,6 +5,7 @@ it.each([
   ['search_results_shown', 'search'],
   ['favorites_opened', 'favorite'],
   ['favorite_added', 'favorite'],
+  ['ticket_purchased', 'ticket'],
   ['login_failed', 'account'],
   ['logged_out', 'account'],
   ['session_ended', 'account'],

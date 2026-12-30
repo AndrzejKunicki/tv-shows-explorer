@@ -1,3 +1,4 @@
+import { BuyTicketButton } from '@src/components/BuyTicketButton/BuyTicketButton';
 import { FavoriteStar } from '@src/components/FavoriteStar/FavoriteStar';
 import { RatingBadge } from '@src/components/RatingBadge/RatingBadge';
 import styles from './PosterCard.module.css';
@@ -19,9 +20,12 @@ export const PosterCard = (props: PosterCardProps) => {
           {meta && <p className={styles.meta}>{meta}</p>}
         </div>
       </a>
-      {/* Outside the link: a button inside a link is not allowed */}
+      {/* Outside the link: a button (or another link) inside a link is not allowed */}
       <div className={styles.star}>
         <FavoriteStar show={props.show} place="discover" />
+      </div>
+      <div className={styles.ticket}>
+        <BuyTicketButton show={props.show} place="discover" />
       </div>
     </article>
   );

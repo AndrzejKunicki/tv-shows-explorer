@@ -1,10 +1,11 @@
 /** What area of the app an event is about: the timeline colors its dot by it. */
-export type EventKind = 'page' | 'search' | 'favorite' | 'account' | 'server' | 'other';
+export type EventKind = 'page' | 'search' | 'favorite' | 'ticket' | 'account' | 'server' | 'other';
 
 const PREFIXES: [string, EventKind][] = [
   ['page_', 'page'],
   ['search_', 'search'],
   ['favorite', 'favorite'],
+  ['ticket_', 'ticket'],
   ['login_', 'account'],
   ['logged_', 'account'],
   ['session_', 'account'],

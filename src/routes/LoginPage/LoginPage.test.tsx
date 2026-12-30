@@ -10,6 +10,7 @@ const presenter = {
   error: null,
   isPending: false,
   currentEmail: null,
+  isReturning: false,
   handleChange: vi.fn(),
   handleSubmit: vi.fn(),
 };
@@ -48,4 +49,11 @@ it('shows that it is logging in', () => {
   renderPage();
 
   expect(screen.getByRole('button', { name: 'Logging in…' }).getAttribute('aria-disabled')).toBe('true');
+});
+
+it('tells a guest sent here by a page that the login brings them back', () => {
+  usePresenterMock.mockReturnValue({ ...presenter, isReturning: true });
+  const { container } = renderPage();
+
+  expect(container.textContent).toContain('Log in to continue: you will come back to where you were.');
 });

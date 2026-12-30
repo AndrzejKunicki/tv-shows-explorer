@@ -14,7 +14,7 @@ const renderBadge = () =>
 
 it('shows the email and a logout button for a logged-in user', () => {
   const handleLogout = vi.fn();
-  usePresenterMock.mockReturnValue({ isVisible: true, email: 'ann@x.io', isAdmin: false, handleLogout });
+  usePresenterMock.mockReturnValue({ isVisible: true, email: 'ann@x.io', isAdmin: false, hasTickets: false, handleLogout });
   renderBadge();
 
   fireEvent.click(screen.getByRole('button', { name: 'Log out' }));
@@ -22,24 +22,32 @@ it('shows the email and a logout button for a logged-in user', () => {
   expect(screen.getByText('ann@x.io')).toBeTruthy();
   expect(handleLogout).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole('link', { name: 'Analytics' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'My tickets' })).toBeNull();
+});
+
+it('links a logged-in user to their tickets while tickets are on', () => {
+  usePresenterMock.mockReturnValue({ isVisible: true, email: 'ann@x.io', isAdmin: false, hasTickets: true, handleLogout: vi.fn() });
+  renderBadge();
+
+  expect(screen.getByRole('link', { name: 'My tickets' }).getAttribute('href')).toBe('/tickets');
 });
 
 it('links an admin to the analytics page', () => {
-  usePresenterMock.mockReturnValue({ isVisible: true, email: 'admin@example.com', isAdmin: true, handleLogout: vi.fn() });
+  usePresenterMock.mockReturnValue({ isVisible: true, email: 'admin@example.com', isAdmin: true, hasTickets: false, handleLogout: vi.fn() });
   renderBadge();
 
   expect(screen.getByRole('link', { name: 'Analytics' }).getAttribute('href')).toBe('/analytics');
 });
 
 it('links a guest to the login page', () => {
-  usePresenterMock.mockReturnValue({ isVisible: true, email: null, isAdmin: false, handleLogout: vi.fn() });
+  usePresenterMock.mockReturnValue({ isVisible: true, email: null, isAdmin: false, hasTickets: false, handleLogout: vi.fn() });
   renderBadge();
 
   expect(screen.getByRole('link', { name: 'Log in' }).getAttribute('href')).toBe('/login');
 });
 
 it('renders nothing while the session is being checked', () => {
-  usePresenterMock.mockReturnValue({ isVisible: false, email: null, isAdmin: false, handleLogout: vi.fn() });
+  usePresenterMock.mockReturnValue({ isVisible: false, email: null, isAdmin: false, hasTickets: false, handleLogout: vi.fn() });
   const { container } = renderBadge();
 
   expect(container.innerHTML).toBe('');

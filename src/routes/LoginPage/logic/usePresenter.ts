@@ -1,9 +1,10 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { useAppSelector } from '@src/store/hooks';
 import { selectUserEmail } from '@src/store/user/selectors';
 import { showToast } from '@src/features/toasts';
 import { trackEvent } from '@src/tasks/trackEvent';
+import { readReturnTo } from '@src/utils/returnTo';
 import { addPendingFavorite } from './tasks/addPendingFavorite';
 import { logIn } from './tasks/logIn';
 
@@ -14,12 +15,15 @@ export interface LoginPagePresenter {
   isPending: boolean;
   /** Who is logged in already, if anyone: logging in again switches the user. */
   currentEmail: string | null;
+  /** A page only for logged-in users sent the guest here (`RequireLogin`): the login brings them back. */
+  isReturning: boolean;
   handleChange: (event: ChangeEvent<HTMLInputElement>) => void;
   handleSubmit: (event: FormEvent<HTMLFormElement>) => Promise<void>;
 }
 
 export const usePresenter = (): LoginPagePresenter => {
   const navigate = useNavigate();
+  const returnTo = readReturnTo(useLocation().state);
   const currentEmail = useAppSelector(selectUserEmail);
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -77,10 +81,12 @@ export const usePresenter = (): LoginPagePresenter => {
     trackEvent('login_succeeded', {});
     await addClickedFavorite();
 
-    // Back to the search (its query and results are kept in the store). The login page is replaced in the history,
-    // so the browser's Back button does not return to the form
-    navigate('/', { replace: true });
+    // Back to the page that sent the guest here, or to the search (its query and results are kept in the store).
+    // The login page is replaced in the history, so the browser's Back button does not return to the form
+    navigate(returnTo ?? '/', { replace: true });
   };
 
-  return { email, error, isPending, currentEmail, handleChange, handleSubmit };
+  const isReturning = returnTo !== null;
+
+  return { email, error, isPending, currentEmail, isReturning, handleChange, handleSubmit };
 };

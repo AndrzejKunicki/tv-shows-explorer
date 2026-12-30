@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { fetchShow, TvmazeError } from '#src/api/tvmaze.ts';
 import type { Ticket } from '#src/api/types.ts';
 import { ticketStorage } from '#src/storage/ticket.ts';
 import { buildSeatRows } from './utils/cinemaSchedule.ts';
 import { findScreening } from './findScreening.ts';
-import { getCached } from './getCached.ts';
+import { findShow } from './findShow.ts';
 
 export interface BuyTicketParams {
   showId: number;
@@ -42,24 +41,20 @@ export const buyTicket = async (
     return { ok: false, error: 'seat-taken' };
   }
 
-  try {
-    const show = await getCached(`show:${showId}`, () => fetchShow(showId));
-    const ticket: Ticket = {
-      id: randomUUID(),
-      show,
-      cinema: { id: cinema.id, name: cinema.name, address: cinema.address },
-      showtime,
-      seat: { id: seat.id, row: seat.row, number: seat.number },
-      purchasedAt: now(),
-    };
-    ticketStorage.save(email, ticket);
-
-    return { ok: true, ticket };
-  } catch (error) {
-    // Other TVmaze errors are an outage, not a wrong id: the app answers them with 502
-    if (error instanceof TvmazeError && error.status === 404) {
-      return { ok: false, error: 'show-not-found' };
-    }
-    throw error;
+  const found = await findShow(showId);
+  if (!found.ok) {
+    return { ok: false, error: 'show-not-found' };
   }
+
+  const ticket: Ticket = {
+    id: randomUUID(),
+    show: found.show,
+    cinema: { id: cinema.id, name: cinema.name, address: cinema.address },
+    showtime,
+    seat: { id: seat.id, row: seat.row, number: seat.number },
+    purchasedAt: now(),
+  };
+  ticketStorage.save(email, ticket);
+
+  return { ok: true, ticket };
 };

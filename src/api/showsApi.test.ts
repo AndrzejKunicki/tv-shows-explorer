@@ -1,6 +1,6 @@
 import { makeShow } from '@src/store/shows/testShows';
 import { request } from './request';
-import { abortSearch, fetchAiringToday, fetchHiddenGems, fetchTopRated, searchShows } from './showsApi';
+import { abortSearch, fetchAiringToday, fetchHiddenGems, fetchShow, fetchTopRated, searchShows } from './showsApi';
 import type { SearchPage } from './types';
 
 vi.mock('./request', () => ({ request: vi.fn() }));
@@ -77,4 +77,13 @@ it.each([
 
   expect(requestMock).toHaveBeenCalledWith(url);
   expect(shows).toEqual([makeShow(1, [])]);
+});
+
+it('fetchShow requests one show by its id', async () => {
+  vi.mocked(request).mockResolvedValue(makeShow(7, []));
+
+  const show = await fetchShow(7);
+
+  expect(request).toHaveBeenCalledWith('/api/shows/7');
+  expect(show).toEqual(makeShow(7, []));
 });
