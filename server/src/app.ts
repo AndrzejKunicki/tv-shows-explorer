@@ -2,10 +2,12 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { analyticsRouter } from '#src/routes/analytics.ts';
 import { authRouter } from '#src/routes/auth.ts';
+import { cinemasRouter } from '#src/routes/cinemas.ts';
 import { discoverRouter } from '#src/routes/discover.ts';
 import { favoritesRouter } from '#src/routes/favorites.ts';
 import { featureFlagsRouter } from '#src/routes/featureFlags.ts';
 import { showsRouter } from '#src/routes/shows.ts';
+import { ticketsRouter } from '#src/routes/tickets.ts';
 import { parseCorsOrigin } from '#src/utils/parseCorsOrigin.ts';
 
 /** A client error found by Express itself: a body that is not JSON (400) or too big (413). */
@@ -49,6 +51,8 @@ export const createApp = () => {
   app.use('/api/favorites', favoritesRouter);
   app.use('/api/feature-flags', featureFlagsRouter);
   app.use('/api/analytics', analyticsRouter);
+  app.use('/api/cinemas', cinemasRouter);
+  app.use('/api/tickets', ticketsRouter);
   app.use(handleError);
 
   return app;

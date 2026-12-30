@@ -11,6 +11,8 @@ export interface FeatureFlag {
 const DEFAULT_FLAGS: Record<string, FeatureFlag> = {
   // The design of the show cards in the search results: the classic card or a full poster
   'card-design': { values: ['classic', 'poster'], value: 'classic' },
+  // The "Buy Ticket" button on the show cards and the ticket flow: hidden until it is switched on
+  'buy-ticket': { values: ['off', 'on'], value: 'off' },
 };
 
 /** Feature flags in server memory: back to the defaults when the server restarts. */
