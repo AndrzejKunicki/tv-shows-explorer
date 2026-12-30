@@ -151,8 +151,8 @@ server/src/
 - Роуты тестируем через `request()` из `testServer.ts` (настоящий HTTP на свободном порту) с замоканными задачами.
 - Задачи — с замоканным `api/tvmaze.ts` (или замоканными задачами нижнего уровня) и очищенным storage
   (`cacheStorage.clear()`, `favoriteStorage.clear()`, `ticketStorage.clear()`, `tokenStorage.clear()`, `featureFlagStorage.reset()`) в `beforeEach`.
-- Роуты с сессией: в `beforeEach` сохраняем токен (`tokenStorage.save('t1', 'ann@x.io')`) и шлём
-  `Authorization: Bearer t1`.
+- Роуты с сессией: в `beforeEach` сохраняем токен (`tokenStorage.save(TOKEN, 'ann@x.io')`, `TOKEN` — UUID) и шлём
+  `Authorization: Bearer ${TOKEN}`.
 
 ## Деплой
 
